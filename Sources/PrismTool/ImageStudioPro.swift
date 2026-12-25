@@ -14,24 +14,24 @@ public enum ImageStudioTool: String, CaseIterable, Identifiable, Sendable {
 
     public var title: String {
         switch self {
-        case .select: "Mover"
-        case .magic: "Seleção mágica"
-        case .brush: "Pincel de seleção"
-        case .lasso: "Laço"
-        case .erase: "Borracha de seleção"
-        case .crop: "Recortar"
+        case .select: L("Mover")
+        case .magic: L("Seleção mágica")
+        case .brush: L("Pincel de seleção")
+        case .lasso: L("Laço")
+        case .erase: L("Borracha de seleção")
+        case .crop: L("Recortar")
         }
     }
 
     /// The tooltip line: what a click does.
     public var hint: String {
         switch self {
-        case .select: "Arraste para mover a imagem ampliada"
-        case .magic: "Clique num objeto: Shift soma, Option tira"
-        case .brush: "Pinte o que entra na seleção"
-        case .lasso: "Contorne a área: Shift soma, Option tira"
-        case .erase: "Pinte o que sai da seleção"
-        case .crop: "Recorte com proporções prontas"
+        case .select: L("Arraste para mover a imagem ampliada")
+        case .magic: L("Clique num objeto: Shift soma, Option tira")
+        case .brush: L("Pinte o que entra na seleção")
+        case .lasso: L("Contorne a área: Shift soma, Option tira")
+        case .erase: L("Pinte o que sai da seleção")
+        case .crop: L("Recorte com proporções prontas")
         }
     }
 
@@ -74,10 +74,10 @@ public enum ImageStudioInspectorTab: String, CaseIterable, Identifiable, Sendabl
 
     public var title: String {
         switch self {
-        case .selection: "Seleção"
-        case .ai: "IA"
-        case .adjust: "Ajustes"
-        case .layers: "Camadas"
+        case .selection: L("Seleção")
+        case .ai: L("IA")
+        case .adjust: L("Ajustes", use: "image")
+        case .layers: L("Camadas")
         }
     }
 
@@ -312,7 +312,7 @@ extension ChatImageStudioState {
     public var selectionSummary: String? {
         guard let mask = pro.mask, !mask.isEmpty else { return nil }
         let share = max(1, Int((mask.coverage * 100).rounded()))
-        return "\(share)% da imagem" + (pro.maskSource.map { " · \($0.title)" } ?? "")
+        return L("\(share)% da imagem") + (pro.maskSource.map { " · \($0.title)" } ?? "")
     }
 
     /// Puts a new selection in, combined with the one there is, and keeps the step for ⌘Z.
@@ -357,7 +357,7 @@ extension ChatImageStudioState {
             self.pro.isFindingSubject = false
             guard self.selectedVersion?.id == version.id else { return }
             guard let found else {
-                self.lastError = "Não achei um objeto principal nesta imagem. Use o laço ou o pincel."
+                self.lastError = L("Não achei um objeto principal nesta imagem. Use o laço ou o pincel.")
                 return
             }
             self.setSelection(found.mask, combine: .replace, source: found.source)
@@ -420,18 +420,18 @@ extension ChatImageStudioState {
         guard let base = selectedVersion, !isApplyingEdit, !pro.isFindingSubject else { return nil }
         let data = base.imageData
         isApplyingEdit = true
-        progressMessage = "Removendo o fundo no Mac…"
+        progressMessage = L("Removendo o fundo no Mac…")
         return Task { [weak self] in
             let result = await Task.detached(priority: .userInitiated) { ImageStudioVision.removeBackground(data) }.value
             guard let self else { return }
             self.isApplyingEdit = false
             self.progressMessage = nil
             guard let result else {
-                self.lastError = "Não achei um objeto principal para separar do fundo. Selecione com M ou L e use “Isolar”."
+                self.lastError = L("Não achei um objeto principal para separar do fundo. Selecione com M ou L e use “Isolar”.")
                 return
             }
             guard self.versions.contains(where: { $0.id == base.id }) else { return }
-            self.appendLocalVersion(imageData: result.png, title: "Remover fundo · \(result.source.title)", parentID: base.id)
+            self.appendLocalVersion(imageData: result.png, title: L("Remover fundo · \(result.source.title)"), parentID: base.id)
         }
     }
 
@@ -530,7 +530,7 @@ extension ChatImageStudioState {
         let layers = drawnLayers.map { (data: $0.version.imageData, opacity: $0.opacity) }
         let made = await Task.detached(priority: .userInitiated) { ImageStudioImageOps.composite(layers) }.value
         guard let made, versions.contains(where: { $0.id == base.id }) else { return nil }
-        let version = appendLocalVersion(imageData: made, title: "Camadas mescladas", parentID: base.id)
+        let version = appendLocalVersion(imageData: made, title: L("Camadas mescladas"), parentID: base.id)
         pro.hiddenLayers = []
         pro.layerOpacity = [:]
         return version
@@ -555,9 +555,9 @@ extension ChatImageStudioState {
 
     /// What stops `action` now, in words, or nil when it can run.
     public func blocker(for action: ImageStudioAIAction) -> String? {
-        if selectedVersion == nil { return "Abra uma imagem primeiro" }
-        if action.needsSelection, !hasMask { return "Selecione a área: M, L ou B" }
-        if route(for: action).model == nil { return "Nenhum motor conectado faz isso" }
+        if selectedVersion == nil { return L("Abra uma imagem primeiro") }
+        if action.needsSelection, !hasMask { return L("Selecione a área: M, L ou B") }
+        if route(for: action).model == nil { return L("Nenhum motor conectado faz isso") }
         return nil
     }
 
@@ -565,12 +565,12 @@ extension ChatImageStudioState {
     @discardableResult
     public func runAIAction(_ action: ImageStudioAIAction, prompt rawPrompt: String? = nil, session: PrismCardSession? = nil) -> Task<Void, Never>? {
         guard let base = selectedVersion else {
-            lastError = "Abra uma imagem primeiro."
+            lastError = L("Abra uma imagem primeiro.")
             return nil
         }
         let text = (rawPrompt ?? prompt).trimmingCharacters(in: .whitespacesAndNewlines)
         if action.needsSelection, !hasMask {
-            lastError = "Selecione a área primeiro: M seleção mágica, L laço ou B pincel."
+            lastError = L("Selecione a área primeiro: M seleção mágica, L laço ou B pincel.")
             return nil
         }
         if action.needsPrompt, text.isEmpty {
@@ -580,12 +580,12 @@ extension ChatImageStudioState {
         guard case .ready(let model) = route(for: action) else {
             if case .needsProvider(let suggested) = route(for: action) {
                 providerNeedingKey = suggested.provider
-                lastError = "Nenhum motor conectado faz “\(action.title)”. Conecte \(suggested.provider.shortName)."
+                lastError = L("Nenhum motor conectado faz “\(action.title)”. Conecte \(suggested.provider.shortName).")
             }
             return nil
         }
         guard let request = makeRequest(action, text: text, base: base, model: model) else {
-            lastError = "Não consegui preparar a imagem para “\(action.title)”."
+            lastError = L("Não consegui preparar a imagem para “\(action.title)”.")
             return nil
         }
         pro.promptRequest = nil

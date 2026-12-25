@@ -37,11 +37,11 @@ struct RefineTemplateFormView: View {
     var body: some View {
         VStack(spacing: 0) {
             HStack {
-                Text(draft.isBuiltIn ? "Editar template · \(draft.name)" : (draft.name.isEmpty ? "Novo template" : "Editar template"))
+                Text(draft.isBuiltIn ? L("Editar template · \(draft.name)") : (draft.name.isEmpty ? L("Novo template") : L("Editar template")))
                     .font(metrics.font(Calm.body, weight: .semibold))
                 Spacer()
                 if let onDelete {
-                    Button("Apagar", role: .destructive, action: onDelete)
+                    Button(L("Apagar"), role: .destructive, action: onDelete)
                         .buttonStyle(.plain)
                         .font(metrics.font(Calm.caption).weight(.medium))
                         .foregroundStyle(Calm.warning.color)
@@ -54,30 +54,30 @@ struct RefineTemplateFormView: View {
 
             ScrollView {
                 VStack(alignment: .leading, spacing: metrics.space(12)) {
-                    field("Nome") {
-                        TextField("Ex: Mensagem para o time, Prompt Higgsfield…", text: $draft.name)
+                    field(L("Nome")) {
+                        TextField(L("Ex: Mensagem para o time, Prompt Higgsfield…"), text: $draft.name)
                             .textFieldStyle(.plain)
                     }
-                    field("Resumo curto") {
-                        TextField("Ex: Direto ao ponto com decisão no topo", text: $draft.tagline)
+                    field(L("Resumo curto")) {
+                        TextField(L("Ex: Direto ao ponto com decisão no topo"), text: $draft.tagline)
                             .textFieldStyle(.plain)
                     }
                     HStack(spacing: metrics.space(10)) {
                         VStack(alignment: .leading, spacing: metrics.space(4)) {
-                            Text("Onde a IA roda").font(metrics.font(Calm.caption)).foregroundStyle(Calm.secondary.color)
-                            MiniBoxMenuPicker("Onde a IA roda", selection: $draft.enginePreference, options: [.auto, .fastLocal], showsTitle: false) { $0.title }
+                            Text(L("Onde a IA roda")).font(metrics.font(Calm.caption)).foregroundStyle(Calm.secondary.color)
+                            MiniBoxMenuPicker(L("Onde a IA roda"), selection: $draft.enginePreference, options: [.auto, .fastLocal], showsTitle: false) { $0.title }
                         }
                         VStack(alignment: .leading, spacing: metrics.space(4)) {
-                            Text("Entrega padrão").font(metrics.font(Calm.caption)).foregroundStyle(Calm.secondary.color)
-                            MiniBoxMenuPicker("Entrega padrão", selection: $draft.defaultDelivery, options: RefineDeliveryAction.allCases, showsTitle: false) { $0.title }
+                            Text(L("Entrega padrão")).font(metrics.font(Calm.caption)).foregroundStyle(Calm.secondary.color)
+                            MiniBoxMenuPicker(L("Entrega padrão"), selection: $draft.defaultDelivery, options: RefineDeliveryAction.allCases, showsTitle: false) { $0.title }
                         }
                     }
 
-                    Toggle("Pensar um pouco antes de escrever (melhor para pedidos complexos)", isOn: $draft.useShortThinking)
+                    Toggle(L("Pensar um pouco antes de escrever (melhor para pedidos complexos)"), isOn: $draft.useShortThinking)
                         .font(metrics.font(Calm.body)).toggleStyle(.miniBoxLabeledSwitch)
 
                     VStack(alignment: .leading, spacing: metrics.space(4)) {
-                        Text("Ícone").font(metrics.font(Calm.caption)).foregroundStyle(Calm.secondary.color)
+                        Text(L("Ícone")).font(metrics.font(Calm.caption)).foregroundStyle(Calm.secondary.color)
                         HStack(spacing: metrics.space(6)) {
                             ForEach(Self.symbols, id: \.self) { sym in
                                 Button {
@@ -90,12 +90,12 @@ struct RefineTemplateFormView: View {
                                                     in: RoundedRectangle(cornerRadius: Calm.corner))
                                 }
                                 .buttonStyle(.plain)
-                                .miniBoxIconLabel(name: "Ícone \(sym)")
+                                .miniBoxIconLabel(name: L("Ícone \(sym)"))
                             }
                         }
                     }
 
-                    field("Diretriz / Instrução do especialista") {
+                    field(L("Diretriz / Instrução do especialista")) {
                         TextEditor(text: $draft.systemPrompt)
                             .font(metrics.font(Calm.body))
                             .scrollContentBackground(.hidden)
@@ -108,9 +108,9 @@ struct RefineTemplateFormView: View {
             Rectangle().fill(Calm.hairline.color).frame(height: 1)
 
             HStack {
-                Button("Cancelar", action: onCancel).buttonStyle(.miniBoxSecondary)
+                Button(L("Cancelar"), action: onCancel).buttonStyle(.miniBoxSecondary)
                 Spacer()
-                Button("Salvar template") { onSave(draft) }.buttonStyle(.miniBoxPrimary).disabled(!canSave)
+                Button(L("Salvar template")) { onSave(draft) }.buttonStyle(.miniBoxPrimary).disabled(!canSave)
             }
             .controlSize(.large)
             .padding(.horizontal, metrics.space(14))
@@ -150,14 +150,14 @@ public struct RefineTemplatesEditorView: View {
                     .font(metrics.iconFont(16))
                     .foregroundStyle(Calm.accentInk.color)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("Refinar · Templates")
+                    Text(L("Refinar · Templates"))
                         .font(metrics.font(16, weight: .semibold))
-                    Text("Selecione ou copie texto em qualquer app e aperte ⌥⇧R para reestruturar e colar pronto.")
+                    Text(L("Selecione ou copie texto em qualquer app e aperte ⌥⇧R para reestruturar e colar pronto."))
                         .font(metrics.font(Calm.caption))
                         .foregroundStyle(Calm.secondary.color)
                 }
                 Spacer(minLength: 0)
-                Button("Testar agora (⌥⇧R)", action: onOpenQuickPanel)
+                Button(L("Testar agora (⌥⇧R)"), action: onOpenQuickPanel)
                     .buttonStyle(.plain)
                     .font(metrics.font(Calm.caption).weight(.semibold))
                     .foregroundStyle(Calm.primary.color)
@@ -174,7 +174,7 @@ public struct RefineTemplatesEditorView: View {
                         systemPrompt: ""
                     )
                 } label: {
-                    Label("Novo template", systemImage: "plus")
+                    Label(L("Novo template"), systemImage: "plus")
                         .font(metrics.font(Calm.caption).weight(.semibold))
                         .foregroundStyle(Calm.onAccent.color)
                         .padding(.horizontal, metrics.space(12))
@@ -203,12 +203,12 @@ public struct RefineTemplatesEditorView: View {
             } else {
                 ScrollView {
                     VStack(alignment: .leading, spacing: metrics.space(14)) {
-                        templateSection(title: "Templates fixos (atalhos 1–6)", items: store.builtInTemplates)
+                        templateSection(title: L("Templates fixos (atalhos 1–6)"), items: store.builtInTemplates)
                         if !store.customTemplates.isEmpty {
-                            templateSection(title: "Meus templates", items: store.customTemplates)
+                            templateSection(title: L("Meus templates"), items: store.customTemplates)
                         }
                         HStack {
-                            Button("Restaurar templates padrão") { store.resetBuiltIns() }
+                            Button(L("Restaurar templates padrão")) { store.resetBuiltIns() }
                                 .buttonStyle(.plain)
                                 .font(metrics.font(Calm.caption))
                                 .foregroundStyle(Calm.tertiary.color)
@@ -249,7 +249,7 @@ public struct RefineTemplatesEditorView: View {
                     Text(item.enginePreference.shortLabel)
                         .font(metrics.font(Calm.caption))
                         .foregroundStyle(Calm.tertiary.color)
-                    Button("Editar") { editing = item }
+                    Button(L("Editar")) { editing = item }
                         .buttonStyle(.plain)
                         .font(metrics.font(Calm.caption).weight(.semibold))
                         .foregroundStyle(Calm.accentInk.color)

@@ -9,8 +9,8 @@ import UniformTypeIdentifiers
 extension ChatView {
     var sourceLabel: String {
         let source = session.ingested
-        let name = ["", "Quick Chat", "Scratchpad"].contains(source.sourceAppName) ? "texto" : source.sourceAppName
-        return source.hasImage ? "\(name) · imagem" : "\(name) · \(source.wordCount) palavras"
+        let name = ["", "Quick Chat", "Scratchpad"].contains(source.sourceAppName) ? L("texto") : source.sourceAppName
+        return source.hasImage ? L("\(name) · imagem") : L("\(name) · \(source.wordCount) palavras")
     }
 
     var sourceSymbol: String {
@@ -23,8 +23,8 @@ extension ChatView {
 
     func openDocumentFromCard() {
         let panel = NSOpenPanel()
-        panel.title = "Abrir arquivo no Chat"
-        panel.prompt = "Abrir"
+        panel.title = L("Abrir arquivo no Chat")
+        panel.prompt = L("Abrir")
         panel.canChooseFiles = true
         panel.canChooseDirectories = false
         panel.allowsMultipleSelection = false
@@ -103,7 +103,7 @@ extension ChatView {
             open(ingested, from: session)
         } catch {
             ToastHUD.shared.show(
-                title: "Não consegui ler o arquivo",
+                title: L("Não consegui ler o arquivo"),
                 subtitle: error.localizedDescription,
                 symbolName: "exclamationmark.triangle.fill",
                 accent: MiniBoxTheme.signalAmber
@@ -122,7 +122,7 @@ extension ChatView {
         }
         if let videoID = PrismYouTubeTranscriptFetcher.extractVideoID(from: trimmed) {
             ToastHUD.shared.show(
-                title: "Buscando a transcrição do YouTube…",
+                title: L("Buscando a transcrição do YouTube…"),
                 subtitle: videoID,
                 symbolName: "play.rectangle.fill",
                 accent: MiniBoxTheme.signalRed
@@ -136,7 +136,7 @@ extension ChatView {
                          from: origin)
                 } catch {
                     ToastHUD.shared.show(
-                        title: "Vídeo sem transcrição",
+                        title: L("Vídeo sem transcrição"),
                         subtitle: error.localizedDescription,
                         symbolName: "exclamationmark.triangle.fill",
                         accent: MiniBoxTheme.signalAmber
@@ -144,7 +144,7 @@ extension ChatView {
                 }
             }
         } else {
-            open(IngestedText(text: trimmed, sourceAppName: "Texto solto", method: "Drag & Drop"), from: session)
+            open(IngestedText(text: trimmed, sourceAppName: L("Texto solto"), method: "Drag & Drop"), from: session)
         }
     }
 
@@ -160,11 +160,11 @@ extension ChatView {
                 MiniBoxSlackTokenStore.requestOpenSettings()
             }
             ToastHUD.shared.show(
-                title: "Slack não conectado",
-                subtitle: "Adicione sua chave em Ajustes → Chat → Slack",
+                title: L("Slack não conectado"),
+                subtitle: L("Adicione sua chave em Ajustes → Chat → Slack"),
                 symbolName: "key.fill",
                 accent: MiniBoxTheme.signalAmber,
-                actionTitle: "Configurar Slack",
+                actionTitle: L("Configurar Slack"),
                 onAction: openSettings
             )
         }
@@ -186,7 +186,7 @@ extension ChatView {
         let firstLine = body
             .components(separatedBy: .newlines)
             .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
-            .first(where: { !$0.isEmpty }) ?? "Resposta do Chat"
+            .first(where: { !$0.isEmpty }) ?? L("Resposta do Chat")
         let headline = firstLine
             .replacingOccurrences(of: #"^[#>*\-\s]+"#, with: "", options: .regularExpression)
             .prefix(120)
@@ -200,7 +200,7 @@ extension ChatView {
         let sent = MiniBoxHandoff.shared.broadcastToTicker(entity)
         if sent {
             ToastHUD.shared.show(
-                title: "Mandado ao Radar",
+                title: L("Mandado ao Radar"),
                 subtitle: String(headline.prefix(48)),
                 symbolName: "dot.radiowaves.left.and.right",
                 accent: prismAccent
@@ -210,8 +210,8 @@ extension ChatView {
 
     func presentSystemFilePicker(for targetSession: PrismCardSession) {
         let openPanel = NSOpenPanel()
-        openPanel.title = "Carregar instruções"
-        openPanel.message = "Escolha um arquivo .md, .txt, .yaml ou .json"
+        openPanel.title = L("Carregar instruções")
+        openPanel.message = L("Escolha um arquivo .md, .txt, .yaml ou .json")
         openPanel.allowsMultipleSelection = false
         openPanel.canChooseDirectories = false
         openPanel.canChooseFiles = true
@@ -233,14 +233,14 @@ extension ChatView {
                     let loaded = try PrismSystemContext.loadFromFile(url: url)
                     targetSession.applySystemContext(loaded)
                     ToastHUD.shared.show(
-                        title: "Instruções carregadas",
+                        title: L("Instruções carregadas"),
                         subtitle: loaded.shortLabel,
                         symbolName: "cpu",
                         accent: prismAccent
                     )
                 } catch {
                     ToastHUD.shared.show(
-                        title: "Não consegui carregar o arquivo",
+                        title: L("Não consegui carregar o arquivo"),
                         subtitle: error.localizedDescription,
                         symbolName: "exclamationmark.triangle.fill",
                         accent: MiniBoxTheme.signalAmber
@@ -252,8 +252,8 @@ extension ChatView {
 
     func attachImageFromPanel() {
         let panel = NSOpenPanel()
-        panel.title = "Anexar imagem no Chat"
-        panel.prompt = "Anexar"
+        panel.title = L("Anexar imagem no Chat")
+        panel.prompt = L("Anexar")
         panel.canChooseFiles = true
         panel.canChooseDirectories = false
         panel.allowsMultipleSelection = true
@@ -264,7 +264,7 @@ extension ChatView {
                 guard let rawData = try? Data(contentsOf: url),
                       let normalized = MiniBoxSlackClient.normalizePNGImage(from: rawData) else {
                     ToastHUD.shared.show(
-                        title: "Não consegui abrir a imagem",
+                        title: L("Não consegui abrir a imagem"),
                         subtitle: url.lastPathComponent,
                         symbolName: "exclamationmark.triangle.fill",
                         accent: MiniBoxTheme.signalAmber
@@ -297,8 +297,8 @@ extension ChatView {
         guard let rawData,
               let normalized = MiniBoxSlackClient.normalizePNGImage(from: rawData) else {
             ToastHUD.shared.show(
-                title: "Nenhuma imagem copiada",
-                subtitle: "Copie uma imagem e tente novamente",
+                title: L("Nenhuma imagem copiada"),
+                subtitle: L("Copie uma imagem e tente novamente"),
                 symbolName: "photo",
                 accent: MiniBoxTheme.signalAmber
             )
@@ -306,7 +306,7 @@ extension ChatView {
         }
         let item = ChatAttachedImage(
             id: "paste-\(UUID().uuidString)",
-            label: "Imagem colada",
+            label: L("Imagem colada"),
             pngData: normalized.pngData,
             pixelSize: CGSize(width: normalized.pixelWidth, height: normalized.pixelHeight)
         )

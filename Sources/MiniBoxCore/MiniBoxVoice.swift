@@ -34,7 +34,7 @@ public extension MiniBoxVoiceSpeaker {
 public final class MiniBoxVoice {
     public static let shared = MiniBoxVoice()
 
-    public static let notReadyMessage = "A voz ainda não está pronta. Abra o Chat uma vez ou reinicie o \(MiniBoxHost.name)."
+    public static let notReadyMessage = L("A voz ainda não está pronta. Abra o Chat uma vez ou reinicie o \(MiniBoxHost.name).")
 
     /// The last request that read nothing, and why. Cleared by the next request that finishes.
     public private(set) var lastFailure: String?

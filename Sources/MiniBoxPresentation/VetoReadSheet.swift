@@ -17,9 +17,9 @@ extension PresentationStageModel {
     var readingSummary: String { visibleDeck.summary }
     var readingText: String { source?.originalText ?? "" }
     var readingOrigin: String {
-        let online = isOnline ? " · Online, com o Claude" : ""
-        guard let source else { return (status == .capturing ? "Capturando…" : "Sem texto") + online }
-        return source.name + (source.clipboardStart != nil ? " + texto copiado" : "") + online
+        let online = isOnline ? L(" · Online, com o Claude") : ""
+        guard let source else { return (status == .capturing ? L("Capturando…") : L("Sem texto")) + online }
+        return source.name + (source.clipboardStart != nil ? L(" + texto copiado") : "") + online
     }
     var readingBusy: Bool { status == .capturing || status == .thinking }
     /// Nothing on the page can be used yet.
@@ -27,16 +27,16 @@ extension PresentationStageModel {
     var isWaiting: Bool { readingBusy && !isGrowing && (!isCoreWhole || compactReading && !showsReply) }
     /// The text is already here, so the reading can go on with the page out of the way.
     var canStepAside: Bool { status == .thinking && source != nil && onStepAside != nil }
-    var waitTitle: String { canStepAside ? "Avisar quando terminar" : "Parar" }
+    var waitTitle: String { canStepAside ? L("Avisar quando terminar") : L("Parar") }
 
     /// What is going on, in the order it happens. A step is done only when its result is here.
     var waiting: (title: String, steps: [String], current: Int) {
         let words = readingText.split(whereSeparator: \.isWhitespace).count
-        let seen = words == 0 ? "1 imagem" : "\(words) " + (words == 1 ? "palavra" : "palavras")
+        let seen = words == 0 ? L("1 imagem") : "\(words) " + (words == 1 ? L("palavra") : L("palavras"))
         let part = partStatus.trimmingCharacters(in: CharacterSet(charactersIn: "… "))
-        let reading = !part.isEmpty ? part : isOnline ? "Lendo com o Claude" : "Lendo"
-        return (asksForBrowser ? "Permita ao Veto ler o seu navegador" : !fetching.isEmpty ? "Abrindo " + fetching : source == nil ? "Buscando o texto" : "Separando o que importa",
-                [source == nil ? "Buscando" : seen, reading, compactReading ? "Montando o resumo" : "Montando a lista"], source == nil ? 0 : 1)
+        let reading = !part.isEmpty ? part : isOnline ? L("Lendo com o Claude") : L("Lendo")
+        return (asksForBrowser ? L("Permita ao Veto ler o seu navegador") : !fetching.isEmpty ? L("Abrindo ") + fetching : source == nil ? L("Buscando o texto") : L("Separando o que importa"),
+                [source == nil ? L("Buscando") : seen, reading, compactReading ? L("Montando o resumo") : L("Montando a lista")], source == nil ? 0 : 1)
     }
     var readingError: String? {
         if case .local(let reason) = status { return reason }
@@ -44,7 +44,7 @@ extension PresentationStageModel {
     }
     var readingSubject: String {
         let words = readingText.split(whereSeparator: \.isWhitespace).count
-        return readingOrigin + " · \(words) " + (words == 1 ? "palavra" : "palavras")
+        return readingOrigin + " · \(words) " + (words == 1 ? L("palavra") : L("palavras"))
     }
 
     func readingLine(_ index: Int) -> (title: String, support: String, suggested: Bool) {
@@ -52,7 +52,7 @@ extension PresentationStageModel {
             let theme = deck.themes[index]
             return (theme.title, theme.line, false)
         }
-        return (answer.action, "Sugestão do Veto", true)
+        return (answer.action, L("Sugestão do Veto"), true)
     }
 
     var currentTopic: PresentationTheme? {
@@ -77,7 +77,7 @@ extension PresentationStageModel {
     }
 
     var readingBack: String {
-        return currentPoint != nil ? "Voltar ao tema" : isOnlySubject || hasCore && !showsDetails ? "Resumo" : "Todos os temas"
+        return currentPoint != nil ? L("Voltar ao tema") : isOnlySubject || hasCore && !showsDetails ? L("Resumo") : L("Todos os temas")
     }
 
     func markReading(_ index: Int) {
@@ -113,11 +113,11 @@ extension PresentationStageModel {
 
     /// What helps with this text: answer who wrote it, take the text out of a picture, or ask about it.
     var actionTitle: String {
-        if showsReply, readyReply != nil { return target.map { "Colocar no " + $0 } ?? "Copiar resposta" }
-        if reply != nil { return answer.toWhom.map { "Responder " + $0 } ?? "Responder" }
-        return source?.image != nil ? "Copiar como texto" : askTitle
+        if showsReply, readyReply != nil { return target.map { L("Colocar no ") + $0 } ?? L("Copiar resposta") }
+        if reply != nil { return answer.toWhom.map { L("Responder ") + $0 } ?? L("Responder") }
+        return source?.image != nil ? L("Copiar como texto") : askTitle
     }
-    var askTitle: String { currentTopic == nil ? "Perguntar sobre isto" : "Perguntar sobre este tema" }
+    var askTitle: String { currentTopic == nil ? L("Perguntar sobre isto") : L("Perguntar sobre este tema") }
 
     /// The whole text goes along. The name says which subject the question is about.
     func askReading() {
@@ -132,9 +132,9 @@ extension PresentationStageModel {
             // On the first page the words are in view, so one press takes them. Elsewhere they are shown first.
             if showsReply, readyReply != nil { finishDecisions() }
             else if needsDecision { openDecisions() }
-            else if let onReplyReading { onReplyReading(reply.text, source) } else { take(reply.text, "Resposta copiada") }
+            else if let onReplyReading { onReplyReading(reply.text, source) } else { take(reply.text, L("Resposta copiada", use: "reply")) }
         } else if source.image != nil {
-            take(readingText.isEmpty ? deck.themes.map(\.line).joined(separator: "\n") : readingText, "Texto copiado")
+            take(readingText.isEmpty ? deck.themes.map(\.line).joined(separator: "\n") : readingText, L("Texto copiado"))
         } else { openAsking() }
     }
 
@@ -146,13 +146,13 @@ extension PresentationStageModel {
         if held == .command, event.charactersIgnoringModifiers == "c" {
             if readLayer == .reply {
                 if let text = event.window?.firstResponder as? NSTextView, text.selectedRange().length > 0 { return false }
-                if let draft = replyDraft { take(draft.text, "Resposta copiada") }
+                if let draft = replyDraft { take(draft.text, L("Resposta copiada", use: "reply")) }
                 return true
             }
-            if isAtCore, status == .ready { take(coreText, "Resumo copiado"); return true }
+            if isAtCore, status == .ready { take(coreText, L("Resumo copiado")); return true }
             let summary = compactReading && !shortReading && readLayer != .original && status == .ready
-            if readLayer == .proof, let item = currentPoint { take(item.copied, "Trecho copiado") }
-            else if summary { take(hasCore ? coreText : readingSummary, "Resumo copiado") } else { take(readingText, "Original copiado") }
+            if readLayer == .proof, let item = currentPoint { take(item.copied, L("Trecho copiado")) }
+            else if summary { take(hasCore ? coreText : readingSummary, L("Resumo copiado")) } else { take(readingText, L("Original copiado")) }
             return true
         }
         guard held.isEmpty else { return false }
@@ -201,8 +201,8 @@ struct VetoReadSheet: View {
     private var header: VetoContextHeader {
         // Keep the origin in place while the analysis discovers a possible deadline.
         let deadline = model.answer.deadline ?? ""
-        let fields = [("Origem", model.readingOrigin), (deadline.isEmpty ? " " : "Prazo", deadline)]
-        return VetoContextHeader(model.source?.clipboardStart == nil ? "Ler" : "Tela + cópia",
+        let fields = [(L("Origem"), model.readingOrigin), (deadline.isEmpty ? " " : L("Prazo"), deadline)]
+        return VetoContextHeader(model.source?.clipboardStart == nil ? L("Ler") : L("Tela + cópia"),
                                  context: fields, back: model.asking.isOpen || model.readSelection != nil || model.showsDetails && model.hasCore || !model.readTrail.isEmpty,
                                  close: model.leaveReading)
     }
@@ -213,7 +213,7 @@ struct VetoReadSheet: View {
             model.changeDepth(next)
         })
         return AnyView(Menu {
-            Picker("Estilo desta leitura", selection: selection) {
+            Picker(L("Estilo desta leitura"), selection: selection) {
                 ForEach(model.preferences.readingStyles) { Text(verbatim: $0.name).tag($0) }
             }.pickerStyle(.inline).labelsHidden()
         } label: {
@@ -221,11 +221,11 @@ struct VetoReadSheet: View {
                 Image(systemName: "slider.horizontal.3").imageScale(.large)
                 ViewThatFits(in: .horizontal) {
                     VetoText(style.name, role: .secondary, id: "style").fixedSize()
-                    VetoText("Estilo", role: .secondary, id: "style.short")
+                    VetoText(L("Estilo"), role: .secondary, id: "style.short")
                 }
             }.foregroundStyle(VetoTrace.palette(scheme).focus.color).frame(minHeight: 44)
         }.miniBoxDrawnMenu().disabled(model.source == nil)
-            .miniBoxIconLabel(name: "Trocar estilo de leitura").accessibilityValue(style.name))
+            .miniBoxIconLabel(name: L("Trocar estilo de leitura")).accessibilityValue(style.name))
     }
 
     private var footer: VetoFooter {
@@ -233,7 +233,7 @@ struct VetoReadSheet: View {
         if model.readSelection != nil {
             // The way back is at the top and in Esc. Here is what to do with the subject.
             var secondary = model.reply == nil ? [] : [VetoAction(model.askTitle) { model.openAsking() }]
-            if !model.readingQuote.isEmpty { secondary.append(VetoAction("Copiar trecho original") { model.take(model.readingQuote, "Trecho copiado") }) }
+            if !model.readingQuote.isEmpty { secondary.append(VetoAction(L("Copiar trecho original")) { model.take(model.readingQuote, L("Trecho copiado")) }) }
             return VetoFooter(VetoAction(model.actionTitle, perform: model.readingAction), secondary: secondary, note: model.decisionNote)
         }
         let title: String
@@ -241,34 +241,34 @@ struct VetoReadSheet: View {
         var secondary: [VetoAction] = []
         if model.isWaiting {
             title = model.waitTitle
-            if model.canStepAside { secondary = [VetoAction("Parar", perform: model.leaveReading)] }
+            if model.canStepAside { secondary = [VetoAction(L("Parar"), perform: model.leaveReading)] }
             // The page itself says it until the first words arrive.
-            note = model.readingTitle.isEmpty ? "" : !model.partStatus.isEmpty ? model.partStatus : model.isAtCore ? "Preparando os detalhes" : "Montando a lista"
-            if model.isAtCore && model.hasCore { secondary.append(VetoAction("Ver mais", perform: model.openDetails)) }
+            note = model.readingTitle.isEmpty ? "" : !model.partStatus.isEmpty ? model.partStatus : model.isAtCore ? L("Preparando os detalhes") : L("Montando a lista")
+            if model.isAtCore && model.hasCore { secondary.append(VetoAction(L("Ver mais"), perform: model.openDetails)) }
         } else if model.status == .empty {
-            title = model.lacksAccess ? "Abrir a permissão" : "Ler esta janela"
-            secondary = [VetoAction("O que copiei") { model.onSource(.clipboard) }]
+            title = model.lacksAccess ? L("Abrir a permissão") : L("Ler esta janela")
+            secondary = [VetoAction(L("O que copiei")) { model.onSource(.clipboard) }]
         } else if model.readingError != nil {
-            title = "Tentar de novo"
+            title = L("Tentar de novo")
             // The headline and the lines that arrived stay where they are. Only this place says what went wrong.
             // Its first sentence: the buttons beside it already are the way out, and two lines have to be enough.
             if model.hasPartialReading, let reason = model.readingError { note = reason.split(separator: ". ").first.map { $0.hasSuffix(".") ? String($0) : $0 + "." } ?? reason }
             // The list has "Original" at its top. The first page has no other way to it.
-            secondary = [model.otherReader] + (model.isAtCore ? [VetoAction("Original") { model.readLayer = .original }] : [])
+            secondary = [model.otherReader] + (model.isAtCore ? [VetoAction(L("Original")) { model.readLayer = .original }] : [])
         } else {
             title = model.actionTitle
             // The card above already counts the choices.
-            note = model.isGrowing ? "Buscando mais detalhes" : model.isAtCore && !model.detailsNote.isEmpty ? model.detailsNote : model.showsReply ? "" : model.isWriting && model.reply == nil ? "Vendo se pede resposta" : model.decisionNote.isEmpty ? "Digite para perguntar" : model.decisionNote
-            let ask = VetoAction("Perguntar") { model.openAsking() }
-            let think = VetoAction("Pensar em opções") { if let source = model.source { model.onThinkReading(source) } }
+            note = model.isGrowing ? L("Buscando mais detalhes") : model.isAtCore && !model.detailsNote.isEmpty ? model.detailsNote : model.showsReply ? "" : model.isWriting && model.reply == nil ? L("Vendo se pede resposta") : model.decisionNote.isEmpty ? L("Digite para perguntar") : model.decisionNote
+            let ask = VetoAction(L("Perguntar")) { model.openAsking() }
+            let think = VetoAction(L("Pensar em opções")) { if let source = model.source { model.onThinkReading(source) } }
             if model.isAtCore {
-                secondary = [VetoAction("Ver mais", perform: model.openDetails)] + (model.reply != nil || model.source?.image != nil ? [ask] : [])
+                secondary = [VetoAction(L("Ver mais"), perform: model.openDetails)] + (model.reply != nil || model.source?.image != nil ? [ask] : [])
             } else if model.reply != nil {
                 secondary = [think, ask]
             } else if model.source?.image != nil {
                 secondary = [think]
             } else {
-                secondary = [VetoAction("Copiar as linhas") { model.take(model.deck.themes.map { [$0.title, $0.line, $0.terms].filter { !$0.isEmpty }.joined(separator: " · ") }.joined(separator: "\n"), "Linhas copiadas") }]
+                secondary = [VetoAction(L("Copiar as linhas")) { model.take(model.deck.themes.map { [$0.title, $0.line, $0.terms].filter { !$0.isEmpty }.joined(separator: " · ") }.joined(separator: "\n"), L("Linhas copiadas")) }]
             }
         }
         return VetoFooter(VetoAction(title, perform: model.readingAction), secondary: secondary, note: note, isBusy: model.isWaiting || model.isGrowing, menu: styleMenu)
@@ -280,20 +280,20 @@ struct VetoReadSheet: View {
         let palette = VetoTrace.palette(scheme)
         return HStack(spacing: 18) {
             if model.hasCore {
-                Button(action: model.leaveReading) { Label("Resumo", systemImage: "chevron.left").vetoControlText().frame(minHeight: 44) }
-                    .buttonStyle(VetoPress()).foregroundStyle(palette.focus.color).miniBoxIconLabel(name: "Voltar ao resumo", shortcut: "esc")
+                Button(action: model.leaveReading) { Label(L("Resumo"), systemImage: "chevron.left").vetoControlText().frame(minHeight: 44) }
+                    .buttonStyle(VetoPress()).foregroundStyle(palette.focus.color).miniBoxIconLabel(name: L("Voltar ao resumo"), shortcut: "esc")
             }
             Spacer(minLength: 0)
             if canCompare {
-                let label = model.wantsOriginalBeside ? "Só a lista" : "Comparar com o original"
+                let label = model.wantsOriginalBeside ? L("Só a lista") : L("Comparar com o original")
                 Button { model.wantsOriginalBeside.toggle() } label: {
                     VetoText(label, role: .secondary, id: "beside").frame(minHeight: 44)
                 }.buttonStyle(VetoPress()).foregroundStyle(palette.ink.color).miniBoxIconLabel(name: label)
             }
             Button { model.readLayer = .original } label: {
-                VetoText("Original", role: .secondary, id: "open.original").frame(minHeight: 44)
+                VetoText(L("Original"), role: .secondary, id: "open.original").frame(minHeight: 44)
             }.buttonStyle(VetoPress()).foregroundStyle(palette.focus.color)
-                .miniBoxIconLabel(name: "Abrir original", shortcut: "→")
+                .miniBoxIconLabel(name: L("Abrir original"), shortcut: "→")
         }
     }
 
@@ -305,9 +305,9 @@ struct VetoReadSheet: View {
     }
 
     private var document: some View {
-        let back = VetoAction("Voltar", perform: model.leaveReading)
-        let copy = VetoAction("Copiar original") { model.take(model.readingText, "Original copiado") }
-        let title = VetoContextHeader("Original", context: [("Origem", model.readingSubject)],
+        let back = VetoAction(L("Voltar"), perform: model.leaveReading)
+        let copy = VetoAction(L("Copiar original")) { model.take(model.readingText, L("Original copiado")) }
+        let title = VetoContextHeader(L("Original"), context: [(L("Origem"), model.readingSubject)],
                                       back: true, close: model.leaveReading)
         return VetoSheet(.cheia, header: title, footer: VetoFooter(back, secondary: [copy]), singleColumn: true) { _ in
             ScrollViewReader { proxy in
@@ -339,26 +339,26 @@ struct VetoReadSheet: View {
         } else if let thing = model.thing {
             VetoThingSheet(model: model, thing: thing)
         } else if model.shortReading {
-            VetoSheet(.pequena, header: VetoContextHeader("Ler", context: [("Quem manda", model.sourceName ?? ""), ("Leitura", "Sem análise")], close: model.leaveReading),
-                      footer: VetoFooter(VetoAction("Fechar", perform: model.leaveReading), secondary: [VetoAction("Original") { model.readLayer = .original }, VetoAction("Ouvir", perform: model.hearReading)], menu: styleMenu)) { _ in
+            VetoSheet(.pequena, header: VetoContextHeader(L("Ler"), context: [(L("Quem manda"), model.sourceName ?? ""), (L("Leitura"), L("Sem análise"))], close: model.leaveReading),
+                      footer: VetoFooter(VetoAction(L("Fechar"), perform: model.leaveReading), secondary: [VetoAction(L("Original")) { model.readLayer = .original }, VetoAction(L("Ouvir"), perform: model.hearReading)], menu: styleMenu)) { _ in
                 VetoScroll("short") {
                     VStack(alignment: .leading, spacing: 16) {
-                        VetoText("Texto original", role: .title)
+                        VetoText(L("Texto original"), role: .title)
                         VetoText(model.readingText, role: .support)
-                        VetoText("Não consegui interpretar este trecho.", role: .body)
+                        VetoText(L("Não consegui interpretar este trecho."), role: .body)
                     }
                 }
             } place: { _ in EmptyView() }
         } else if model.compactReading {
-            let title = model.showsReply ? model.actionTitle : model.readingBusy ? model.waitTitle : model.readingError == nil ? "Ver mais" : "Tentar de novo"
-            let original = VetoAction("Original") { model.readLayer = .original }
-            let copy = VetoAction("Copiar") { model.take(model.hasCore ? model.coreText : model.readingSummary, "Resumo copiado") }
-            let ask = VetoAction("Perguntar") { model.openAsking() }
-            let more = VetoAction("Ver mais", perform: model.openLonger)
-            let stop = VetoAction("Parar", perform: model.leaveReading)
+            let title = model.showsReply ? model.actionTitle : model.readingBusy ? model.waitTitle : model.readingError == nil ? L("Ver mais") : L("Tentar de novo")
+            let original = VetoAction(L("Original")) { model.readLayer = .original }
+            let copy = VetoAction(L("Copiar")) { model.take(model.hasCore ? model.coreText : model.readingSummary, L("Resumo copiado")) }
+            let ask = VetoAction(L("Perguntar")) { model.openAsking() }
+            let more = VetoAction(L("Ver mais"), perform: model.openLonger)
+            let stop = VetoAction(L("Parar"), perform: model.leaveReading)
             let actions = model.source == nil ? [] : model.status == .ready ? model.showsReply ? [more, ask] : [original, copy, ask]
                 : model.readingError != nil ? [model.otherReader, original] : model.canStepAside && !model.showsReply ? [stop, original] : [original]
-            VetoSheet(.pequena, header: VetoContextHeader("Resumo", context: [("Origem", model.readingOrigin)],
+            VetoSheet(.pequena, header: VetoContextHeader(L("Resumo"), context: [(L("Origem"), model.readingOrigin)],
                                                          back: model.asking.isOpen || !model.readTrail.isEmpty, close: model.leaveReading),
                       footer: model.asking.isOpen ? model.askingFooter(isSmall: true) : VetoFooter(VetoAction(title, perform: model.readingAction), secondary: actions, menu: styleMenu)) { area in
                 VetoScroll("summary") {
@@ -385,7 +385,7 @@ struct VetoReadSheet: View {
                                 Label(model.readingBack, systemImage: "chevron.left").vetoControlText()
                             }.buttonStyle(VetoPress()).miniBoxIconLabel(name: model.readingBack)
                             Spacer()
-                            Button("Original completo") { model.readLayer = .original }
+                            Button(L("Original completo")) { model.readLayer = .original }
                                 .buttonStyle(VetoPress()).vetoControlText()
                         }.foregroundStyle(VetoTrace.palette(scheme).focus.color).frame(minHeight: 44)
                     } else if !model.isAtCore {
@@ -459,9 +459,9 @@ struct VetoReadSheet: View {
         if !model.reviewStatus.isEmpty {
             VStack(alignment: .leading, spacing: 8) {
                 HStack {
-                    VetoText(model.showingFirst ? "Primeira leitura" : model.reviewStatus, role: .caption)
+                    VetoText(model.showingFirst ? L("Primeira leitura") : model.reviewStatus, role: .caption)
                     if model.review?.conclusion.isEmpty == false {
-                        let label = model.showingFirst ? "Ver revisão" : "Ver primeira leitura"
+                        let label = model.showingFirst ? L("Ver revisão") : L("Ver primeira leitura")
                         Button { model.showingFirst.toggle() } label: {
                             VetoText(label, role: .secondary)
                         }.buttonStyle(VetoPress()).foregroundStyle(VetoTrace.palette(scheme).focus.color)
@@ -473,10 +473,10 @@ struct VetoReadSheet: View {
                         Button { MiniBoxKnowledge.shared.open(item.id) } label: {
                             VetoText("\(MiniBoxKnowledge.shared.name(of: item.source)) · \(item.title)", role: .secondary, id: item.id)
                         }.buttonStyle(VetoPress()).foregroundStyle(VetoTrace.palette(scheme).focus.color)
-                            .miniBoxIconLabel(name: "Abrir " + item.title)
+                            .miniBoxIconLabel(name: L("Abrir ") + item.title)
                     }
                     if !review.query.isEmpty && review.sources.isEmpty {
-                        VetoText("Sem confirmação adicional no MiniBox", role: .caption)
+                        VetoText(L("Sem confirmação adicional no MiniBox"), role: .caption)
                     }
                 }
             }
@@ -518,8 +518,8 @@ struct VetoThingSheet: View {
     @Environment(\.colorScheme) private var scheme
 
     var body: some View {
-        let action = thing.action.isEmpty ? VetoAction("Fechar", perform: model.leaveReading) : VetoAction(thing.action, perform: model.readingAction)
-        VetoSheet(.pequena, header: VetoContextHeader("O que você copiou", close: model.leaveReading), footer: VetoFooter(action, secondary: [])) { _ in
+        let action = thing.action.isEmpty ? VetoAction(L("Fechar"), perform: model.leaveReading) : VetoAction(thing.action, perform: model.readingAction)
+        VetoSheet(.pequena, header: VetoContextHeader(L("O que você copiou"), close: model.leaveReading), footer: VetoFooter(action, secondary: [])) { _ in
             VStack(alignment: .leading, spacing: 16) {
                 Image(systemName: symbol).vetoIcon(34).foregroundStyle(VetoTrace.palette(scheme).focus.color).accessibilityHidden(true)
                 VetoText(thing.title, role: .phrase, id: "thing.title").fixedSize(horizontal: false, vertical: true).accessibilityAddTraits(.isHeader)

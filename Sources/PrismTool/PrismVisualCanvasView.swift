@@ -198,11 +198,11 @@ public struct PrismVisualCanvasView: View {
     }
 
     private var healingSpinner: some View {
-        ProgressView().controlSize(.mini).help("Corrigindo sintaxe…")
+        ProgressView().controlSize(.mini).help(L("Corrigindo sintaxe…"))
     }
 
     private var badgeLabel: some View {
-        Text(isHealing ? "Corrigindo…" : badge)
+        Text(isHealing ? L("Corrigindo…") : badge)
             .foregroundStyle(.white.opacity(0.7))
             .lineLimit(1)
             .padding(.leading, metrics.space(4))
@@ -232,30 +232,30 @@ public struct PrismVisualCanvasView: View {
         }
         if !showSource && viewerZoom == nil {
             HStack(spacing: 0) {
-                control("minus", "Reduzir") { adjust(0.8) }
+                control("minus", L("Reduzir")) { adjust(0.8) }
                 Button("\(Int((pageScale * 100).rounded()))%") { adjust(0) }
                     .monospacedDigit()
                     .fixedSize()
-                    .help("Restaurar zoom")
-                control("plus", "Ampliar") { adjust(1.25) }
+                    .help(L("Restaurar zoom"))
+                control("plus", L("Ampliar")) { adjust(1.25) }
             }
             .background(Capsule().fill(.white.opacity(0.055)))
             ViewThatFits(in: .horizontal) {
-                Button("Ajustar") { adjust(0) }
+                Button(L("Ajustar")) { adjust(0) }
                     .fixedSize()
                     .padding(.horizontal, metrics.space(6))
-                control("arrow.up.left.and.down.right.magnifyingglass", "Ajustar") { adjust(0) }
+                control("arrow.up.left.and.down.right.magnifyingglass", L("Ajustar")) { adjust(0) }
             }
         }
         if inStudio {
             if !wrapping { Spacer(minLength: 0) }
             if !showSource {
-                Button(action: snapshotToClipboard) { Label("Copiar PNG", systemImage: "photo") }.fixedSize()
+                Button(action: snapshotToClipboard) { Label(L("Copiar PNG"), systemImage: "photo") }.fixedSize()
             }
         } else {
-            control("chevron.left.forwardslash.chevron.right", "Copiar código", copySource)
+            control("chevron.left.forwardslash.chevron.right", L("Copiar código"), copySource)
             if !showSource {
-                control("photo", "Copiar imagem (PNG)", snapshotToClipboard)
+                control("photo", L("Copiar imagem (PNG)"), snapshotToClipboard)
             }
         }
     }
@@ -271,11 +271,11 @@ public struct PrismVisualCanvasView: View {
     private func sourceToggle(icons: Bool) -> some View {
         HStack(spacing: 2) {
             if icons {
-                modeToggleIcon("eye", "Ver prévia", isSelected: !showSource) { showSource = false }
-                modeToggleIcon("curlybraces", "Ver código", isSelected: showSource) { showSource = true }
+                modeToggleIcon("eye", L("Ver prévia"), isSelected: !showSource) { showSource = false }
+                modeToggleIcon("curlybraces", L("Ver código"), isSelected: showSource) { showSource = true }
             } else {
                 modeToggleButton("Preview", isSelected: !showSource) { showSource = false }
-                modeToggleButton("Código", isSelected: showSource) { showSource = true }
+                modeToggleButton(L("Código"), isSelected: showSource) { showSource = true }
             }
         }
         .padding(2)
@@ -607,13 +607,13 @@ public struct PrismVisualCanvasView: View {
 
     static func copySourceToastTitle(for artifact: PrismVisualArtifact) -> String {
         switch artifact {
-        case .html: return "HTML copiado"
-        case .svg: return "SVG copiado"
-        case .mermaid: return "Diagrama copiado"
+        case .html: return L("HTML copiado")
+        case .svg: return L("SVG copiado")
+        case .mermaid: return L("Diagrama copiado")
         }
     }
 
-    static let copyImageToastTitle = "Imagem copiada"
+    static let copyImageToastTitle = L("Imagem copiada")
 
     /// A model wrote the page, and what it read may have told it what to write. Its scripts run, and reach nothing outside.
     /// It comes before every byte of the page, so nothing there runs without it. Only a diagram loads a file: Mermaid itself.
@@ -657,7 +657,7 @@ public struct PrismVisualCanvasView: View {
                 .replacingOccurrences(of: "<", with: "&lt;")
                 .replacingOccurrences(of: ">", with: "&gt;")
             diagram = """
-            <div id="loading">Desenhando diagrama Mermaid…</div>
+            <div id="loading">\(L("Desenhando diagrama Mermaid…"))</div>
             <pre hidden id="source">\(escaped)</pre>
             <script type="module">
               const scene = document.getElementById('scene');

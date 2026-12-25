@@ -147,7 +147,7 @@ struct StudioThumbnailPlaceholder: View {
             Image(systemName: "photo").resizable().scaledToFit()
                 .foregroundStyle(StudioDusk.faint.opacity(0.75))
                 .frame(width: min(proxy.size.width, proxy.size.height) * 0.34)
-                .miniBoxTooltip("Prévia indisponível").accessibilityLabel("Prévia indisponível")
+                .miniBoxTooltip(L("Prévia indisponível")).accessibilityLabel(L("Prévia indisponível"))
                 .position(x: proxy.size.width / 2, y: proxy.size.height / 2)
         }
     }

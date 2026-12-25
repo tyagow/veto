@@ -90,9 +90,9 @@ public final class PromptDesk {
         // The words are safe, and the person has to know it, or they say everything again.
         let isKept = session.isKept && session.hasWork && !session.isUsed
         // With a draft in the message box, the window opens with that draft and not with this work.
-        let how = field == nil || isNew ? "Abra de novo e aperte ↩ para continuar." : "Está na página inicial do Veto."
+        let how = field == nil || isNew ? L("Abra de novo e aperte ↩ para continuar.") : L("Está na página inicial do Veto.")
         end(isDelivered: false)
-        if isKept { ToastHUD.shared.show(title: "Guardei o que você fez", subtitle: how, symbolName: "tray.and.arrow.down", duration: 3) }
+        if isKept { ToastHUD.shared.show(title: L("Guardei o que você fez"), subtitle: how, symbolName: "tray.and.arrow.down", duration: 3) }
     }
 
     /// Opened from the history: the same window, where it stopped.
@@ -140,15 +140,15 @@ public final class PromptDesk {
         guard !session.output.isEmpty else { return }
         MiniBoxTextBridge.copyToClipboard(session.output)
         session.markGiven()
-        session.notice = "Copiado"
+        session.notice = L("Copiado")
     }
 
     /// Puts it in the message box it came from. If the window shows another conversation now, it is only copied.
     func deliver() {
         guard !session.prompt.isEmpty, !session.waitsToGive() else { return }
         let text = session.output.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard let field, field.isAvailable else { return copyAndTell("Não achei o campo de mensagem. Cole com ⌘V.") }
-        if session.isBack, !field.isEmpty, !Self.knows(session, field.previousText) { return copyAndTell("O campo já tem outro texto, e não apaguei. Cole com ⌘V.") }
+        guard let field, field.isAvailable else { return copyAndTell(L("Não achei o campo de mensagem. Cole com ⌘V.")) }
+        if session.isBack, !field.isEmpty, !Self.knows(session, field.previousText) { return copyAndTell(L("O campo já tem outro texto, e não apaguei. Cole com ⌘V.")) }
         // The title of a conversation is exact. In another app it may only have a mark or a count that moves.
         let isExact = !session.place.conversation.isEmpty, title = window?.title, wasNew = field.isEmpty
         Task { [weak self, isPart] in
@@ -203,15 +203,15 @@ public final class PromptDesk {
     private func finish(_ isThere: Bool, _ text: String, in app: String, isNew: Bool) {
         if !isThere { MiniBoxTextBridge.copyToClipboard(text) }
         end(isDelivered: isThere)
-        ToastHUD.shared.show(title: isThere ? "\(isNew ? "Colocado" : "Trocado") no \(app)" : "Copiei a prompt",
-                             subtitle: isThere ? isNew ? "Nada foi enviado. Confira e envie." : "Nada foi enviado. ⌘Z traz o antigo." : "Não consegui colocar sozinho. Cole com ⌘V.",
+        ToastHUD.shared.show(title: isThere ? L("\(isNew ? L("Colocado") : L("Trocado")) no \(app)") : L("Copiei a prompt"),
+                             subtitle: isThere ? isNew ? L("Nada foi enviado. Confira e envie.") : L("Nada foi enviado. ⌘Z traz o antigo.") : L("Não consegui colocar sozinho. Cole com ⌘V."),
                              symbolName: isThere ? "checkmark" : "doc.on.clipboard", duration: 4)
     }
 
     private func copyAndTell(_ why: String) {
         MiniBoxTextBridge.copyToClipboard(session.output)
         session.markGiven()
-        ToastHUD.shared.show(title: "Copiei a prompt", subtitle: why, symbolName: "doc.on.clipboard", duration: 4)
+        ToastHUD.shared.show(title: L("Copiei a prompt"), subtitle: why, symbolName: "doc.on.clipboard", duration: 4)
     }
 
     // MARK: The window

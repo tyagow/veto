@@ -55,10 +55,10 @@ public enum PrismChatMode: String, CaseIterable, Identifiable, Codable, Sendable
 
     public var title: String {
         switch self {
-        case .fast: return "Rápido"
+        case .fast: return L("Rápido")
         case .web: return "Web"
-        case .visual: return "Diagrama"
-        case .deep: return "Profundo"
+        case .visual: return L("Diagrama")
+        case .deep: return L("Profundo")
         }
     }
 

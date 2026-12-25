@@ -124,7 +124,7 @@ struct VetoReadingScene: View {
             }
         }
         .frame(width: size.width, height: size.height)
-        .accessibilityElement().accessibilityLabel(script.facts.isEmpty ? "Lendo o texto" : "Já no texto: " + script.facts.prefix(frame.slots).map(\.value).joined(separator: ", "))
+        .accessibilityElement().accessibilityLabel(script.facts.isEmpty ? L("Lendo o texto") : L("Já no texto: ") + script.facts.prefix(frame.slots).map(\.value).joined(separator: ", "))
     }
 
     private func words(_ text: String, _ points: CGFloat, _ weight: Font.Weight, _ color: Color) -> Text {
@@ -149,7 +149,7 @@ struct VetoReadingScene: View {
         func y(_ row: Double) -> CGFloat { page.minY + CGFloat(row - scroll) * frame.row }
 
         if showsFacts {
-            let title = context.resolve(words("O seu texto", 16, .semibold, palette.quiet.color))
+            let title = context.resolve(words(L("O seu texto"), 16, .semibold, palette.quiet.color))
             context.draw(title, at: CGPoint(x: page.minX, y: page.minY - 40 * text), anchor: .topLeading)
         }
         if let elapsed { beam(&context, page, script.rows.isEmpty && model.picture == nil ? nil : y(light + 0.5), palette, elapsed, model.picture, turn) }
@@ -223,7 +223,7 @@ struct VetoReadingScene: View {
             readAll || elapsed == nil ? 1 : min(1, max(0, (light - Double(fact.row) - 0.4) / 2.6))
         }
         let found = script.facts.filter { arrival($0) >= 1 }.count
-        let title = found == 0 ? "Procurando valores, datas e prazos" : found == 1 ? "1 achado no texto" : "\(found) achados no texto"
+        let title = found == 0 ? L("Procurando valores, datas e prazos") : found == 1 ? L("1 achado no texto") : L("\(found) achados no texto")
         context.draw(context.resolve(words(title, 16, .semibold, found == 0 ? palette.quiet.color : palette.focus.color)),
                      at: CGPoint(x: area.minX, y: area.minY - 40 * text), anchor: .topLeading)
 

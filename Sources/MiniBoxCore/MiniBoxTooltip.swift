@@ -6,7 +6,7 @@ public extension View {
     /// Apply to the sized control, outside its label. Use .bottom in headers and .trailing in left rails.
     func miniBoxIconLabel(name: String, shortcut: String? = nil, side: Edge = .top) -> some View {
         let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
-        let name = trimmed.isEmpty ? "Ação indisponível" : trimmed
+        let name = trimmed.isEmpty ? L("Ação indisponível") : trimmed
         let tip = [name, shortcut].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " · ")
         return accessibilityLabel(Text(verbatim: name)).miniBoxTooltip(tip, side: side)
     }

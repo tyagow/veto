@@ -276,7 +276,7 @@ private struct PanelRows: View {
         }
         .overlay(alignment: .bottomTrailing) {
             if lines.count > rows {
-                Text("\(chosen + 1) de \(lines.count)").font(.panel(layout.t(20), .semibold)).monospacedDigit()
+                Text(L("\(chosen + 1) de \(lines.count)")).font(.panel(layout.t(20), .semibold)).monospacedDigit()
                     .foregroundStyle(colors.quiet).offset(y: layout.t(26)).padding(.trailing, layout.p(22))
             }
         }
@@ -395,7 +395,7 @@ private struct PanelOpen: View {
             HStack(spacing: layout.p(16)) {
                 if case let .write(hint, _) = move.kind { field(hint) }
                 Button { model.send(.enter) } label: {
-                    Label(model.isListening ? "Parar e conferir" : move.title, systemImage: model.isListening ? "stop.fill" : move.symbol)
+                    Label(model.isListening ? L("Parar e conferir") : move.title, systemImage: model.isListening ? "stop.fill" : move.symbol)
                         .font(.panel(layout.t(26), .semibold)).lineLimit(1)
                         .foregroundStyle(colors.rowInk)
                         .padding(.horizontal, layout.p(26))
@@ -403,7 +403,7 @@ private struct PanelOpen: View {
                         .background(RoundedRectangle(cornerRadius: layout.p(12), style: .continuous).fill(colors.rowFill))
                 }
                 .buttonStyle(.plain)
-                .miniBoxTooltip("Enter, clique ou pinça")
+                .miniBoxTooltip(L("Enter, clique ou pinça"))
             }
         }
     }
@@ -539,8 +539,8 @@ private struct PanelEmpty: View {
 
     var body: some View {
         VStack(spacing: layout.p(22)) {
-            Text("O painel está vazio.").font(.panel(layout.big(60), .bold)).foregroundStyle(Ink.text.color)
-            Text("Aperte Enter, ou clique em Personalizar, e escolha o que aparece.").font(.panel(layout.t(28), .medium)).foregroundStyle(Ink.quiet.color)
+            Text(L("O painel está vazio.")).font(.panel(layout.big(60), .bold)).foregroundStyle(Ink.text.color)
+            Text(L("Aperte Enter, ou clique em Personalizar, e escolha o que aparece.")).font(.panel(layout.t(28), .medium)).foregroundStyle(Ink.quiet.color)
         }
         .multilineTextAlignment(.center)
         .frame(width: layout.size.width, height: layout.stage.height)
@@ -591,21 +591,21 @@ private struct PanelBar: View {
 
     @ViewBuilder private var controls: some View {
         ForEach(MiniBoxPanelDesign.allCases, id: \.self) { design in
-            button(design.name, symbol: design.symbol, tip: "Desenho \(design.name) · Tab", isOn: model.design == design) { model.design = design }
+            button(design.name, symbol: design.symbol, tip: L("Desenho \(design.name) · Tab"), isOn: model.design == design) { model.design = design }
         }
         Rectangle().fill(Ink.line.color).frame(width: 1, height: layout.t(26)).padding(.horizontal, layout.p(4))
-        button("Personalizar", symbol: "slider.horizontal.3", tip: "Escolher o que aparece e a ordem · P") { model.customize() }
-        button("Monitor", symbol: "display.2", tip: "Escolher o monitor · M") { model.onMonitor() }
-        button("Câmera", symbol: model.hand.isCameraOn ? "video.fill" : "video.slash.fill",
-               tip: model.hand.isCameraOn ? "Desligar a câmera · C" : "Ligar a câmera · C", isOn: model.hand.isCameraOn) { model.onCamera() }
-        button("Fechar", symbol: "xmark", tip: "Fechar o painel · Esc na primeira tela") { model.onLeave() }
+        button(L("Personalizar"), symbol: "slider.horizontal.3", tip: L("Escolher o que aparece e a ordem · P")) { model.customize() }
+        button(L("Monitor"), symbol: "display.2", tip: L("Escolher o monitor · M")) { model.onMonitor() }
+        button(L("Câmera"), symbol: model.hand.isCameraOn ? "video.fill" : "video.slash.fill",
+               tip: model.hand.isCameraOn ? L("Desligar a câmera · C") : L("Ligar a câmera · C"), isOn: model.hand.isCameraOn) { model.onCamera() }
+        button(L("Fechar"), symbol: "xmark", tip: L("Fechar o painel · Esc na primeira tela")) { model.onLeave() }
     }
 
     private var hint: String {
-        if model.question != nil { return "✌️ escolhe · 👌 confirma · ✊ volta" }
-        if model.navigator.isReading { return "✌️ cima e baixo: move o texto · esquerda: lista" }
-        if model.navigator.isOpen { return model.canScroll ? "✌️ cima e baixo: lista · direita: texto · ✊ volta" : "✌️ cima e baixo: lista · 👌 usa · ✊ volta" }
-        return "✌️ move: escolhe · 👌 aumenta · ✊ fecha"
+        if model.question != nil { return L("✌️ escolhe · 👌 confirma · ✊ volta") }
+        if model.navigator.isReading { return L("✌️ cima e baixo: move o texto · esquerda: lista") }
+        if model.navigator.isOpen { return model.canScroll ? L("✌️ cima e baixo: lista · direita: texto · ✊ volta") : L("✌️ cima e baixo: lista · 👌 usa · ✊ volta") }
+        return L("✌️ move: escolhe · 👌 aumenta · ✊ fecha")
     }
 
     private func button(_ name: String, symbol: String, tip: String, isOn: Bool = false, action: @escaping () -> Void) -> some View {
@@ -665,10 +665,10 @@ private struct PanelSign: View {
     }
 
     static func words(_ hand: MiniBoxPanelHand, isOpen: Bool) -> (title: String, detail: String) {
-        if let problem = hand.problem { return ("Sem câmera", problem) }
-        guard hand.isCameraOn else { return ("Câmera desligada", "Use as setas ou o mouse") }
-        if hand.fist > 0 { return (isOpen ? "Voltando…" : "Fechando…", "Segure o punho mais um pouco") }
-        if hand.pinch >= 0.22 { return ("Confirmando…", "Segure a pinça") }
+        if let problem = hand.problem { return (L("Sem câmera"), problem) }
+        guard hand.isCameraOn else { return (L("Câmera desligada"), L("Use as setas ou o mouse")) }
+        if hand.fist > 0 { return (isOpen ? L("Voltando…") : L("Fechando…"), L("Segure o punho mais um pouco")) }
+        if hand.pinch >= 0.22 { return (L("Confirmando…"), L("Segure a pinça")) }
         return (MiniBoxSpatialHandMenuView.steeringWord(hand.steering),
                 MiniBoxSpatialHandMenuView.steeringDetail(hand.steering, handDetected: hand.isSeen))
     }

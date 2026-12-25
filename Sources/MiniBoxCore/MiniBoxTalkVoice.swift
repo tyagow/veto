@@ -14,8 +14,8 @@ public final class MiniBoxTalkVoice {
 
         public var id: String { rawValue }
         public var title: String {
-            switch self { case .off: "Sem voz"; case .thalita: "Thalita (Edge)"; case .antonio: "Antônio (Edge)"; case .francisca: "Francisca (Edge)"; case .mac: "Voz do Mac"
-            case .bossa: "Bossa, ao vivo (GPT-Live-1.2)"; case .tempo: "Tempo, ao vivo (GPT-Live-1.2)"; case .gemini: "Gemini Live 1, ao vivo" }
+            switch self { case .off: L("Sem voz"); case .thalita: "Thalita (Edge)"; case .antonio: "Antônio (Edge)"; case .francisca: "Francisca (Edge)"; case .mac: L("Voz do Mac")
+            case .bossa: L("Bossa, ao vivo (GPT-Live-1.2)"); case .tempo: L("Tempo, ao vivo (GPT-Live-1.2)"); case .gemini: L("Gemini Live 1, ao vivo") }
         }
         public var live: MiniBoxLiveService? { MiniBoxLiveService(rawValue: rawValue) }
         /// The voice of Microsoft Edge. Nil for the ones that stay on this Mac.
@@ -24,11 +24,11 @@ public final class MiniBoxTalkVoice {
         }
         public var note: String {
             switch self {
-            case .off: "As respostas ficam só escritas."
-            case .mac: "Fala neste Mac, sem internet. É mais robótica."
-            case .bossa, .tempo: "Conversa sem esperar a vez. A sua voz e a conversa vão para a OpenAI. Cerca de US$ 3 por hora aberta."
-            case .gemini: "Conversa, e você pode interromper. A sua voz e a conversa vão para o Google. Cerca de US$ 1 por hora."
-            default: "Voz natural, pela internet. Só a frase que ele fala vai para a Microsoft. A sua voz e a sua tela não vão."
+            case .off: L("As respostas ficam só escritas.")
+            case .mac: L("Fala neste Mac, sem internet. É mais robótica.")
+            case .bossa, .tempo: L("Conversa sem esperar a vez. A sua voz e a conversa vão para a OpenAI. Cerca de US$ 3 por hora aberta.")
+            case .gemini: L("Conversa, e você pode interromper. A sua voz e a conversa vão para o Google. Cerca de US$ 1 por hora.")
+            default: L("Voz natural, pela internet. Só a frase que ele fala vai para a Microsoft. A sua voz e a sua tela não vão.")
             }
         }
     }
@@ -79,8 +79,8 @@ public final class MiniBoxTalkVoice {
             } catch {
                 guard let self, self.request == mine, !Task.isCancelled else { return }
                 self.problem = switch error {
-                case NeuralVoiceError.edgeTTSUnavailable: "Falta o programa edge-tts neste Mac. Escolha a voz do Mac."
-                default: "A voz da Microsoft não respondeu. Confira a internet ou escolha a voz do Mac."
+                case NeuralVoiceError.edgeTTSUnavailable: L("Falta o programa edge-tts neste Mac. Escolha a voz do Mac.")
+                default: L("A voz da Microsoft não respondeu. Confira a internet ou escolha a voz do Mac.")
                 }
             }
             self?.end()
@@ -128,7 +128,7 @@ final class MiniBoxSpeakerPlayer: NSObject, MiniBoxTalkPlayer, AVAudioPlayerDele
             self.player = player
         } else {
             let utterance = AVSpeechUtterance(string: text)
-            utterance.voice = AVSpeechSynthesisVoice.speechVoices().filter { $0.language == "pt-BR" }.max { $0.quality.rawValue < $1.quality.rawValue }
+            utterance.voice = AVSpeechSynthesisVoice.speechVoices().filter { $0.language == InterfaceLanguage.current.speechCode && !(InterfaceLanguage.current == .english && $0.voiceTraits.contains(.isNoveltyVoice)) }.max { $0.quality.rawValue < $1.quality.rawValue }
             isMacUsed = true
             mac.speak(utterance)
         }

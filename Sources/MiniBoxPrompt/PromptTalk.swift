@@ -21,7 +21,7 @@ struct TalkQuestion: View {
                         VetoText("\(index + 1)", role: .item, id: item.id + ".key\(index)", weight: .semibold).monospacedDigit().foregroundStyle(isOn ? colors.focus.color : colors.quiet.color)
                         VStack(alignment: .leading, spacing: 4) {
                             VetoText(answer, role: .item, id: item.id + ".\(index)", weight: index == 0 ? .semibold : .regular).fixedSize(horizontal: false, vertical: true)
-                            if index == 0 { VetoText(item.why.isEmpty ? "Recomendo" : "Recomendo. " + item.why, role: .caption, id: item.id + ".why").foregroundStyle(colors.quiet.color).fixedSize(horizontal: false, vertical: true) }
+                            if index == 0 { VetoText(item.why.isEmpty ? L("Recomendo") : L("Recomendo. ") + item.why, role: .caption, id: item.id + ".why").foregroundStyle(colors.quiet.color).fixedSize(horizontal: false, vertical: true) }
                         }
                         Spacer(minLength: 0)
                         Image(systemName: "checkmark").vetoIcon(18, weight: .semibold).foregroundStyle(colors.focus.color).opacity(isOn ? 1 : 0)
@@ -39,7 +39,7 @@ struct TalkQuestion: View {
                 Button { session.skip(item) } label: {
                     HStack(spacing: 14) {
                         VetoText("0", role: .item, id: item.id + ".key.skip", weight: .semibold).monospacedDigit()
-                        VetoText("Pular e ficar com a 1", role: .secondary, id: item.id + ".skip")
+                        VetoText(L("Pular e ficar com a 1"), role: .secondary, id: item.id + ".skip")
                     }.padding(.horizontal, 18).frame(minHeight: 44).contentShape(Rectangle())
                 }.buttonStyle(VetoPress()).foregroundStyle(colors.quiet.color).opacity(item.isOpen ? 1 : 0).disabled(!item.isOpen)
                 if isFree { VetoText("“" + PromptSheet.tail(item.answer, 90) + "”", role: .secondary, id: item.id + ".free").foregroundStyle(colors.focus.color).padding(.horizontal, 18).lineLimit(2) }
@@ -101,7 +101,7 @@ struct TalkDepth: View {
                 else if session.questions.isEmpty, metrics.text <= 1.25 {
                     // The names come first. In a narrow window the number is in their help.
                     ViewThatFits(in: .horizontal) {
-                        VetoText("Até \(session.level.most) perguntas", role: .caption, id: "level.most").foregroundStyle(VetoTrace.palette(scheme).quiet.color).lineLimit(1).fixedSize()
+                        VetoText(L("Até \(session.level.most) perguntas"), role: .caption, id: "level.most").foregroundStyle(VetoTrace.palette(scheme).quiet.color).lineLimit(1).fixedSize()
                         Color.clear.frame(width: 0, height: 0)
                     }
                 }
@@ -117,13 +117,13 @@ struct TalkOpening: View {
     @Environment(\.miniboxScale) private var metrics
 
     private var face: (title: String, how: String) {
-        if case .failed(let problem) = session.ear.state { return (problem.message, "Você pode escrever aqui embaixo.") }
-        if session.isMicrophoneTaken { return ("Outro app está usando o microfone", "Escreva aqui embaixo, ou aperte ⌘D para falar mesmo assim.") }
+        if case .failed(let problem) = session.ear.state { return (problem.message, L("Você pode escrever aqui embaixo.")) }
+        if session.isMicrophoneTaken { return (L("Outro app está usando o microfone"), L("Escreva aqui embaixo, ou aperte ⌘D para falar mesmo assim.")) }
         switch session.ear.state {
-        case .starting: return ("Ligando o microfone", "Já pode pensar no que vai dizer.")
+        case .starting: return (L("Ligando o microfone"), L("Já pode pensar no que vai dizer."))
         case .listening:
-            return session.hearsNothing ? ("Ainda não ouvi nada", "Veja se o microfone está ligado, ou escreva aqui embaixo.") : ("Pode falar", "Do seu jeito: solto, com erro e misturado. Eu arrumo.")
-        default: return ("Fale ou escreva do seu jeito", "Pode ser solto, com erro e misturado. Eu arrumo. ⌘D liga o microfone.")
+            return session.hearsNothing ? (L("Ainda não ouvi nada"), L("Veja se o microfone está ligado, ou escreva aqui embaixo.")) : (L("Pode falar"), L("Do seu jeito: solto, com erro e misturado. Eu arrumo."))
+        default: return (L("Fale ou escreva do seu jeito"), L("Pode ser solto, com erro e misturado. Eu arrumo. ⌘D liga o microfone."))
         }
     }
 
@@ -133,23 +133,23 @@ struct TalkOpening: View {
             if session.isListening { TalkLevel(ear: session.ear, isLarge: true).padding(.bottom, metrics.text > 1.25 ? 0 : 4) }
             VetoText(face.title, role: .phrase, id: "begin." + face.title).fixedSize(horizontal: false, vertical: true)
             // With a large letter, the work that waits needs the room more than the advice.
-            if metrics.text <= 1.25 || session.left == nil || face.title != "Fale ou escreva do seu jeito" {
+            if metrics.text <= 1.25 || session.left == nil || face.title != L("Fale ou escreva do seu jeito") {
                 VetoText(face.how, role: .support, id: "begin.how." + face.title).foregroundStyle(colors.quiet.color).fixedSize(horizontal: false, vertical: true)
             }
             if case .failed(let problem) = session.ear.state, let settings = problem.settings {
-                Button { NSWorkspace.shared.open(settings) } label: { VetoText("Abrir os Ajustes do Sistema", role: .secondary, id: "ear.settings").frame(minHeight: 44) }.buttonStyle(VetoPress()).foregroundStyle(colors.focus.color)
+                Button { NSWorkspace.shared.open(settings) } label: { VetoText(L("Abrir os Ajustes do Sistema"), role: .secondary, id: "ear.settings").frame(minHeight: 44) }.buttonStyle(VetoPress()).foregroundStyle(colors.focus.color)
             }
             if let left = session.left {
                 Button(action: session.goBack) {
                     VStack(alignment: .leading, spacing: 4) {
-                        VetoText("Você parou aqui", role: .caption, id: "left.when").foregroundStyle(colors.quiet.color)
+                        VetoText(L("Você parou aqui"), role: .caption, id: "left.when").foregroundStyle(colors.quiet.color)
                         VetoText("“" + PromptSheet.head(left.draft.replacing("\n", with: " "), 100) + "”", role: .secondary, id: "left").lineLimit(3)
                     }
                     .multilineTextAlignment(.leading).padding(.horizontal, 18).padding(.vertical, 14).frame(maxWidth: .infinity, alignment: .leading)
                     .background(colors.place.color, in: RoundedRectangle(cornerRadius: VetoTrace.sheetRadius))
                     .overlay { RoundedRectangle(cornerRadius: VetoTrace.sheetRadius).strokeBorder(colors.rule.color) }
                     .contentShape(Rectangle())
-                }.buttonStyle(VetoPress()).padding(.top, 10).help("Continuar de onde parou")
+                }.buttonStyle(VetoPress()).padding(.top, 10).help(L("Continuar de onde parou"))
             }
         }.vetoArrive()
     }
@@ -163,8 +163,8 @@ struct TalkStop: View {
 
     var body: some View {
         Button(action: session.finish) {
-            VetoText("Parar", role: .secondary, id: "level.stop", weight: .semibold).lineLimit(1).fixedSize().frame(minHeight: 44).contentShape(Rectangle())
-        }.buttonStyle(VetoPress()).help("Fica com o que já está na prompt (⌘0)")
+            VetoText(L("Parar"), role: .secondary, id: "level.stop", weight: .semibold).lineLimit(1).fixedSize().frame(minHeight: 44).contentShape(Rectangle())
+        }.buttonStyle(VetoPress()).help(L("Fica com o que já está na prompt (⌘0)"))
     }
 }
 
@@ -176,14 +176,14 @@ struct TalkEnd: View {
     var body: some View {
         let colors = VetoTrace.palette(scheme), isCut = session.isDone || session.questions.count >= session.level.most
         VStack(alignment: .leading, spacing: 8) {
-            VetoText(isCut ? "Pronto" : "Não falta nada", role: .draft, id: "over", weight: .semibold)
-            VetoText(session.isListening ? "Diga “pode trocar”, ou fale o que mudar." : "É só trocar. Se quiser mudar algo, escreva.", role: .support, id: "over.how").foregroundStyle(colors.quiet.color)
+            VetoText(isCut ? L("Pronto") : L("Não falta nada"), role: .draft, id: "over", weight: .semibold)
+            VetoText(session.isListening ? L("Diga “pode trocar”, ou fale o que mudar.") : L("É só trocar. Se quiser mudar algo, escreva."), role: .support, id: "over.how").foregroundStyle(colors.quiet.color)
             if session.room > 0 {
                 Button(action: session.goDeeper) {
                     HStack(spacing: 14) {
                         VStack(alignment: .leading, spacing: 4) {
-                            VetoText(session.level == .deep ? "Perguntar mais" : "Ir mais fundo", role: .item, id: "over.more", weight: .semibold)
-                            VetoText("Continuo daqui, com até \(session.room) \(session.room == 1 ? "pergunta" : "perguntas") a mais", role: .caption, id: "over.more.how").foregroundStyle(colors.quiet.color).fixedSize(horizontal: false, vertical: true)
+                            VetoText(session.level == .deep ? L("Perguntar mais") : L("Ir mais fundo"), role: .item, id: "over.more", weight: .semibold)
+                            VetoText(L("Continuo daqui, com até \(session.room) \(session.room == 1 ? L("pergunta") : L("perguntas")) a mais"), role: .caption, id: "over.more.how").foregroundStyle(colors.quiet.color).fixedSize(horizontal: false, vertical: true)
                         }
                         Spacer(minLength: 0)
                         Image(systemName: "arrow.down").vetoIcon(18, weight: .semibold).foregroundStyle(colors.focus.color)

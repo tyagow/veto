@@ -18,12 +18,12 @@ enum HomeCopy: Equatable {
 
     var detail: String {
         switch self {
-        case .none: "Nada copiado ainda. Copie algo, ou solte aqui um arquivo"
-        case .text: "Tem um texto copiado. Aperte ⌘V, ou solte outro aqui"
-        case .link: "Tem um link copiado. Aperte ⌘V, ou solte outro aqui"
-        case .picture: "Tem uma imagem copiada. Aperte ⌘V, ou solte outra aqui"
-        case .file: "Tem um arquivo copiado. Aperte ⌘V, ou solte outro aqui"
-        case .secret: "O que está copiado é uma senha. O Veto não lê"
+        case .none: L("Nada copiado ainda. Copie algo, ou solte aqui um arquivo")
+        case .text: L("Tem um texto copiado. Aperte ⌘V, ou solte outro aqui")
+        case .link: L("Tem um link copiado. Aperte ⌘V, ou solte outro aqui")
+        case .picture: L("Tem uma imagem copiada. Aperte ⌘V, ou solte outra aqui")
+        case .file: L("Tem um arquivo copiado. Aperte ⌘V, ou solte outro aqui")
+        case .secret: L("O que está copiado é uma senha. O Veto não lê")
         }
     }
 }
@@ -89,9 +89,9 @@ struct VetoHome: View {
         .background {
             Group {
                 // The card shows it. With words in the field, the same keys paste there.
-                if !search.isOn { Button("Colar", action: readCopied).keyboardShortcut("v", modifiers: .command).buttonStyle(.plain) }
-                Button("Buscar") { fieldFocused = true }.keyboardShortcut("f", modifiers: .command).buttonStyle(.plain)
-                Button("Falar", action: search.toggleListening).keyboardShortcut("d", modifiers: .command).buttonStyle(.plain)
+                if !search.isOn { Button(L("Colar"), action: readCopied).keyboardShortcut("v", modifiers: .command).buttonStyle(.plain) }
+                Button(L("Buscar")) { fieldFocused = true }.keyboardShortcut("f", modifiers: .command).buttonStyle(.plain)
+                Button(L("Falar"), action: search.toggleListening).keyboardShortcut("d", modifiers: .command).buttonStyle(.plain)
             }.opacity(0).accessibilityHidden(true)
         }
         .overlay { if isTarget { dropping } }
@@ -129,12 +129,12 @@ struct VetoHome: View {
     private var header: some View {
         HStack(spacing: 8) {
             VetoMark().fill(palette.focus.color).frame(width: 28 * metrics.room, height: 28 * metrics.room)
-            VetoText("Veto", role: .brand).foregroundStyle(palette.ink.color).padding(.leading, 4).fixedSize()
+            VetoText(L("Veto"), role: .brand).foregroundStyle(palette.ink.color).padding(.leading, 4).fixedSize()
             Spacer(minLength: 12)
             field
-            quiet("Ajustes", "gearshape", key: ",", settings)
+            quiet(L("Ajustes"), "gearshape", key: ",", settings)
             Button(action: close) { Image(systemName: "xmark").vetoIcon(15, weight: .medium).frame(width: 44, height: 44) }
-                .buttonStyle(VetoPress()).miniBoxIconLabel(name: "Fechar", shortcut: "esc")
+                .buttonStyle(VetoPress()).miniBoxIconLabel(name: L("Fechar"), shortcut: "esc")
         }
         .foregroundStyle(palette.quiet.color)
         .padding(.leading, 28).padding(.trailing, 16)
@@ -147,16 +147,16 @@ struct VetoHome: View {
         let isListening = search.ear.isOn
         return HStack(spacing: 8) {
             Image(systemName: "magnifyingglass").vetoIcon(16, weight: .medium)
-            TextField(isListening ? "Diga o assunto ou quando foi" : "Assunto, ou quando foi", text: Bindable(search).query)
+            TextField(isListening ? L("Diga o assunto ou quando foi") : L("Assunto, ou quando foi"), text: Bindable(search).query)
                 .textFieldStyle(.plain).focused($fieldFocused).vetoFieldText(role: .secondary).foregroundStyle(palette.ink.color)
                 .onSubmit(enter)
                 .onKeyPress(.downArrow) { move(1); return .handled }
                 .onKeyPress(.upArrow) { move(-1); return .handled }
                 .onKeyPress(.escape) { leave(); return .handled }
-                .accessibilityLabel("Buscar no que você já leu, perguntou ou criou")
+                .accessibilityLabel(L("Buscar no que você já leu, perguntou ou criou"))
             if search.isOn, !isListening {
                 Button { search.clear() } label: { Image(systemName: "xmark.circle.fill").vetoIcon(15).frame(width: 32, height: 44).contentShape(Rectangle()) }
-                    .buttonStyle(.plain).miniBoxIconLabel(name: "Limpar a busca")
+                    .buttonStyle(.plain).miniBoxIconLabel(name: L("Limpar a busca"))
             }
             Button(action: search.toggleListening) {
                 Image(systemName: isListening ? "stop.fill" : "mic").vetoIcon(16, weight: .medium)
@@ -164,7 +164,7 @@ struct VetoHome: View {
                     .frame(width: 36, height: 32)
                     .background(isListening ? VetoTrace.mint.color : .clear, in: RoundedRectangle(cornerRadius: MiniBoxTheme.Radius.control))
                     .frame(minHeight: 44).contentShape(Rectangle())
-            }.buttonStyle(.plain).miniBoxIconLabel(name: isListening ? "Parar de ouvir (⌘D)" : "Buscar falando (⌘D)")
+            }.buttonStyle(.plain).miniBoxIconLabel(name: isListening ? L("Parar de ouvir (⌘D)") : L("Buscar falando (⌘D)"))
         }
         .padding(.leading, 14).padding(.trailing, 6)
         .frame(minWidth: 220, maxWidth: 440 * metrics.room).frame(height: 44)
@@ -189,10 +189,10 @@ struct VetoHome: View {
     private var missing: some View {
         HStack(spacing: 16) {
             Image(systemName: "hand.raised").vetoIcon(20, weight: .medium).foregroundStyle(palette.focus.color)
-            VetoText("Falta a permissão para ler a tela. O que você copiar já funciona.", role: .secondary, id: "missing")
+            VetoText(L("Falta a permissão para ler a tela. O que você copiar já funciona."), role: .secondary, id: "missing")
                 .frame(maxWidth: .infinity, alignment: .leading)
             Button(action: allow) {
-                VetoText("Ligar", role: .secondary, id: "missing.allow", weight: .semibold).padding(.horizontal, 16).frame(minHeight: 44)
+                VetoText(L("Ligar"), role: .secondary, id: "missing.allow", weight: .semibold).padding(.horizontal, 16).frame(minHeight: 44)
             }.buttonStyle(VetoPress())
         }
         .padding(.horizontal, 20).padding(.vertical, 8)
@@ -200,11 +200,11 @@ struct VetoHome: View {
     }
 
     @ViewBuilder private func ways(narrow: Bool) -> some View {
-        let first = HomeCard(title: front.map { "Ler o " + $0.name } ?? "Ler a janela da frente", detail: "A janela que está atrás desta", keys: keys.screen,
+        let first = HomeCard(title: front.map { L("Ler o ") + $0.name } ?? L("Ler a janela da frente"), detail: L("A janela que está atrás desta"), keys: keys.screen,
                              symbol: "rectangle.3.group", icon: front?.icon, isMain: true, action: readScreen)
-        let copied = HomeCard(title: "Ler o que copiei", detail: copy.detail, keys: keys.clipboard,
+        let copied = HomeCard(title: L("Ler o que copiei"), detail: copy.detail, keys: keys.clipboard,
                               symbol: "doc.on.clipboard", action: readCopied)
-        let online = HomeCard(title: "Ler com o Claude", detail: "A mesma janela. A tela e a cópia saem do Mac", keys: keys.online,
+        let online = HomeCard(title: L("Ler com o Claude"), detail: L("A mesma janela. A tela e a cópia saem do Mac"), keys: keys.online,
                               symbol: "cloud", action: readOnline)
         if narrow {
             // One under the other, they would take the place of the readings.
@@ -225,9 +225,9 @@ struct VetoHome: View {
 
     private var readings: some View {
         VStack(alignment: .leading, spacing: 12) {
-            VetoText("Continue de onde parou", role: .title, id: "readings").accessibilityAddTraits(.isHeader)
+            VetoText(L("Continue de onde parou"), role: .title, id: "readings").accessibilityAddTraits(.isHeader)
             if recent.isEmpty {
-                VetoText("A sua primeira leitura aparece aqui, já com a conclusão. Abra um texto longo em qualquer app e aperte \(keys.screen).",
+                VetoText(L("A sua primeira leitura aparece aqui, já com a conclusão. Abra um texto longo em qualquer app e aperte \(keys.screen)."),
                          role: .body, id: "readings.none").foregroundStyle(palette.quiet.color)
                     .fixedSize(horizontal: false, vertical: true)
             } else {
@@ -247,15 +247,15 @@ struct VetoHome: View {
     private var found: some View {
         VStack(alignment: .leading, spacing: 12) {
             let count = search.items.count
-            if count > 0 || !search.when.isEmpty { VetoText([search.when, count == 0 ? "" : count == 1 ? "1 encontrado" : "\(count) encontrados"].filter { !$0.isEmpty }.joined(separator: " · "), role: .caption, id: "found.\(count)." + search.when, weight: .semibold)
+            if count > 0 || !search.when.isEmpty { VetoText([search.when, count == 0 ? "" : count == 1 ? L("1 encontrado") : L("\(count) encontrados")].filter { !$0.isEmpty }.joined(separator: " · "), role: .caption, id: "found.\(count)." + search.when, weight: .semibold)
                 .foregroundStyle(palette.quiet.color).accessibilityAddTraits(.isHeader) }
             if search.items.isEmpty {
-                VetoText("Não achei nada assim", role: .title, id: "found.none")
-                VetoText("Tente só uma palavra do assunto, ou só o dia: “ontem à tarde”, “semana passada”.", role: .body, id: "found.none.how").foregroundStyle(palette.quiet.color)
+                VetoText(L("Não achei nada assim"), role: .title, id: "found.none")
+                VetoText(L("Tente só uma palavra do assunto, ou só o dia: “ontem à tarde”, “semana passada”."), role: .body, id: "found.none.how").foregroundStyle(palette.quiet.color)
                     .fixedSize(horizontal: false, vertical: true)
             } else {
                 rows(Array(search.items.enumerated()), hot: search.hot, hasDay: true) { if let index = $0 { search.hot = index } }
-                if search.ear.isOn { VetoText("Diga “abre a primeira”, ou outra busca.", role: .caption, id: "found.say").foregroundStyle(palette.quiet.color) }
+                if search.ear.isOn { VetoText(L("Diga “abre a primeira”, ou outra busca."), role: .caption, id: "found.say").foregroundStyle(palette.quiet.color) }
             }
         }
     }
@@ -309,7 +309,7 @@ struct VetoHome: View {
             palette.background.color.opacity(0.94)
             VStack(spacing: 12) {
                 Image(systemName: "arrow.down.doc").vetoIcon(40, weight: .medium).foregroundStyle(palette.focus.color)
-                VetoText("Solte para ler", role: .phrase, id: "drop")
+                VetoText(L("Solte para ler"), role: .phrase, id: "drop")
             }
             RoundedRectangle(cornerRadius: MiniBoxTheme.Radius.card).strokeBorder(palette.focus.color, lineWidth: 2).padding(12)
         }

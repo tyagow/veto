@@ -33,7 +33,7 @@ extension PresentationStageModel {
     }
 
     /// They are under the answer, so on a low screen nothing else would say that they are there.
-    var detailsNote: String { details.isEmpty ? "" : "Role para ver os detalhes" }
+    var detailsNote: String { details.isEmpty ? "" : L("Role para ver os detalhes") }
 
     func openDetails() {
         guard hasCore, readingError == nil || hasPartialReading else { return }
@@ -135,7 +135,7 @@ struct VetoCoreView: View {
                             VetoText(theme.title, role: .title, id: "rest.\(index)").fixedSize(horizontal: false, vertical: true).multilineTextAlignment(.leading)
                             Image(systemName: "chevron.right").foregroundStyle(palette.quiet.color).accessibilityHidden(true)
                         }.frame(minHeight: 44, alignment: .leading).contentShape(Rectangle())
-                    }.buttonStyle(VetoPress()).accessibilityHint("Abre este assunto")
+                    }.buttonStyle(VetoPress()).accessibilityHint(L("Abre este assunto"))
                     if !theme.line.isEmpty, theme.line != theme.title {
                         VetoText(theme.line, role: .item, id: "rest.\(index).line").foregroundStyle(palette.quiet.color).fixedSize(horizontal: false, vertical: true)
                     }

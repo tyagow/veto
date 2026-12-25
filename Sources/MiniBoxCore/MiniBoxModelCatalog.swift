@@ -307,9 +307,9 @@ public final class MiniBoxModelCatalog {
                 MiniBoxModelOption(id: "claude-sonnet-5-5-medium", displayName: "Claude Sonnet 5.5 (Medium)", badge: "CLI")
             ]
         case .geminiCLI:
-            return [MiniBoxModelOption(id: "auto", displayName: "Automático")] + curatedModels(for: .gemini)
+            return [MiniBoxModelOption(id: "auto", displayName: L("Automático"))] + curatedModels(for: .gemini)
         case .cursorCLI:
-            return [MiniBoxModelOption(id: "auto", displayName: "Automático")]
+            return [MiniBoxModelOption(id: "auto", displayName: L("Automático"))]
         case .piCLI:
             return [
                 MiniBoxModelOption(id: "default", displayName: "Pi Default", badge: "CLI"),
@@ -317,7 +317,7 @@ public final class MiniBoxModelCatalog {
             ]
         case .openAICompatible:
             return [
-                MiniBoxModelOption(id: "auto", displayName: "Automático (padrão do servidor)"),
+                MiniBoxModelOption(id: "auto", displayName: L("Automático (padrão do servidor)")),
                 MiniBoxModelOption(id: "gpt-5.2-mini", displayName: "GPT-5.2 Mini"),
                 MiniBoxModelOption(id: "gpt-4.1-mini", displayName: "GPT-4.1 Mini")
             ]
@@ -757,7 +757,7 @@ public struct MiniBoxModelPicker: View {
                     }
                     .buttonStyle(.bordered)
                     .controlSize(.small)
-                    .miniBoxIconLabel(name: "Voltar à lista de modelos")
+                    .miniBoxIconLabel(name: L("Voltar à lista de modelos"))
                 }
             } else {
                 HStack(spacing: 6) {
@@ -791,7 +791,7 @@ public struct MiniBoxModelPicker: View {
                         }
                         .buttonStyle(.borderless)
                         .disabled(catalogState.isLoading)
-                        .miniBoxIconLabel(name: catalogState.isLoading ? "Atualizando modelos" : "Atualizar modelos de \(backend.shortName)")
+                        .miniBoxIconLabel(name: catalogState.isLoading ? L("Atualizando modelos") : L("Atualizar modelos de \(backend.shortName)"))
                     }
                 }
             }

@@ -48,18 +48,18 @@ struct ImageStudioCalmHeader: View {
         HStack(spacing: m.space(12)) {
             if state.library != nil {
                 Button { state.isLibraryPeeking.toggle() } label: { Image(systemName: "folder") }
-                    .miniBoxIconLabel(name: "Biblioteca", shortcut: "⌃⌘B", side: .bottom)
+                    .miniBoxIconLabel(name: L("Biblioteca"), shortcut: "⌃⌘B", side: .bottom)
                     .keyboardShortcut("b", modifiers: [.command, .control])
             }
             if let version = state.selectedVersion {
                 Calm.hairline.color.frame(width: 1, height: m.space(20))
                 Button { state.renamingDocument = true } label: {
                     HStack {
-                        if state.isSelectedFavorite { Image(systemName: "star.fill").accessibilityLabel("Favorita") }
+                        if state.isSelectedFavorite { Image(systemName: "star.fill").accessibilityLabel(L("Favorita")) }
                         Text(state.documentTitle).font(m.font(Calm.title, weight: Calm.emphasis)).truncationMode(.middle)
                     }
                 }
-                .miniBoxTooltip(state.documentTitle + (state.isSelectedFavorite ? " · Favorita" : "") + " · Renomear documento", side: .bottom)
+                .miniBoxTooltip(state.documentTitle + (state.isSelectedFavorite ? L(" · Favorita") : "") + L(" · Renomear documento"), side: .bottom)
                 if let size = ChatImageStudioState.pixelSize(of: version.imageData) {
                     Text("\(Int(size.width)) × \(Int(size.height)) px")
                         .font(m.font(Calm.caption)).foregroundStyle(Calm.tertiary.color)
@@ -73,7 +73,7 @@ struct ImageStudioCalmHeader: View {
                         state.toggleCompareMode(state.pro.isSideBySide ? .sideBySide : .beforeAfter)
                     } label: {
                         ViewThatFits(in: .horizontal) {
-                            Label(comparing ? "Sair da comparação" : "Comparar", systemImage: "rectangle.split.2x1").fixedSize()
+                            Label(comparing ? L("Sair da comparação") : L("Comparar"), systemImage: "rectangle.split.2x1").fixedSize()
                             Image(systemName: "rectangle.split.2x1")
                         }
                         .font(m.font(Calm.caption)).foregroundStyle(Calm.tertiary.color)
@@ -81,13 +81,13 @@ struct ImageStudioCalmHeader: View {
                         .background(Calm.raised.color, in: RoundedRectangle(cornerRadius: Calm.rowRadius))
                     }
                     .layoutPriority(1)
-                    .miniBoxIconLabel(name: comparing ? "Sair da comparação" : "Comparar", side: .bottom)
+                    .miniBoxIconLabel(name: comparing ? L("Sair da comparação") : L("Comparar"), side: .bottom)
                 }
                 Button { state.calmExporting.toggle() } label: { Image(systemName: "square.and.arrow.up") }
                     .keyboardShortcut("e", modifiers: .command).disabled(state.isApplyingEdit)
-                    .miniBoxIconLabel(name: "Salvar e exportar", shortcut: "⌘E", side: .bottom)
+                    .miniBoxIconLabel(name: L("Salvar e exportar"), shortcut: "⌘E", side: .bottom)
             } else {
-                Text("Estúdio").font(m.font(Calm.title, weight: Calm.emphasis))
+                Text(L("Estúdio")).font(m.font(Calm.title, weight: Calm.emphasis))
                     .foregroundStyle(Calm.primary.color).accessibilityAddTraits(.isHeader)
                 Spacer(minLength: 0)
             }
@@ -108,11 +108,11 @@ struct ImageStudioCalmVersions: View {
             ScrollView {
                 LazyVStack(spacing: m.space(Calm.rowGap)) {
                     HStack {
-                        Text("Versões").fontWeight(Calm.emphasis)
+                        Text(L("Versões")).fontWeight(Calm.emphasis)
                         Spacer()
                         Text("\(state.versions.count)").font(m.font(Calm.caption)).foregroundStyle(Calm.tertiary.color)
                         if let close {
-                            Button(action: close) { Image(systemName: "xmark") }.miniBoxIconLabel(name: "Fechar o Estúdio", side: .bottom)
+                            Button(action: close) { Image(systemName: "xmark") }.miniBoxIconLabel(name: L("Fechar o Estúdio"), side: .bottom)
                         }
                     }.frame(minHeight: m.controlHeight(Calm.rowHeight)).padding(.bottom, m.space(6))
                     ForEach(state.versions) { version in row(version).id(version.id) }
@@ -120,11 +120,11 @@ struct ImageStudioCalmVersions: View {
                     Button(action: conversation) {
                         HStack(spacing: m.space(12)) {
                             Image(systemName: "bubble.left")
-                            Text("Conversa").fontWeight(Calm.emphasis)
+                            Text(L("Conversa")).fontWeight(Calm.emphasis)
                             Spacer()
                             Image(systemName: "chevron.right").font(m.font(Calm.caption))
                         }.frame(height: m.controlHeight(Calm.rowHeight)).contentShape(Rectangle())
-                    }.disabled(state.selectedVersion == nil && close == nil).help("Abrir a conversa · ⌃⌘C")
+                    }.disabled(state.selectedVersion == nil && close == nil).help(L("Abrir a conversa · ⌃⌘C"))
                 }.padding(m.space(18))
             }
             .calmAnimation(MiniBoxTheme.Motion.fade, value: state.versions.map(\.id))
@@ -164,7 +164,7 @@ struct ImageStudioCalmVersions: View {
         .help([name, ChatImageStudioView.engineName(version), version.prompt].compactMap { $0 }.joined(separator: " · "))
         .contextMenu {
             if !selected {
-                Button("Comparar com esta versão") {
+                Button(L("Comparar com esta versão")) {
                     state.selectTool(.select)
                     state.compareVersionID = version.id
                     state.pro.isSideBySide = false

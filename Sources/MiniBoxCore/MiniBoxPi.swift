@@ -30,7 +30,7 @@ package enum MiniBoxPi {
               let models = (try? JSONSerialization.jsonObject(with: data) as? [String: Any])?["data"] as? [[String: Any]],
               let info = models.first(where: { $0["id"] as? String == server.model || server.model == "auto" }),
               let id = info["id"] as? String else {
-            throw Failure("Modelo privado indisponível. Confira o Splash ou escolha outro modelo local.")
+            throw Failure(L("Modelo privado indisponível. Confira o Splash ou escolha outro modelo local."))
         }
         return Brain(id: id, base: base, seesImages: info["vision"] as? Bool == true, context: info["context_length"] as? Int ?? 32768,
                      efforts: (info["reasoning"] as? [String: Any])?["efforts"] as? [String] ?? [])

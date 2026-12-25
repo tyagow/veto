@@ -113,7 +113,7 @@ public struct MiniBoxPlaceFinder: Sendable {
         let folders = Set(found.map { $0[4] ?? $0[1] ?? "" })
         place.folder = allowedFolder(URL(filePath: folders.count == 1 ? folders.first ?? root : root)) ?? allowedFolder(URL(filePath: root))
         guard found.count == 1, let thread = first[2] else {
-            place.missing.append("Há mais de uma conversa com o nome desta janela, então não li nenhuma.")
+            place.missing.append(L("Há mais de uma conversa com o nome desta janela, então não li nenhuma."))
             return place
         }
         place.conversation = first[3]

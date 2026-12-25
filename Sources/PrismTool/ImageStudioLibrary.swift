@@ -94,9 +94,9 @@ public enum ImageStudioLibraryFilter: String, CaseIterable, Identifiable, Sendab
 
     public var title: String {
         switch self {
-        case .all: "Todas"
-        case .favorites: "Favoritas"
-        case .saved: "Salvas"
+        case .all: L("Todas")
+        case .favorites: L("Favoritas")
+        case .saved: L("Salvas")
         }
     }
 }
@@ -126,9 +126,9 @@ public enum ImageStudioLibraryError: LocalizedError, Equatable {
 
     public var errorDescription: String? {
         switch self {
-        case .notAnImage: "Esse arquivo não é uma imagem."
-        case .writeFailed(let reason): "Não consegui salvar: \(reason)"
-        case .missingFile: "O arquivo da imagem não existe mais."
+        case .notAnImage: L("Esse arquivo não é uma imagem.")
+        case .writeFailed(let reason): L("Não consegui salvar: \(reason)")
+        case .missingFile: L("O arquivo da imagem não existe mais.")
         }
     }
 }
@@ -263,7 +263,7 @@ public final class ImageStudioLibrary {
             let values = try? url.resourceValues(forKeys: [.creationDateKey, .contentModificationDateKey])
             let date = values?.creationDate ?? values?.contentModificationDate ?? Date()
             let item = ImageStudioLibraryItem(fileName: url.lastPathComponent, name: url.deletingPathExtension().lastPathComponent,
-                                              label: "Original", model: "Arquivo", createdAt: date, savedAt: date, origin: .folder,
+                                              label: "Original", model: L("Arquivo"), createdAt: date, savedAt: date, origin: .folder,
                                               pixelWidth: Int(size.width), pixelHeight: Int(size.height))
             try? writeSidecar(item, meta: meta)
             result.append(item)
@@ -369,7 +369,7 @@ public final class ImageStudioLibrary {
         case "image/png", "image/jpeg": stored = data
         default: stored = ImageStudioImageOps.cgImage(from: data).flatMap { ImageStudioImageOps.encode($0, as: .png) } ?? data
         }
-        var item = try add(imageData: stored, label: "Original", model: origin == .capture ? "Captura" : "Importada", origin: origin,
+        var item = try add(imageData: stored, label: "Original", model: origin == .capture ? L("Captura") : L("Importada"), origin: origin,
                            name: name)
         if item.sha256 != hash {
             item.sha256 = hash
@@ -458,7 +458,7 @@ public final class ImageStudioLibrary {
                     try FileManager.default.moveItem(at: imageURL(item), to: root.appendingPathComponent(target))
                     item.fileName = target
                 } catch {
-                    lastError = "Não consegui renomear o arquivo: \(error.localizedDescription)"
+                    lastError = L("Não consegui renomear o arquivo: \(error.localizedDescription)")
                 }
             }
         }
@@ -478,7 +478,7 @@ public final class ImageStudioLibrary {
                 removedIDs.insert(id)
                 thumbnails.remove(id)
             } catch {
-                lastError = "Não consegui mover para o Lixo: \(error.localizedDescription)"
+                lastError = L("Não consegui mover para o Lixo: \(error.localizedDescription)")
             }
         }
         guard !entries.isEmpty else { return nil }
@@ -507,7 +507,7 @@ public final class ImageStudioLibrary {
                 removedIDs.remove(item.id)
                 restored.append(item)
             } catch {
-                lastError = "Não consegui desfazer: \(error.localizedDescription)"
+                lastError = L("Não consegui desfazer: \(error.localizedDescription)")
             }
         }
         items = Self.sorted(items.filter { item in !restored.contains { $0.id == item.id } } + restored)
@@ -539,7 +539,7 @@ public final class ImageStudioLibrary {
             image = resized
         }
         guard let encoded = ImageStudioImageOps.encode(image, as: format.utType, quality: 0.92) else {
-            throw ImageStudioLibraryError.writeFailed("formato \(format.title)")
+            throw ImageStudioLibraryError.writeFailed(L("formato \(format.title)"))
         }
         return encoded
     }
@@ -622,7 +622,7 @@ public final class ImageStudioLibrary {
         let formatter = DateFormatter()
         formatter.locale = Locale(identifier: "en_US_POSIX")
         formatter.dateFormat = "yyyy-MM-dd 'at' HH.mm.ss"
-        return "Estudio \(formatter.string(from: createdAt)) \(sanitize(label))"
+        return L("Estudio \(formatter.string(from: createdAt)) \(sanitize(label))")
     }
 
     /// A file name without path separators, colons, leading dots or control characters, at most 80 characters.
@@ -676,7 +676,7 @@ public final class ImageStudioLibrary {
     nonisolated static func sections(_ items: [ImageStudioLibraryItem], now: Date = Date(),
                                      calendar: Calendar = .current) -> [ImageStudioLibrarySection] {
         let formatter = DateFormatter()
-        formatter.locale = Locale(identifier: "pt_BR")
+        formatter.locale = InterfaceLanguage.current.locale
         formatter.calendar = calendar
         formatter.timeZone = calendar.timeZone
         let today = calendar.startOfDay(for: now)
@@ -690,9 +690,9 @@ public final class ImageStudioLibrary {
         return order.map { day in
             let title: String
             if day == today {
-                title = "Hoje"
+                title = L("Hoje")
             } else if let yesterday = calendar.date(byAdding: .day, value: -1, to: today), day == yesterday {
-                title = "Ontem"
+                title = L("Ontem")
             } else {
                 let sameYear = calendar.component(.year, from: day) == calendar.component(.year, from: today)
                 formatter.setLocalizedDateFormatFromTemplate(sameYear ? "EEE d MMM" : "d MMM yyyy")
@@ -728,9 +728,9 @@ public enum ImageStudioExportScale: String, CaseIterable, Identifiable, Sendable
     public var title: String { self == .original ? "Original" : rawValue }
     public var detail: String {
         switch self {
-        case .oneX: "Metade dos pixels, tamanho de tela"
-        case .twoX: "O dobro dos pixels"
-        case .original: "Os pixels como estão"
+        case .oneX: L("Metade dos pixels, tamanho de tela")
+        case .twoX: L("O dobro dos pixels")
+        case .original: L("Os pixels como estão")
         }
     }
 

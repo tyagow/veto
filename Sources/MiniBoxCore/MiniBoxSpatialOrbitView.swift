@@ -520,13 +520,13 @@ public struct MiniBoxSpatialOrbitView: View {
 
             VStack(spacing: metrics.space(3)) {
                 if CACurrentMediaTime() < model.recenteredFlashUntil && focusedAction == nil {
-                    Text("Centro zerado")
+                    Text(L("Centro zerado"))
                         .font(metrics.font(12, weight: .semibold))
                         .foregroundStyle(MiniBoxTheme.signalGreen)
                         .lineLimit(1)
                 } else if model.isCalibratingNeutral {
                     ProgressView().controlSize(.mini)
-                    Text("Centralizando…")
+                    Text(L("Centralizando…"))
                         .font(metrics.font(12, weight: .medium))
                         .foregroundStyle(Calm.secondary.color)
                         .lineLimit(1)
@@ -552,38 +552,38 @@ public struct MiniBoxSpatialOrbitView: View {
                     .padding(.vertical, metrics.space(2))
                     .background(cue.tint.opacity(0.14), in: Capsule())
                 } else if model.modality == .gaze {
-                    Text(model.isPinchArmed ? "Olhe uma opção" : "Olhe para destacar")
+                    Text(model.isPinchArmed ? L("Olhe uma opção") : L("Olhe para destacar"))
                         .font(metrics.font(12, weight: .medium))
                         .foregroundStyle(Calm.secondary.color)
                         .lineLimit(1)
-                    Text("Pinça confirma · Espaço zera")
+                    Text(L("Pinça confirma · Espaço zera"))
                         .font(metrics.font(10.5))
                         .foregroundStyle(Calm.tertiary.color)
                         .lineLimit(1)
                 } else if model.modality == .hand {
-                    Text("Mão ativa")
+                    Text(L("Mão ativa"))
                         .font(metrics.font(12, weight: .medium))
                         .foregroundStyle(Calm.secondary.color)
                         .lineLimit(1)
-                    Text("Mova e faça pinça")
+                    Text(L("Mova e faça pinça"))
                         .font(metrics.font(10.5))
                         .foregroundStyle(Calm.tertiary.color)
                         .lineLimit(1)
                 } else if model.cameraStatus.isUsable || model.cameraStatus == .idle {
-                    Text("Procurando rosto…")
+                    Text(L("Procurando rosto…"))
                         .font(metrics.font(12, weight: .medium))
                         .foregroundStyle(Calm.secondary.color)
                         .lineLimit(1)
-                    Text("Olhe para a câmera")
+                    Text(L("Olhe para a câmera"))
                         .font(metrics.font(10.5))
                         .foregroundStyle(Calm.tertiary.color)
                         .lineLimit(1)
                 } else {
-                    Text("Use o mouse")
+                    Text(L("Use o mouse"))
                         .font(metrics.font(12, weight: .medium))
                         .foregroundStyle(Calm.secondary.color)
                         .lineLimit(1)
-                    Text("ou teclado")
+                    Text(L("ou teclado"))
                         .font(metrics.font(11))
                         .foregroundStyle(Calm.tertiary.color)
                         .lineLimit(1)
@@ -598,16 +598,16 @@ public struct MiniBoxSpatialOrbitView: View {
     }
 
     private func centerConfirmCue(for _: MiniBoxCenterAction, accent: Color) -> (label: String, tint: Color, showPinchIcon: Bool) {
-        if model.confirmedIndex != nil { return ("Abrindo…", accent, false) }
-        if model.dismissProgress > 0.05 { return ("Fechando…", MiniBoxTheme.signalAmber, false) }
-        if !model.cameraStatus.isUsable { return ("Clique ou ↩", accent, false) }
-        if model.pinchProgress >= 0.20 { return ("Confirmando…", MiniBoxTheme.signalGreen, true) }
-        if model.isPinchArmed { return ("Faça pinça", MiniBoxTheme.signalGreen, true) }
-        if model.handDetected { return ("Abra e pince", Calm.warning.color, true) }
-        if model.modality == .hand { return ("Pinça p/ abrir", MiniBoxTheme.signalGreen, true) }
-        if model.isHoldMode { return ("Solte \(model.hotkeyLabel)", accent, false) }
-        if model.dwellProgress > 0.05 { return ("Fixando…", accent, false) }
-        return ("Pinça p/ abrir", accent, true)
+        if model.confirmedIndex != nil { return (L("Abrindo…"), accent, false) }
+        if model.dismissProgress > 0.05 { return (L("Fechando…"), MiniBoxTheme.signalAmber, false) }
+        if !model.cameraStatus.isUsable { return (L("Clique ou ↩"), accent, false) }
+        if model.pinchProgress >= 0.20 { return (L("Confirmando…"), MiniBoxTheme.signalGreen, true) }
+        if model.isPinchArmed { return (L("Faça pinça"), MiniBoxTheme.signalGreen, true) }
+        if model.handDetected { return (L("Abra e pince"), Calm.warning.color, true) }
+        if model.modality == .hand { return (L("Pinça p/ abrir"), MiniBoxTheme.signalGreen, true) }
+        if model.isHoldMode { return (L("Solte \(model.hotkeyLabel)"), accent, false) }
+        if model.dwellProgress > 0.05 { return (L("Fixando…"), accent, false) }
+        return (L("Pinça p/ abrir"), accent, true)
     }
 
     // MARK: - Orbital Node Tile
@@ -761,14 +761,14 @@ public struct MiniBoxSpatialOrbitView: View {
         }
         .buttonStyle(.plain)
         .animation(reduceMotion ? nil : MiniBoxTheme.Motion.pop, value: model.activeLayer)
-        .accessibilityLabel("Camada \(title)")
+        .accessibilityLabel(L("Camada \(title)"))
         .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 
     private var orbitGestureChargePill: some View {
         let progress = max(0.0, min(1.0, model.dismissProgress))
         let tint = MiniBoxTheme.signalAmber
-        let label = model.activeGestureLabel ?? "Fechando…"
+        let label = model.activeGestureLabel ?? L("Fechando…")
 
         return HStack(spacing: metrics.space(8)) {
             Text(label)
@@ -802,39 +802,39 @@ public struct MiniBoxSpatialOrbitView: View {
             sensorText = fallback
             dotColor = Calm.warning.color
         } else if model.dismissProgress > 0.05 {
-            sensorText = "Fechando… (\(Int((model.dismissProgress * 100).rounded()))%)"
+            sensorText = L("Fechando… (\(Int((model.dismissProgress * 100).rounded()))%)")
             dotColor = MiniBoxTheme.signalAmber
         } else {
             if model.pinchProgress >= 0.20 {
-                sensorText = "Pinça confirmando… (\(Int((model.pinchProgress * 100).rounded()))%)"
+                sensorText = L("Pinça confirmando… (\(Int((model.pinchProgress * 100).rounded()))%)")
                 dotColor = MiniBoxTheme.signalGreen
             } else if model.isPinchArmed {
-                sensorText = "Mão pronta · Faça pinça para abrir"
+                sensorText = L("Mão pronta · Faça pinça para abrir")
                 dotColor = MiniBoxTheme.signalGreen
             } else if model.handDetected {
-                sensorText = "Abra um pouco os dedos e faça pinça"
+                sensorText = L("Abra um pouco os dedos e faça pinça")
                 dotColor = Calm.warning.color
             } else {
                 switch model.modality {
                 case .hand:
-                    sensorText = model.isPinched ? "Mão · Pinça confirmada" : "Mão · Pinça para abrir"
+                    sensorText = model.isPinched ? L("Mão · Pinça confirmada") : L("Mão · Pinça para abrir")
                     dotColor = MiniBoxTheme.signalGreen
                 case .gaze:
-                    let modePrefix = model.hasPupils ? "Olhos" : "Cabeça"
+                    let modePrefix = model.hasPupils ? L("Olhos") : L("Cabeça")
                     if model.isHoldMode {
-                        sensorText = "\(modePrefix) · Solte \(model.hotkeyLabel) ou pince"
+                        sensorText = L("\(modePrefix) · Solte \(model.hotkeyLabel) ou pince")
                     } else if model.dwellProgress > 0 {
-                        sensorText = "\(modePrefix) · Fixe (\(Int((model.dwellProgress * 100).rounded()))%)"
+                        sensorText = L("\(modePrefix) · Fixe (\(Int((model.dwellProgress * 100).rounded()))%)")
                     } else {
-                        sensorText = "\(modePrefix) destacando · Faça pinça para abrir"
+                        sensorText = L("\(modePrefix) destacando · Faça pinça para abrir")
                     }
                     dotColor = Calm.accentInk.color
                 case .none:
                     if case .warming = model.cameraStatus {
-                        sensorText = "Ativando sensor espacial…"
+                        sensorText = L("Ativando sensor espacial…")
                         dotColor = Calm.accentInk.color
                     } else {
-                        sensorText = "Mover ✋ · Pinça 👌 · Fechar ✊/↓"
+                        sensorText = L("Mover ✋ · Pinça 👌 · Fechar ✊/↓")
                         dotColor = Calm.tertiary.color
                     }
                 }
@@ -1102,7 +1102,7 @@ public struct MiniBoxSpatialHandMenuView: View {
         }
         .buttonStyle(.plain)
         .animation(reduceMotion ? nil : MiniBoxTheme.Motion.pop, value: model.activeLayer)
-        .accessibilityLabel("Camada \(title)")
+        .accessibilityLabel(L("Camada \(title)"))
         .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 
@@ -1124,31 +1124,31 @@ public struct MiniBoxSpatialHandMenuView: View {
 
     private var headerStatus: (label: String, dot: Color) {
         if model.confirmedIndex != nil {
-            return ("Abrindo seleção…", MiniBoxTheme.signalGreen)
+            return (L("Abrindo seleção…"), MiniBoxTheme.signalGreen)
         }
         if model.dismissProgress > 0.05 {
-            return ("Fechando… (\(Int((model.dismissProgress * 100).rounded()))%)", MiniBoxTheme.signalAmber)
+            return (L("Fechando… (\(Int((model.dismissProgress * 100).rounded()))%)"), MiniBoxTheme.signalAmber)
         }
         if let fallback = model.cameraStatus.fallbackHintPTBR {
             return (fallback, Calm.warning.color)
         }
         if model.pinchProgress >= 0.22 {
-            return ("Confirmando pinça… (\(Int((model.pinchProgress * 100).rounded()))%)", MiniBoxTheme.signalGreen)
+            return (L("Confirmando pinça… (\(Int((model.pinchProgress * 100).rounded()))%)"), MiniBoxTheme.signalGreen)
         }
         if model.isPinchArmed {
-            return ("Pronto · Pinça firme para abrir", MiniBoxTheme.signalGreen)
+            return (L("Pronto · Pinça firme para abrir"), MiniBoxTheme.signalGreen)
         }
         if model.handDetected {
             // The lesson asks for two fingers: the same strip must not ask for an open hand.
-            return (model.lesson == nil ? "Mão na câmera · Abra os dedos" : "Mão na câmera", FloatingOrb.causticCyan)
+            return (model.lesson == nil ? L("Mão na câmera · Abra os dedos") : L("Mão na câmera"), FloatingOrb.causticCyan)
         }
         if case .warming = model.cameraStatus {
-            return ("Ativando câmera…", FloatingOrb.causticCyan)
+            return (L("Ativando câmera…"), FloatingOrb.causticCyan)
         }
         if model.cameraStatus.isUsable {
-            return ("Mostre a mão para a câmera", FloatingOrb.causticCyan)
+            return (L("Mostre a mão para a câmera"), FloatingOrb.causticCyan)
         }
-        return ("Use ← / → ou clique na opção", Calm.secondary.color)
+        return (L("Use ← / → ou clique na opção"), Calm.secondary.color)
     }
 
     // MARK: - Single-Row VisionOS Magnetic Dock (All Icons Visible)
@@ -1377,24 +1377,24 @@ public struct MiniBoxSpatialHandMenuView: View {
 
     static func steeringWord(_ reading: SpatialSteering.Reading) -> String {
         switch reading.phase {
-        case .off: "Direção desligada"
-        case .held: "Em pausa"
-        case .still: "Parado"
+        case .off: L("Direção desligada")
+        case .held: L("Em pausa")
+        case .still: L("Parado")
         case .moving:
             switch reading.axis {
-            case .vertical: reading.sign > 0 ? "Para cima" : "Para baixo"
-            case .horizontal: reading.sign > 0 ? "Para a direita" : "Para a esquerda"
-            case nil: "Seguindo a mão"
+            case .vertical: reading.sign > 0 ? L("Para cima") : L("Para baixo")
+            case .horizontal: reading.sign > 0 ? L("Para a direita") : L("Para a esquerda")
+            case nil: L("Seguindo a mão")
             }
         }
     }
 
     static func steeringDetail(_ reading: SpatialSteering.Reading, handDetected: Bool) -> String {
         switch reading.phase {
-        case .off: handDetected ? "Levante dois dedos ✌️" : "Sem mão na câmera"
-        case .held: "O item está seguro"
-        case .still: "Mova um pouco para andar"
-        case .moving: "A escolha segue a mão"
+        case .off: handDetected ? L("Levante dois dedos ✌️") : L("Sem mão na câmera")
+        case .held: L("O item está seguro")
+        case .still: L("Mova um pouco para andar")
+        case .moving: L("A escolha segue a mão")
         }
     }
 
@@ -1409,7 +1409,7 @@ public struct MiniBoxSpatialHandMenuView: View {
 
             Spacer(minLength: metrics.space(6))
 
-            Text(count > 0 ? "✋ acompanha · 👌 abre · ✊ fecha" : "")
+            Text(count > 0 ? L("✋ acompanha · 👌 abre · ✊ fecha") : "")
                 .font(metrics.font(11, weight: .medium))
                 .foregroundStyle(Calm.secondary.color)
                 .lineLimit(1)
@@ -1417,7 +1417,7 @@ public struct MiniBoxSpatialHandMenuView: View {
             Spacer(minLength: metrics.space(6))
 
             HStack(spacing: metrics.space(4)) {
-                Text("Alcance")
+                Text(L("Alcance"))
                     .font(metrics.font(11, weight: .medium))
                     .foregroundStyle(Calm.secondary.color)
                     .fixedSize()
@@ -1435,7 +1435,7 @@ public struct MiniBoxSpatialHandMenuView: View {
                 }
                 .buttonStyle(.plain)
                 .disabled(currentIndex <= 0)
-                .miniBoxIconLabel(name: "Aumentar amplitude de movimento", shortcut: "-")
+                .miniBoxIconLabel(name: L("Aumentar amplitude de movimento"), shortcut: "-")
 
                 Text(activePreset.shortLabel)
                     .font(metrics.font(11, weight: .semibold))
@@ -1456,7 +1456,7 @@ public struct MiniBoxSpatialHandMenuView: View {
                 }
                 .buttonStyle(.plain)
                 .disabled(currentIndex >= presets.count - 1)
-                .miniBoxIconLabel(name: "Encurtar alcance do movimento", shortcut: "+")
+                .miniBoxIconLabel(name: L("Encurtar alcance do movimento"), shortcut: "+")
             }
         }
     }

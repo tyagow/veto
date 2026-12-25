@@ -8,6 +8,11 @@ import NaturalLanguage
 package struct ReadingStyle: Codable, Hashable, Identifiable, Sendable {
     package enum Depth: String, CaseIterable, Codable, Sendable {
         case short = "TL;DR", standard = "Padrão", deep = "Aprofundada"
+
+        /// What a person sees. The raw value is what is saved.
+        package var title: String {
+            switch self { case .short: L("TL;DR"); case .standard: L("Padrão"); case .deep: L("Aprofundada") }
+        }
     }
     package let id: String
     package let name: String
@@ -21,9 +26,16 @@ package struct ReadingStyle: Codable, Hashable, Identifiable, Sendable {
         self.instructions = instructions
     }
 
-    package static let standard = Self(id: "standard", name: Depth.standard.rawValue, depth: .standard, instructions: "")
-    package static let short = Self(id: "short", name: Depth.short.rawValue, depth: .short, instructions: "")
-    package static let deep = Self(id: "deep", name: Depth.deep.rawValue, depth: .deep, instructions: "")
+    /// A saved style of the app has the name of the language of that day. It is the same style, so an old reading still opens.
+    package init(from decoder: any Decoder) throws {
+        let saved = try decoder.container(keyedBy: CodingKeys.self), id = try saved.decode(String.self, forKey: .id)
+        if let own = Self.builtins.first(where: { $0.id == id }) { self = own; return }
+        self.init(id: id, name: try saved.decode(String.self, forKey: .name), depth: try saved.decode(Depth.self, forKey: .depth), instructions: try saved.decode(String.self, forKey: .instructions))
+    }
+
+    package static let standard = Self(id: "standard", name: Depth.standard.title, depth: .standard, instructions: "")
+    package static let short = Self(id: "short", name: Depth.short.title, depth: .short, instructions: "")
+    package static let deep = Self(id: "deep", name: Depth.deep.title, depth: .deep, instructions: "")
     package static let builtins = [short, standard, deep]
 
     var scope: String {
@@ -235,11 +247,14 @@ package struct PresentationPlanner: Sendable {
     }
 
     /// A person gets the reply in the language they wrote. An AI understands any, so the reader gets one they can check at a glance. The page is in Portuguese, so a small model mixes both unless it is told which one.
-    static func replyLanguage(_ source: PresentationSource) -> String {
+    static func replyLanguage(_ source: PresentationSource, page: InterfaceLanguage = .current) -> String {
         let recognizer = NLLanguageRecognizer()
         recognizer.processString(PresentationSupport.words(of: String(source.lines.joined(separator: "\n").suffix(4_000))))
-        guard let (language, share) = recognizer.languageHypotheses(withMaximum: 1).first, share > 0.8, language != .portuguese, language != .undetermined,
-              let name = Locale(identifier: "pt_BR").localizedString(forLanguageCode: language.rawValue) else { return "" }
+        guard let (language, share) = recognizer.languageHypotheses(withMaximum: 1).first, share > 0.8, language != (page == .english ? .english : .portuguese), language != .undetermined,
+              let name = page.locale.localizedString(forLanguageCode: language.rawValue) else { return "" }
+        if page == .english {
+            return "\n\nThe material is in \(name). When \"para\" is a person, only the field texto of each way is written in \(name), all of it in that language. When \"para\" is \"IA\", texto is in English too. Everything else is always in English."
+        }
         return """
 
 
@@ -337,7 +352,9 @@ package struct PresentationPlanner: Sendable {
 
     static let system = system(for: .standard)
 
-    static func system(for style: ReadingStyle) -> String {
+    static func system(for style: ReadingStyle, answers: InterfaceLanguage = .current) -> String { instructions(for: style) + answers.answerRule }
+
+    private static func instructions(for style: ReadingStyle) -> String {
         let focus = style.instructions.isEmpty ? "" : "\nPreferência de quem lê para esta análise: \(style.instructions)"
         let intent = """
         Você é o Veto. Descubra o que a pessoa quer entender ou decidir a partir do material. Considere o pedido,

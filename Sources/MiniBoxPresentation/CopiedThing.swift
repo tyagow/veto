@@ -23,15 +23,15 @@ package struct CopiedThing: Equatable, Sendable {
         if let found = links(text) { return found }
         guard !text.contains("\n") else { return nil }
         if text.wholeMatch(of: /[\w.+-]+@[\w-]+(?:\.[\w-]+)+/) != nil, let url = URL(string: "mailto:" + text) {
-            return .init(kind: .email, title: text, line: "Endereço de e-mail", action: "Escrever e-mail", urls: [url])
+            return .init(kind: .email, title: text, line: L("Endereço de e-mail"), action: L("Escrever e-mail"), urls: [url])
         }
         if text.wholeMatch(of: /(?:\+\d[\d\s().-]{8,18}|\(\d{2,3}\)\s?[\d\s-]{7,12})/) != nil, (10...14).contains(text.filter(\.isNumber).count),
            let url = URL(string: "tel:" + text.filter { $0.isNumber || $0 == "+" }) {
-            return .init(kind: .phone, title: text, line: "Telefone", action: "Ligar", urls: [url])
+            return .init(kind: .phone, title: text, line: L("Telefone"), action: L("Ligar", use: "call"), urls: [url])
         }
         if let file = file(text) { return file }
         if isSecret(text) {
-            return .init(kind: .secret, title: "Parece uma senha ou chave", line: "Nada foi guardado nem enviado para uma IA.")
+            return .init(kind: .secret, title: L("Parece uma senha ou chave"), line: L("Nada foi guardado nem enviado para uma IA."))
         }
         return nil
     }
@@ -40,13 +40,13 @@ package struct CopiedThing: Equatable, Sendable {
     mutating func explain(_ outcome: LinkedPage.Outcome) {
         switch outcome {
         case .page: break
-        case .signIn: line += ". O navegador está sem o seu login neste site. Entre uma vez e chame o Veto de novo."; action = "Entrar no navegador"
+        case .signIn: line += L(". O navegador está sem o seu login neste site. Entre uma vez e chame o Veto de novo."); action = L("Entrar no navegador")
         case .forbidden:
-            line += ". O macOS não deixou o Veto ler o navegador. Ligue o Veto em Automação."
-            action = "Abrir os Ajustes"
+            line += L(". O macOS não deixou o Veto ler o navegador. Ligue o Veto em Automação.")
+            action = L("Abrir os Ajustes")
             urls = [URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Automation")!]
-        case .locked: line += ". Para o Veto ler, ligue no menu do navegador: \(Self.menu)."
-        case .nothing: line += ". Não consegui ler a página daqui."
+        case .locked: line += L(". Para o Veto ler, ligue no menu do navegador: \(Self.menu).")
+        case .nothing: line += L(". Não consegui ler a página daqui.")
         }
     }
 
@@ -61,8 +61,8 @@ package struct CopiedThing: Equatable, Sendable {
         let url = bare.hasPrefix("file://") ? URL(string: bare) : URL(filePath: (bare as NSString).expandingTildeInPath)
         var isFolder: ObjCBool = false
         guard let url, url.path.count > 1, FileManager.default.fileExists(atPath: url.path, isDirectory: &isFolder) else { return nil }
-        return .init(kind: .file, title: url.lastPathComponent, line: (isFolder.boolValue ? "Pasta em " : "Arquivo em ") + (url.deletingLastPathComponent().path as NSString).abbreviatingWithTildeInPath,
-                     action: "Mostrar no Finder", urls: [url])
+        return .init(kind: .file, title: url.lastPathComponent, line: (isFolder.boolValue ? L("Pasta em ") : L("Arquivo em ")) + (url.deletingLastPathComponent().path as NSString).abbreviatingWithTildeInPath,
+                     action: L("Mostrar no Finder"), urls: [url])
     }
 
     /// One word that nobody reads: a known kind of key, or letters of both cases mixed with digits.
@@ -92,12 +92,12 @@ package struct CopiedThing: Equatable, Sendable {
         if urls.count > 1 {
             var hosts: [String] = []
             for name in urls.map(site) where !hosts.contains(name) { hosts.append(name) }
-            return .init(kind: .links, title: "\(urls.count) links", line: hosts.prefix(4).joined(separator: " · "), action: urls.count <= 6 ? "Abrir os \(urls.count)" : "", urls: urls)
+            return .init(kind: .links, title: L("\(urls.count) links"), line: hosts.prefix(4).joined(separator: " · "), action: urls.count <= 6 ? L("Abrir os \(urls.count)") : "", urls: urls)
         }
         let (what, place) = describe(first)
-        var link = CopiedThing(kind: .link, title: what, line: place, action: "Abrir no navegador", urls: [first])
-        if holdsKey(first) { link.line = place + ". Tem uma chave de acesso, então o Veto não abriu." }
-        else if MiniBoxBrowserPage.isMeeting(first) { link.action = "Entrar na reunião" }
+        var link = CopiedThing(kind: .link, title: what, line: place, action: L("Abrir no navegador"), urls: [first])
+        if holdsKey(first) { link.line = place + L(". Tem uma chave de acesso, então o Veto não abriu.") }
+        else if MiniBoxBrowserPage.isMeeting(first) { link.action = L("Entrar na reunião") }
         else { link.readsPage = !CopiedPage.isDownload(first) }
         return link
     }
@@ -110,30 +110,30 @@ package struct CopiedThing: Equatable, Sendable {
         func part(_ index: Int) -> String { parts.indices.contains(index) ? parts[index] : "" }
         switch host {
         case "github.com" where parts.count >= 2:
-            let place = "\(part(0))/\(part(1)) no GitHub"
+            let place = L("\(part(0))/\(part(1)) no GitHub")
             switch part(2) {
-            case "pull" where !part(3).isEmpty: return ("Pull request \(part(3))", place)
-            case "issues" where !part(3).isEmpty: return ("Issue \(part(3))", place)
-            case "commit": return ("Commit \(part(3).prefix(7))", place)
-            case "actions": return ("Execução de testes", place)
-            case "releases": return ("Versões publicadas", place)
-            case "blob", "tree": return (parts.last ?? "Arquivo", place)
-            default: return ("Repositório \(part(1))", "\(part(0)) no GitHub")
+            case "pull" where !part(3).isEmpty: return (L("Pull request \(part(3))"), place)
+            case "issues" where !part(3).isEmpty: return (L("Issue \(part(3))"), place)
+            case "commit": return (L("Commit \(part(3).prefix(7))"), place)
+            case "actions": return (L("Execução de testes"), place)
+            case "releases": return (L("Versões publicadas"), place)
+            case "blob", "tree": return (parts.last ?? L("Arquivo"), place)
+            default: return (L("Repositório \(part(1))"), L("\(part(0)) no GitHub"))
             }
         case "docs.google.com":
-            return (["document": "Documento", "spreadsheets": "Planilha", "presentation": "Apresentação", "forms": "Formulário"][part(0)] ?? "Arquivo", "Google Docs")
-        case "drive.google.com": return ("Arquivo", "Google Drive")
-        case "mail.google.com": return ("E-mail", "Gmail")
-        case "calendar.google.com", "calendar.app.google": return ("Convite de agenda", "Google Agenda")
-        case "meet.google.com": return ("Reunião \(part(0))", "Google Meet")
-        case "youtube.com", "youtu.be", "m.youtube.com": return ("Vídeo", "YouTube")
-        case "claude.ai", "chatgpt.com", "gemini.google.com": return ("Conversa ou página", host)
-        case _ where host.hasSuffix("zoom.us"): return ("Reunião", "Zoom")
-        case _ where host.hasSuffix("slack.com"): return ("Mensagem", "Slack")
-        case _ where host.hasSuffix("figma.com"): return ("Desenho", "Figma")
+            return (["document": L("Documento"), "spreadsheets": L("Planilha"), "presentation": L("Apresentação"), "forms": L("Formulário")][part(0)] ?? L("Arquivo"), "Google Docs")
+        case "drive.google.com": return (L("Arquivo"), "Google Drive")
+        case "mail.google.com": return (L("E-mail"), "Gmail")
+        case "calendar.google.com", "calendar.app.google": return (L("Convite de agenda"), L("Google Agenda"))
+        case "meet.google.com": return (L("Reunião \(part(0))"), "Google Meet")
+        case "youtube.com", "youtu.be", "m.youtube.com": return (L("Vídeo"), "YouTube")
+        case "claude.ai", "chatgpt.com", "gemini.google.com": return (L("Conversa ou página"), host)
+        case _ where host.hasSuffix("zoom.us"): return (L("Reunião"), "Zoom")
+        case _ where host.hasSuffix("slack.com"): return (L("Mensagem"), "Slack")
+        case _ where host.hasSuffix("figma.com"): return (L("Desenho"), "Figma")
         case _ where host.hasSuffix("notion.so") || host.hasSuffix("notion.site"): return (named(parts.last), "Notion")
-        case _ where host.hasSuffix("atlassian.net"): return (part(0) == "browse" ? "Tarefa \(part(1))" : "Página", part(0) == "wiki" ? "Confluence" : "Jira")
-        case _ where host == "linear.app": return ("Tarefa \(part(2))", "Linear")
+        case _ where host.hasSuffix("atlassian.net"): return (part(0) == "browse" ? L("Tarefa \(part(1))") : L("Página"), part(0) == "wiki" ? "Confluence" : "Jira")
+        case _ where host == "linear.app": return (L("Tarefa \(part(2))"), "Linear")
         default: return (named(parts.last), host)
         }
     }
@@ -143,7 +143,7 @@ package struct CopiedThing: Equatable, Sendable {
         let bare = (slug?.removingPercentEncoding ?? "").replacing(/\.\w{2,5}$/, with: "")
         var words = bare.split { "-_+ ".contains($0) }.map(String.init)
         words.removeAll { $0.count >= 12 && $0.contains(where: \.isNumber) }
-        guard words.count >= 2, words.contains(where: { $0.count >= 4 && $0.allSatisfy(\.isLetter) }) else { return "Página" }
+        guard words.count >= 2, words.contains(where: { $0.count >= 4 && $0.allSatisfy(\.isLetter) }) else { return L("Página") }
         let title = words.prefix(12).joined(separator: " ")
         return title.prefix(1).uppercased() + title.dropFirst()
     }

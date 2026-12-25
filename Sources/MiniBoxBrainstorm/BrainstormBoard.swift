@@ -1,4 +1,5 @@
 import Foundation
+import MiniBoxCore
 
 /// What is on the table: the idea, at most three options, and the plan that grows from what was decided. Only values, so
 /// every change can be taken back.
@@ -26,7 +27,7 @@ struct BrainstormBoard: Codable, Equatable, Sendable {
     }
 
     enum Part: String, CaseIterable, Codable { case decisions, steps, questions
-        var title: String { switch self { case .decisions: "Decidido"; case .steps: "Próximos passos"; case .questions: "Falta decidir" } }
+        var title: String { switch self { case .decisions: L("Decidido"); case .steps: L("Próximos passos"); case .questions: L("Falta decidir") } }
     }
 
     var idea = ""
@@ -134,7 +135,7 @@ struct BrainstormBoard: Codable, Equatable, Sendable {
 
     /// The plan as text to copy, save or give to an agent.
     var markdown: String {
-        var parts = ["# \(idea.isEmpty ? "Plano" : idea)"]
+        var parts = ["# \(idea.isEmpty ? L("Plano") : idea)"]
         for part in Part.allCases where !lines(part).isEmpty {
             let marks = lines(part).enumerated().map { index, line in (part == .steps ? "\(index + 1). " : "- ") + line.text }
             parts.append("## \(part.title)\n" + marks.joined(separator: "\n"))

@@ -47,15 +47,15 @@ public enum MiniBoxAIOrder {
     /// Without a choice: the other Mac of the person when there is one, then this Mac. Nothing goes to the internet without a choice.
     public static func readers(in defaults: UserDefaults = .standard) -> [MiniBoxAIReader] {
         if let saved = saved(in: defaults) { return saved }
-        let here = MiniBoxAIReader(id: "here", name: "Este Mac", profile: MiniBoxAIProfile(backend: .splashLocal, model: MiniBoxSplashTier.fast.defaultModelID))
+        let here = MiniBoxAIReader(id: "here", name: L("Este Mac"), profile: MiniBoxAIProfile(backend: .splashLocal, model: MiniBoxSplashTier.fast.defaultModelID))
         guard let remote = MiniBoxPrivateEndpoint.preferredFlashProfile(defaults: defaults), MiniBoxPrivateEndpoint.isRemote(remote) else { return [here] }
-        return [MiniBoxAIReader(id: "remote", name: "Outro Mac", profile: remote), here]
+        return [MiniBoxAIReader(id: "remote", name: L("Outro Mac"), profile: remote), here]
     }
 
     /// How the person calls the machine or the service that this profile uses.
     public static func name(of profile: MiniBoxAIProfile, in defaults: UserDefaults = .standard) -> String {
         let found = readers(in: defaults).first { $0.profile.backend == profile.backend && $0.profile.resolvedEndpointURL == profile.resolvedEndpointURL }
-        return found?.name ?? (MiniBoxPrivateEndpoint.isRemote(profile) ? "Outro Mac" : MiniBoxPrivateEndpoint.isPrivate(profile) ? "Este Mac" : profile.backend.shortName)
+        return found?.name ?? (MiniBoxPrivateEndpoint.isRemote(profile) ? L("Outro Mac") : MiniBoxPrivateEndpoint.isPrivate(profile) ? L("Este Mac") : profile.backend.shortName)
     }
 
     /// Who takes the place of one that failed. `isPrivateOnly`: the text may not leave the machines of the person.
@@ -113,15 +113,15 @@ extension MiniBoxAIOrder {
             guard await MiniBoxPrivateEndpoint.isReachable(server.defaultEndpointURL, timeout: .milliseconds(400)) else { continue }
             let state = await MiniBoxModelCatalog.shared.refreshModels(for: server)
             guard state.source == .live else { continue }
-            own += state.models.filter { $0.id != "auto" }.prefix(8).map { reader(server, $0.id, name: (server == .splashLocal ? "Este Mac" : server.shortName) + " · " + MiniBoxAIProfile.shortName($0.id)) }
+            own += state.models.filter { $0.id != "auto" }.prefix(8).map { reader(server, $0.id, name: (server == .splashLocal ? L("Este Mac") : server.shortName) + " · " + MiniBoxAIProfile.shortName($0.id)) }
         }
-        var found = own.isEmpty ? [] : [MiniBoxAIGroup(name: "Na sua rede", readers: own)]
+        var found = own.isEmpty ? [] : [MiniBoxAIGroup(name: L("Na sua rede"), readers: own)]
         for cli in MiniBoxCLI.allCases where cli.executable() != nil {
-            found.append(MiniBoxAIGroup(name: cli.backend.shortName + " · online, na sua assinatura", readers: models(cli.backend)))
+            found.append(MiniBoxAIGroup(name: cli.backend.shortName + L(" · online, na sua assinatura"), readers: models(cli.backend)))
         }
         for company in [MiniBoxAIBackend.openAI, .anthropic, .gemini, .grok, .openRouter] {
             guard let provider = company.vaultProvider, !MiniBoxAIKeyVault.shared.savedKey(for: provider).isEmpty else { continue }
-            found.append(MiniBoxAIGroup(name: company.shortName + " · online, pela sua chave (paga)", readers: models(company)))
+            found.append(MiniBoxAIGroup(name: company.shortName + L(" · online, pela sua chave (paga)"), readers: models(company)))
         }
         return found
     }
@@ -193,7 +193,7 @@ struct MiniBoxAIRelay: Sendable {
     typealias Ask = @Sendable (MiniBoxAIReader, _ jpeg: Data?, _ heard: @escaping @Sendable (String) -> Void) async throws -> String
 
     /// Connected, and still with no word after a long time: it is busy with something else.
-    struct TooSlow: LocalizedError { var errorDescription: String? { "Demorou demais para começar." } }
+    struct TooSlow: LocalizedError { var errorDescription: String? { L("Demorou demais para começar.") } }
 
     var readers: [MiniBoxAIReader]
     var health = MiniBoxAIHealth.shared
@@ -206,7 +206,7 @@ struct MiniBoxAIRelay: Sendable {
     func run(letters: Int, jpeg: Data?, onStatus: (@Sendable (String) -> Void)? = nil, onPartial: (@Sendable (String) -> Void)? = nil, ask: @escaping Ask) async throws -> (text: String, reader: MiniBoxAIReader) {
         // One that was off a moment ago is still asked, but last. With a picture, the ones that can see come first.
         let sorted = readers.enumerated().sorted { a, b in rank(a.element, jpeg) == rank(b.element, jpeg) ? a.offset < b.offset : rank(a.element, jpeg) < rank(b.element, jpeg) }.map(\.element)
-        var failure: any Error = MiniBoxAIRunnerError.serverUnreachable("Nenhuma IA escolhida")
+        var failure: any Error = MiniBoxAIRunnerError.serverUnreachable(L("Nenhuma IA escolhida"))
         for (index, reader) in sorted.enumerated() {
             let isLast = index == sorted.count - 1
             do {
@@ -222,7 +222,7 @@ struct MiniBoxAIRelay: Sendable {
                 // A picture that may not go to it says nothing about the AI.
                 if case MiniBoxAIRunnerError.localFailed = error {} else { health.failed(reader, error) }
                 failure = error
-                if !isLast { onStatus?("\(reader.name) não respondeu. \(sorted[index + 1].name) assume.") }
+                if !isLast { onStatus?(L("\(reader.name) não respondeu. \(sorted[index + 1].name) assume.")) }
             }
         }
         throw failure

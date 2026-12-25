@@ -101,7 +101,7 @@ public final class MiniBoxAppLink {
     @discardableResult
     public func send(_ message: MiniBoxAppMessage, to app: App) -> Bool {
         guard let place = find(app) else {
-            ToastHUD.shared.show(title: "O \(app.name) não está neste Mac", subtitle: "Instale o \(app.name) para usar isto", symbolName: "app.dashed",
+            ToastHUD.shared.show(title: L("O \(app.name) não está neste Mac"), subtitle: L("Instale o \(app.name) para usar isto"), symbolName: "app.dashed",
                                  accent: MiniBoxTheme.signalAmber)
             return false
         }
@@ -111,7 +111,7 @@ public final class MiniBoxAppLink {
             open(address, place, ![.listen, .radar].contains(message.kind))
             return true
         } catch {
-            ToastHUD.shared.show(title: "Não consegui falar com o \(app.name)", subtitle: error.localizedDescription, symbolName: "exclamationmark.triangle",
+            ToastHUD.shared.show(title: L("Não consegui falar com o \(app.name)"), subtitle: error.localizedDescription, symbolName: "exclamationmark.triangle",
                                  accent: MiniBoxTheme.signalAmber)
             return false
         }

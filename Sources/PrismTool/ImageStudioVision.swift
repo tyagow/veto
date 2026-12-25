@@ -2,6 +2,7 @@ import CoreGraphics
 import CoreImage
 import CoreVideo
 import Foundation
+import MiniBoxCore
 import Vision
 
 /// On-device subject finding with Apple Vision: the object under a click, every object at once, or a person.
@@ -13,11 +14,11 @@ public enum ImageStudioVision {
 
         public var title: String {
             switch self {
-            case .object: "Objeto (Vision)"
-            case .allObjects: "Objetos principais (Vision)"
-            case .person: "Pessoa (Vision)"
-            case .saliency: "Área de destaque (Vision)"
-            case .color: "Cor parecida"
+            case .object: L("Objeto (Vision)")
+            case .allObjects: L("Objetos principais (Vision)")
+            case .person: L("Pessoa (Vision)")
+            case .saliency: L("Área de destaque (Vision)")
+            case .color: L("Cor parecida")
             }
         }
     }

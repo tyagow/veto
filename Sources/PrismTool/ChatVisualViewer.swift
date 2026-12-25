@@ -22,12 +22,12 @@ enum ChatVisualViewer {
         var items: [MiniBoxViewerItem] = []
         if let data = session.ingested.imagePNGData, let image = NSImage(data: data) {
             items.append(.image(image, id: sourceImageID, title: sourceTitle, accent: prismAccent,
-                                question: question(badge: "Imagem", title: sourceTitle)))
+                                question: question(badge: L("Imagem"), title: sourceTitle)))
         }
         for attached in session.attachedImages {
             if let image = NSImage(data: attached.pngData) {
                 items.append(.image(image, id: attached.id, title: attached.label, accent: prismAccent,
-                                    question: question(badge: "Imagem", title: attached.label)))
+                                    question: question(badge: L("Imagem"), title: attached.label)))
             }
         }
         for artifact in PrismChatArtifact.extract(session.turns) where !artifact.isDocument {
@@ -44,7 +44,7 @@ enum ChatVisualViewer {
     static func item(_ visual: PrismVisualArtifact, id: String, title: String, badge: String,
                      ask: (@MainActor (String) -> Void)? = nil) -> MiniBoxViewerItem {
         let isNative = isNativeDiagram(visual)
-        let copy = MiniBoxViewerAction(id: "copy-source", symbol: "doc.on.doc", title: "Copiar o código") {
+        let copy = MiniBoxViewerAction(id: "copy-source", symbol: "doc.on.doc", title: L("Copiar o código")) {
             NSPasteboard.general.clearContents()
             NSPasteboard.general.setString(visual.rawSource, forType: .string)
             ToastHUD.shared.show(title: PrismVisualCanvasView.copySourceToastTitle(for: visual), symbolName: "doc.on.clipboard",
@@ -67,14 +67,14 @@ enum ChatVisualViewer {
         let name = title.trimmingCharacters(in: .whitespacesAndNewlines)
         let about: String
         switch badge {
-        case "Imagem": about = "a imagem"
-        case "Página": about = "a página"
-        case "Gráfico": about = "o gráfico"
-        case "Diagrama": about = "o diagrama"
-        default: about = "o visual"
+        case L("Imagem"): about = L("a imagem")
+        case L("Página"): about = L("a página")
+        case L("Gráfico"): about = L("o gráfico")
+        case L("Diagrama"): about = L("o diagrama")
+        default: about = L("o visual")
         }
         let subject = name.isEmpty ? about : "\(about) “\(name)”"
-        return "Explique \(subject): o que mostra e o que merece atenção, em poucas frases."
+        return L("Explique \(subject): o que mostra e o que merece atenção, em poucas frases.")
     }
 
     static func isNativeDiagram(_ visual: PrismVisualArtifact) -> Bool {
@@ -85,7 +85,7 @@ enum ChatVisualViewer {
     /// A Mermaid pie is a chart for the reader, not a diagram.
     static func badge(_ visual: PrismVisualArtifact, fallback: String) -> String {
         if case .mermaid(let source) = visual,
-           source.trimmingCharacters(in: .whitespacesAndNewlines).lowercased().hasPrefix("pie") { return "Gráfico" }
+           source.trimmingCharacters(in: .whitespacesAndNewlines).lowercased().hasPrefix("pie") { return L("Gráfico") }
         return fallback
     }
 
@@ -131,7 +131,7 @@ enum ChatVisualViewer {
             id: id,
             title: title,
             accent: prismAccent,
-            question: question(badge: "Imagem", title: title)
+            question: question(badge: L("Imagem"), title: title)
         )
         viewer.present(items: [item], index: 0, accent: prismAccent, scale: scale, from: window, ask: ask ?? viewerAsk)
     }

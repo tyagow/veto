@@ -519,10 +519,10 @@ public enum VisualLensReprojector {
                                  to lens: VisualLensID) -> VisualReprojectionResult {
         let source = SceneEvidence(document: document, evidence: evidence)
         let options: [LensOption] = [
-            .init(id: .matrix, label: "Exceções"), .init(id: .compare, label: "Comparar"),
-            .init(id: .score, label: "Placar"), .init(id: .choice, label: "Decisão"), .init(id: .steps, label: "Passos"),
-            .init(id: .spine, label: "Etapas"), .init(id: .quadrant, label: "Gráfico 2D"),
-            .init(id: .bars, label: "Barras"), .init(id: .claims, label: "Frases")
+            .init(id: .matrix, label: L("Exceções")), .init(id: .compare, label: L("Comparar")),
+            .init(id: .score, label: L("Placar")), .init(id: .choice, label: L("Decisão")), .init(id: .steps, label: L("Passos")),
+            .init(id: .spine, label: L("Etapas")), .init(id: .quadrant, label: L("Gráfico 2D")),
+            .init(id: .bars, label: L("Barras")), .init(id: .claims, label: L("Frases"))
         ]
         for option in options where lens == .auto || lens == option.id {
             guard let kind = source.project(option.id) else { continue }
@@ -530,15 +530,15 @@ public enum VisualLensReprojector {
             if let scene = source.verify(proposal) { return .rendered(scene) }
         }
         let reason = switch lens {
-        case .quadrant: "Faltam 2 eixos numéricos medidos no texto para o gráfico 2D."
-        case .bars: "Faltam medidas verificáveis para as barras."
-        case .compare: "Faltam valores comparáveis de antes e depois."
-        case .matrix: "Faltam registros de cobertura ou exceção."
-        case .spine: "Faltam 3 etapas identificadas e uma carga medida."
-        case .score: "Falta um placar escrito como \"38 de 40\"."
-        case .choice: "Faltam 2 opções com o que o texto diz de cada uma."
-        case .steps: "Faltam 3 passos em ordem."
-        case .claims, .auto: "Não há trechos para exibir."
+        case .quadrant: L("Faltam 2 eixos numéricos medidos no texto para o gráfico 2D.")
+        case .bars: L("Faltam medidas verificáveis para as barras.")
+        case .compare: L("Faltam valores comparáveis de antes e depois.")
+        case .matrix: L("Faltam registros de cobertura ou exceção.")
+        case .spine: L("Faltam 3 etapas identificadas e uma carga medida.")
+        case .score: L("Falta um placar escrito como \"38 de 40\".")
+        case .choice: L("Faltam 2 opções com o que o texto diz de cada uma.")
+        case .steps: L("Faltam 3 passos em ordem.")
+        case .claims, .auto: L("Não há trechos para exibir.")
         }
         return .unsupported(reason: reason)
     }

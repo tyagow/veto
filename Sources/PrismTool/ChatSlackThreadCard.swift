@@ -89,7 +89,7 @@ struct ChatSlackThreadCard: View {
                     .foregroundStyle(Calm.primary.color)
                     .lineLimit(1)
 
-                Text("· \(thread.messageCount) \(thread.messageCount == 1 ? "mensagem" : "mensagens")")
+                Text("· \(thread.messageCount) \(thread.messageCount == 1 ? L("mensagem") : L("mensagens"))")
                     .font(metrics.font(Calm.caption))
                     .monospacedDigit()
                     .foregroundStyle(Calm.tertiary.color)
@@ -107,20 +107,20 @@ struct ChatSlackThreadCard: View {
                     }
                     .buttonStyle(CalmChatButton())
                     .disabled(isRefreshing)
-                    .miniBoxIconLabel(name: isRefreshing ? "Atualizando do Slack…" : "Buscar novas respostas no Slack")
+                    .miniBoxIconLabel(name: isRefreshing ? L("Atualizando do Slack…") : L("Buscar novas respostas no Slack"))
                 }
 
                 if let url = thread.linkURL {
                     Button {
                         NSWorkspace.shared.open(url)
                     } label: {
-                        Label("Abrir no Slack", systemImage: "arrow.up.right.square")
+                        Label(L("Abrir no Slack"), systemImage: "arrow.up.right.square")
                             .font(metrics.font(Calm.caption, weight: .medium))
                             .foregroundStyle(Calm.secondary.color)
                             .padding(.horizontal, metrics.space(8))
                     }
                     .buttonStyle(CalmChatButton())
-                    .miniBoxIconLabel(name: "Abrir thread no Slack")
+                    .miniBoxIconLabel(name: L("Abrir thread no Slack"))
                 }
 
                 if let showCollapse {
@@ -131,7 +131,7 @@ struct ChatSlackThreadCard: View {
                             .frame(width: metrics.controlHeight(26), height: metrics.controlHeight(26))
                     }
                     .buttonStyle(CalmChatButton())
-                    .miniBoxIconLabel(name: "Recolher thread do Slack")
+                    .miniBoxIconLabel(name: L("Recolher thread do Slack"))
                 }
             }
 
@@ -152,7 +152,7 @@ struct ChatSlackThreadCard: View {
                 } else if isAnalyzingInsight {
                     HStack(spacing: metrics.space(7)) {
                         ProgressView().controlSize(.mini)
-                        Text("Lendo contexto com IA privada…")
+                        Text(L("Lendo contexto com IA privada…"))
                             .font(metrics.font(12))
                             .foregroundStyle(Calm.tertiary.color)
                     }
@@ -465,7 +465,7 @@ private struct SlackImageAttachmentView: View {
                         )
                     )
                     .onTapGesture(count: 2) { onExpand?(attachedPayload) }
-                    .miniBoxIconLabel(name: file.name, shortcut: "duplo clique para ampliar")
+                    .miniBoxIconLabel(name: file.name, shortcut: L("duplo clique para ampliar"))
 
                 FlowWrapRow(spacing: metrics.space(6), alignment: .leading) {
                     if let onToggle {
@@ -473,7 +473,7 @@ private struct SlackImageAttachmentView: View {
                             onToggle(attachedPayload)
                         } label: {
                             Label(
-                                attached ? "Na conversa" : "Incluir na conversa",
+                                attached ? L("Na conversa") : L("Incluir na conversa"),
                                 systemImage: attached ? "checkmark.circle.fill" : "plus.circle"
                             )
                             .font(metrics.font(12, weight: .medium))
@@ -481,14 +481,14 @@ private struct SlackImageAttachmentView: View {
                             .padding(.horizontal, metrics.space(8))
                         }
                         .buttonStyle(CalmChatButton())
-                        .miniBoxIconLabel(name: attached ? "Remover imagem da conversa com a IA" : "Enviar esta foto junto na conversa com a IA")
+                        .miniBoxIconLabel(name: attached ? L("Remover imagem da conversa com a IA") : L("Enviar esta foto junto na conversa com a IA"))
                     }
 
                     if let onExpand {
                         Button {
                             onExpand(attachedPayload)
                         } label: {
-                            Label("Expandir", systemImage: "arrow.up.left.and.arrow.down.right")
+                            Label(L("Expandir"), systemImage: "arrow.up.left.and.arrow.down.right")
                                 .font(metrics.font(12, weight: .medium))
                                 .foregroundStyle(Calm.secondary.color)
                                 .padding(.horizontal, metrics.space(8))
@@ -500,7 +500,7 @@ private struct SlackImageAttachmentView: View {
                         Button {
                             onOpenStudio(attachedPayload)
                         } label: {
-                            Label("Estúdio", systemImage: "wand.and.stars")
+                            Label(L("Estúdio"), systemImage: "wand.and.stars")
                                 .font(metrics.font(12, weight: .medium))
                                 .foregroundStyle(Calm.secondary.color)
                                 .padding(.horizontal, metrics.space(8))
@@ -511,7 +511,7 @@ private struct SlackImageAttachmentView: View {
             } else if isLoading {
                 HStack(spacing: metrics.space(8)) {
                     ProgressView().controlSize(.mini)
-                    Text("Carregando foto \(file.name)…")
+                    Text(L("Carregando foto \(file.name)…"))
                         .font(metrics.font(12))
                         .foregroundStyle(Calm.tertiary.color)
                 }
@@ -530,7 +530,7 @@ private struct SlackImageAttachmentView: View {
                     Button {
                         reloadToken += 1
                     } label: {
-                        Label("Tentar carregar", systemImage: "arrow.clockwise")
+                        Label(L("Tentar carregar"), systemImage: "arrow.clockwise")
                             .font(metrics.font(11.5, weight: .medium))
                             .foregroundStyle(Calm.accentInk.color)
                             .padding(.horizontal, metrics.space(6))
@@ -564,7 +564,7 @@ private struct SlackImageAttachmentView: View {
                 return
             }
             guard let token = MiniBoxSlackTokenStore.shared.currentToken() else {
-                failureMessage = "sem chave conectada"
+                failureMessage = L("sem chave conectada")
                 return
             }
             isLoading = true

@@ -7,8 +7,8 @@ extension ImageStudioLibraryItem {
     // One hover target for the thumbnail and both badges, including in the narrow rail.
     func thumbnailLabel(selected: Bool) -> String {
         let name = title.trimmingCharacters(in: .whitespacesAndNewlines)
-        let action = name.isEmpty ? "Abrir imagem" : "Abrir " + name
-        return [action, favorite ? "Favorita" : nil, selected ? "Selecionada" : nil]
+        let action = name.isEmpty ? L("Abrir imagem") : L("Abrir ") + name
+        return [action, favorite ? L("Favorita") : nil, selected ? L("Selecionada") : nil]
             .compactMap { $0 }.joined(separator: " · ")
     }
 }
@@ -46,29 +46,29 @@ struct ImageStudioSidebar: View {
     private func calmLibrary(_ sections: [ImageStudioLibrarySection], ordered: [UUID]) -> some View {
         VStack(alignment: .leading, spacing: metrics.space(12)) {
             HStack {
-                Text("Biblioteca").fontWeight(Calm.emphasis).foregroundStyle(Calm.tertiary.color)
-                Text("\(library.items.count)").foregroundStyle(Calm.tertiary.color).accessibilityLabel("\(library.items.count) imagens")
+                Text(L("Biblioteca")).fontWeight(Calm.emphasis).foregroundStyle(Calm.tertiary.color)
+                Text("\(library.items.count)").foregroundStyle(Calm.tertiary.color).accessibilityLabel(L("\(grouped: library.items.count) imagens"))
                 Spacer()
-                Button(action: importPanel) { Image(systemName: "plus") }.miniBoxIconLabel(name: "Importar imagens", side: .bottom)
+                Button(action: importPanel) { Image(systemName: "plus") }.miniBoxIconLabel(name: L("Importar imagens"), side: .bottom)
                 if !embedded {
                     Button { state.isLibraryPeeking = false } label: { Image(systemName: "xmark") }
-                        .keyboardShortcut(closeShortcut).miniBoxIconLabel(name: "Fechar a biblioteca", shortcut: closeShortcut == nil ? nil : "Esc", side: .bottom)
+                        .keyboardShortcut(closeShortcut).miniBoxIconLabel(name: L("Fechar a biblioteca"), shortcut: closeShortcut == nil ? nil : "Esc", side: .bottom)
                 }
             }
-            MiniBoxCalmSearchField("Buscar imagens", text: $state.libraryQuery)
+            MiniBoxCalmSearchField(L("Buscar imagens"), text: $state.libraryQuery)
             Menu {
                 ForEach(ImageStudioLibraryFilter.allCases) { filter in
                     Button(filter.title) { state.libraryFilter = filter }
                 }
             } label: {
                 HStack { Text(state.libraryFilter.title); Image(systemName: "chevron.down") }
-            }.calmDrawnMenu().accessibilityLabel("Filtro, \(state.libraryFilter.title)")
+            }.calmDrawnMenu().accessibilityLabel(L("Filtro, \(state.libraryFilter.title)"))
             if sections.isEmpty {
-                if !library.isLoaded { Text("Abrindo a biblioteca…") }
-                else if library.items.isEmpty { Button("Importar imagens", action: importPanel).buttonStyle(StudioCalmButton()) }
+                if !library.isLoaded { Text(L("Abrindo a biblioteca…")) }
+                else if library.items.isEmpty { Button(L("Importar imagens"), action: importPanel).buttonStyle(StudioCalmButton()) }
                 else {
-                    Text("Nada encontrado")
-                    Button("Mostrar todas") { state.libraryQuery = ""; state.libraryFilter = .all }.buttonStyle(StudioCalmButton())
+                    Text(L("Nada encontrado"))
+                    Button(L("Mostrar todas")) { state.libraryQuery = ""; state.libraryFilter = .all }.buttonStyle(StudioCalmButton())
                 }
                 Spacer()
             } else {
@@ -86,8 +86,8 @@ struct ImageStudioSidebar: View {
                                                 .frame(width: 42, height: 32).clipShape(RoundedRectangle(cornerRadius: Calm.smallRadius))
                                             Text(item.title).lineLimit(1)
                                             Spacer(minLength: 0)
-                                            if item.favorite { Image(systemName: "star.fill").accessibilityLabel("Favorita") }
-                                            if selected { Image(systemName: "checkmark").accessibilityLabel("Selecionada") }
+                                            if item.favorite { Image(systemName: "star.fill").accessibilityLabel(L("Favorita")) }
+                                            if selected { Image(systemName: "checkmark").accessibilityLabel(L("Selecionada")) }
                                         }
                                         .padding(.horizontal, 4).frame(height: metrics.controlHeight(Calm.rowHeight))
                                         .calmSidebarSelection(lit).calmSidebarVisibility(embedded)
@@ -109,19 +109,19 @@ struct ImageStudioSidebar: View {
             if state.librarySelection.isMultiple {
                 let ids = Array(state.librarySelection.ids)
                 HStack {
-                    Text("\(ids.count)").miniBoxTooltip("\(ids.count) selecionadas").accessibilityLabel("\(ids.count) selecionadas")
+                    Text("\(ids.count)").miniBoxTooltip(L("\(ids.count) selecionadas")).accessibilityLabel(L("\(ids.count) selecionadas"))
                     Button { state.export(ids) } label: { Image(systemName: "square.and.arrow.up") }
-                        .miniBoxIconLabel(name: "Exportar as selecionadas")
-                    Button { state.delete(ids) } label: { Image(systemName: "trash") }.miniBoxIconLabel(name: "Apagar as selecionadas")
+                        .miniBoxIconLabel(name: L("Exportar as selecionadas"))
+                    Button { state.delete(ids) } label: { Image(systemName: "trash") }.miniBoxIconLabel(name: L("Apagar as selecionadas"))
                     Button { state.librarySelection = ImageStudioLibrarySelection() } label: { Image(systemName: "xmark") }
-                        .miniBoxIconLabel(name: "Desmarcar")
+                        .miniBoxIconLabel(name: L("Desmarcar"))
                 }
             }
         }
         .font(metrics.font(Calm.caption)).buttonStyle(MiniBoxCalmButton())
         .padding(embedded ? 0 : 12).background(embedded ? .clear : Calm.surface.color)
         .frame(height: embedded ? metrics.space(400) : nil)
-        .accessibilityElement(children: .contain).accessibilityLabel("Biblioteca")
+        .accessibilityElement(children: .contain).accessibilityLabel(L("Biblioteca"))
     }
 
     private func originalLibrary(_ visible: [ImageStudioLibraryItem], sections: [ImageStudioLibrarySection], ordered: [UUID]) -> some View {
@@ -147,7 +147,7 @@ struct ImageStudioSidebar: View {
             if isDropTargeted {
                 RoundedRectangle(cornerRadius: StudioDusk.panelRadius, style: .continuous)
                     .strokeBorder(StudioDusk.accent, style: StrokeStyle(lineWidth: 2, dash: [7, 5]))
-                    .overlay(Label("Soltar para importar", systemImage: "square.and.arrow.down")
+                    .overlay(Label(L("Soltar para importar"), systemImage: "square.and.arrow.down")
                         .font(metrics.font(13, weight: .semibold)).foregroundStyle(StudioDusk.ink)
                         .padding(.horizontal, 14).frame(height: 34).studioGlass(Capsule(style: .circular)))
                     .allowsHitTesting(false)
@@ -160,37 +160,37 @@ struct ImageStudioSidebar: View {
         .animation(StudioDusk.spring(reduceMotion, response: 0.24), value: isDropTargeted)
         .onAppear { library.loadIfNeeded() }
         .accessibilityElement(children: .contain)
-        .accessibilityLabel("Biblioteca")
+        .accessibilityLabel(L("Biblioteca"))
     }
 
     // MARK: Parts
 
     private var header: some View {
         HStack(spacing: 8) {
-            Text("Biblioteca").font(metrics.font(17, weight: .semibold)).foregroundStyle(StudioDusk.ink).lineLimit(1)
+            Text(L("Biblioteca")).font(metrics.font(17, weight: .semibold)).foregroundStyle(StudioDusk.ink).lineLimit(1)
             Text("\(library.items.count)").font(metrics.font(11.5, weight: .semibold)).monospacedDigit()
                 .foregroundStyle(StudioDusk.muted)
                 .padding(.horizontal, 8).frame(minHeight: 22)
                 .background(Capsule(style: .circular).fill(StudioDusk.ghost))
-                .accessibilityLabel("\(library.items.count) imagens")
+                .accessibilityLabel(L("\(grouped: library.items.count) imagens"))
             Spacer(minLength: 4)
-            StudioToolButton(symbol: "plus", name: "Importar imagens", tooltipSide: .bottom, size: 32) { importPanel() }
+            StudioToolButton(symbol: "plus", name: L("Importar imagens"), tooltipSide: .bottom, size: 32) { importPanel() }
         }
     }
 
     private var search: some View {
         HStack(spacing: 8) {
             Image(systemName: "magnifyingglass").font(.system(size: 12, weight: .semibold)).foregroundStyle(StudioDusk.faint)
-            TextField("", text: $state.libraryQuery, prompt: Text("Buscar imagens").foregroundColor(StudioDusk.faint))
+            TextField("", text: $state.libraryQuery, prompt: Text(L("Buscar imagens")).foregroundColor(StudioDusk.faint))
                 .textFieldStyle(.plain).font(metrics.font(12.5)).foregroundStyle(StudioDusk.ink)
                 .focused($searchFocused)
-                .accessibilityLabel("Buscar imagens")
+                .accessibilityLabel(L("Buscar imagens"))
             if !state.libraryQuery.isEmpty {
                 Button { state.libraryQuery = "" } label: {
                     Image(systemName: "xmark.circle.fill").font(.system(size: 13)).foregroundStyle(StudioDusk.faint)
                         .frame(width: 24, height: 24).contentShape(Circle())
                 }
-                .buttonStyle(.plain).miniBoxIconLabel(name: "Limpar a busca", side: .bottom)
+                .buttonStyle(.plain).miniBoxIconLabel(name: L("Limpar a busca"), side: .bottom)
             }
         }
         .padding(.leading, 12).padding(.trailing, 6)
@@ -255,15 +255,15 @@ struct ImageStudioSidebar: View {
     private var selectionBar: some View {
         let ids = Array(state.librarySelection.ids)
         return HStack(spacing: 8) {
-            Text("\(ids.count) selecionadas").font(metrics.font(12.5, weight: .semibold)).foregroundStyle(StudioDusk.ink).lineLimit(1)
+            Text(L("\(ids.count) selecionadas")).font(metrics.font(12.5, weight: .semibold)).foregroundStyle(StudioDusk.ink).lineLimit(1)
             Spacer(minLength: 4)
-            StudioToolButton(symbol: "square.and.arrow.up", name: "Exportar as selecionadas", tooltipSide: .top, size: 32) {
+            StudioToolButton(symbol: "square.and.arrow.up", name: L("Exportar as selecionadas"), tooltipSide: .top, size: 32) {
                 state.export(ids)
             }
-            StudioToolButton(symbol: "trash", name: "Apagar as selecionadas", tooltipSide: .top, tint: StudioDusk.danger, size: 32) {
+            StudioToolButton(symbol: "trash", name: L("Apagar as selecionadas"), tooltipSide: .top, tint: StudioDusk.danger, size: 32) {
                 state.delete(ids)
             }
-            StudioToolButton(symbol: "xmark", name: "Desmarcar", tooltipSide: .top, size: 32) {
+            StudioToolButton(symbol: "xmark", name: L("Desmarcar"), tooltipSide: .top, size: 32) {
                 state.librarySelection = ImageStudioLibrarySelection()
             }
         }
@@ -275,7 +275,7 @@ struct ImageStudioSidebar: View {
     private var loading: some View {
         HStack(spacing: 10) {
             ProgressView().controlSize(.small).tint(StudioDusk.accent)
-            Text("Abrindo a biblioteca…").font(metrics.font(12.5)).foregroundStyle(StudioDusk.muted)
+            Text(L("Abrindo a biblioteca…")).font(metrics.font(12.5)).foregroundStyle(StudioDusk.muted)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
@@ -284,10 +284,10 @@ struct ImageStudioSidebar: View {
         VStack(spacing: 10) {
             Image(systemName: "photo.stack").font(.system(size: 30, weight: .light)).foregroundStyle(StudioDusk.accent)
                 .frame(width: 64, height: 64).background(Circle().fill(StudioDusk.ghost))
-            Text("Nenhuma imagem ainda").font(metrics.font(14, weight: .semibold)).foregroundStyle(StudioDusk.ink)
-            Text("Crie uma ou solte arquivos aqui.").font(metrics.font(12)).foregroundStyle(StudioDusk.muted)
+            Text(L("Nenhuma imagem ainda")).font(metrics.font(14, weight: .semibold)).foregroundStyle(StudioDusk.ink)
+            Text(L("Crie uma ou solte arquivos aqui.")).font(metrics.font(12)).foregroundStyle(StudioDusk.muted)
                 .multilineTextAlignment(.center)
-            Button("Importar", action: importPanel).buttonStyle(.miniBoxSecondary).controlSize(.large).padding(.top, 4)
+            Button(L("Importar"), action: importPanel).buttonStyle(.miniBoxSecondary).controlSize(.large).padding(.top, 4)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
@@ -295,8 +295,8 @@ struct ImageStudioSidebar: View {
     private var nothingFound: some View {
         VStack(spacing: 10) {
             Image(systemName: "magnifyingglass").font(.system(size: 22, weight: .light)).foregroundStyle(StudioDusk.faint)
-            Text("Nada encontrado").font(metrics.font(13.5, weight: .semibold)).foregroundStyle(StudioDusk.ink)
-            Button("Mostrar todas") {
+            Text(L("Nada encontrado")).font(metrics.font(13.5, weight: .semibold)).foregroundStyle(StudioDusk.ink)
+            Button(L("Mostrar todas")) {
                 state.libraryQuery = ""
                 state.libraryFilter = .all
             }
@@ -321,21 +321,21 @@ struct ImageStudioSidebar: View {
     }
 
     @ViewBuilder private func menu(_ item: ImageStudioLibraryItem) -> some View {
-        Button("Abrir") { state.open(item) }
-        Button(item.favorite ? "Tirar das favoritas" : "Favoritar") { library.setFavorite(item.id, !item.favorite) }
-        Button("Renomear") {
+        Button(L("Abrir")) { state.open(item) }
+        Button(item.favorite ? L("Tirar das favoritas") : L("Favoritar")) { library.setFavorite(item.id, !item.favorite) }
+        Button(L("Renomear")) {
             state.open(item)
             onRename(item)
         }
-        Button("Duplicar como nova versão") {
+        Button(L("Duplicar como nova versão")) {
             state.open(item)
             Task { await state.applyLocalEdit(.duplicate) }
         }
         Divider()
-        Button("Exportar \(state.exportFormat.title)") { state.export([item.id]) }
-        Button("Mostrar no Finder") { NSWorkspace.shared.activateFileViewerSelecting([library.imageURL(item)]) }
+        Button(L("Exportar \(state.exportFormat.title)")) { state.export([item.id]) }
+        Button(L("Mostrar no Finder")) { NSWorkspace.shared.activateFileViewerSelecting([library.imageURL(item)]) }
         Divider()
-        Button("Apagar", role: .destructive) { state.delete([item.id]) }
+        Button(L("Apagar"), role: .destructive) { state.delete([item.id]) }
     }
 
     private func importPanel() { ImageStudioDrop.importPanel(state: state) }
@@ -354,9 +354,9 @@ struct ImageStudioSlimLibrary: View {
     var body: some View {
         let visible = ImageStudioLibrary.filter(library.items, query: state.libraryQuery, filter: state.libraryFilter)
         VStack(spacing: 8) {
-            StudioToolButton(symbol: isPeeking ? "xmark" : "square.grid.2x2", name: isPeeking ? "Fechar a biblioteca" : "Abrir a biblioteca",
+            StudioToolButton(symbol: isPeeking ? "xmark" : "square.grid.2x2", name: isPeeking ? L("Fechar a biblioteca") : L("Abrir a biblioteca"),
                              tooltipSide: .trailing, isOn: isPeeking, size: 40, action: onExpand)
-            StudioToolButton(symbol: "plus", name: "Importar imagens", tooltipSide: .trailing, size: 40) {
+            StudioToolButton(symbol: "plus", name: L("Importar imagens"), tooltipSide: .trailing, size: 40) {
                 ImageStudioDrop.importPanel(state: state)
             }
             if !library.items.isEmpty {
@@ -383,7 +383,7 @@ struct ImageStudioSlimLibrary: View {
         .frame(maxHeight: .infinity, alignment: .top)
         .onAppear { library.loadIfNeeded() }
         .accessibilityElement(children: .contain)
-        .accessibilityLabel("Biblioteca, \(library.items.count) imagens")
+        .accessibilityLabel(L("Biblioteca, \(grouped: library.items.count) imagens"))
     }
 
     /// The scrolling thumbnails. Its own builder, so Swift 6.1 type-checks `body` in time. The rows and each
@@ -424,11 +424,11 @@ struct ImageStudioSlimLibrary: View {
 
     @ViewBuilder
     private func stripThumbMenu(_ item: ImageStudioLibraryItem) -> some View {
-        Button("Abrir") { state.open(item) }
-        Button(item.favorite ? "Tirar das favoritas" : "Favoritar") { library.setFavorite(item.id, !item.favorite) }
-        Button("Mostrar no Finder") { NSWorkspace.shared.activateFileViewerSelecting([library.imageURL(item)]) }
+        Button(L("Abrir")) { state.open(item) }
+        Button(item.favorite ? L("Tirar das favoritas") : L("Favoritar")) { library.setFavorite(item.id, !item.favorite) }
+        Button(L("Mostrar no Finder")) { NSWorkspace.shared.activateFileViewerSelecting([library.imageURL(item)]) }
         Divider()
-        Button("Apagar", role: .destructive) { state.delete([item.id]) }
+        Button(L("Apagar"), role: .destructive) { state.delete([item.id]) }
     }
 
     private var thumbnailFadeMask: some View {
@@ -447,14 +447,14 @@ struct ImageStudioSlimLibrary: View {
             Text("\(ids.count)").font(.system(size: 12, weight: .bold)).monospacedDigit().foregroundStyle(StudioDusk.pearlInk)
                 .frame(minWidth: 26, minHeight: 22).padding(.horizontal, 4)
                 .background(Capsule(style: .circular).fill(StudioDusk.accent))
-                .miniBoxTooltip("\(ids.count) selecionadas").accessibilityLabel("\(ids.count) selecionadas")
-            StudioToolButton(symbol: "square.and.arrow.up", name: "Exportar as selecionadas", tooltipSide: .trailing, size: 36) {
+                .miniBoxTooltip(L("\(ids.count) selecionadas")).accessibilityLabel(L("\(ids.count) selecionadas"))
+            StudioToolButton(symbol: "square.and.arrow.up", name: L("Exportar as selecionadas"), tooltipSide: .trailing, size: 36) {
                 state.export(ids)
             }
-            StudioToolButton(symbol: "trash", name: "Apagar as selecionadas", tooltipSide: .trailing, tint: StudioDusk.danger, size: 36) {
+            StudioToolButton(symbol: "trash", name: L("Apagar as selecionadas"), tooltipSide: .trailing, tint: StudioDusk.danger, size: 36) {
                 state.delete(ids)
             }
-            StudioToolButton(symbol: "xmark", name: "Desmarcar", tooltipSide: .trailing, size: 36) {
+            StudioToolButton(symbol: "xmark", name: L("Desmarcar"), tooltipSide: .trailing, size: 36) {
                 state.librarySelection = ImageStudioLibrarySelection()
             }
         }
@@ -522,7 +522,7 @@ enum ImageStudioDrop {
         panel.allowedContentTypes = [.image]
         panel.allowsMultipleSelection = true
         panel.canChooseDirectories = false
-        panel.prompt = "Importar"
+        panel.prompt = L("Importar")
         if panel.runModal() == .OK { state.importImages(panel.urls) }
     }
 

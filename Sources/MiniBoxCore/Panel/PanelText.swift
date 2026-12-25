@@ -5,12 +5,12 @@ public enum PanelText {
     public static func ago(_ date: Date, now: Date = Date()) -> String {
         let minutes = Int(max(0, now.timeIntervalSince(date)) / 60)
         switch minutes {
-        case 0: return "agora"
-        case ..<60: return "há \(minutes) min"
-        case ..<(60 * 24): return "há \(minutes / 60) h"
+        case 0: return L("agora")
+        case ..<60: return L("há \(minutes) min")
+        case ..<(60 * 24): return L("há \(minutes / 60) h")
         default:
             let days = minutes / (60 * 24)
-            return days == 1 ? "há 1 dia" : "há \(days) dias"
+            return days == 1 ? L("há 1 dia") : L("há \(days) dias")
         }
     }
 

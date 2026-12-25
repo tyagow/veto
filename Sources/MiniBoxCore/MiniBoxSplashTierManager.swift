@@ -11,15 +11,15 @@ public enum MiniBoxSplashTier: String, CaseIterable, Codable, Sendable, Identifi
     public var readyURL: URL { URL(string: "http://127.0.0.1:\(port)/ready")! }
     public var displayName: String { self == .fast ? "Qwen4-35B-A3B" : "Qwen3.8-27B" }
     /// User-facing tier name in PT-BR. The wire value stays `rawValue` ("fast" / "deep").
-    public var tierName: String { self == .fast ? "Rápida" : "Profunda" }
-    public var shortBadge: String { self == .fast ? "⚡ Rápida · 35B-A3B" : "🧠 Profunda · 27B" }
+    public var tierName: String { self == .fast ? L("Rápida", use: "tier") : L("Profunda", use: "tier") }
+    public var shortBadge: String { self == .fast ? L("⚡ Rápida · 35B-A3B") : L("🧠 Profunda · 27B") }
     public var defaultModelID: String {
         self == .fast
             ? "OpenUncensored/Qwen4-35B-A3B-Uncensored-GGUF:Q4_K_M"
             : "HauhauCS/Qwen3.8-27B-Uncensored-HauhauCS-Aggressive-MTP-GGUF:Q4_K_P"
     }
     public var controlBinaryName: String { self == .fast ? "qwen4-uncensored" : "qwen38-uncensored" }
-    public var summary: String { self == .fast ? "MoE · 1M · visão" : "Denso · 256K · visão" }
+    public var summary: String { self == .fast ? L("MoE · 1M · visão") : L("Denso · 256K · visão") }
     public var supportedEfforts: [MiniBoxAIEffort] {
         self == .fast ? [.low, .high, .xhigh] : [.low, .medium, .xhigh]
     }
@@ -271,7 +271,7 @@ public actor MiniBoxSplashTierManager {
         try await withTaskCancellationHandler {
             try await withCheckedThrowingContinuation { continuation in
                 if let switching {
-                    onStatus?("Aguardando Splash → \(switching.displayName)…")
+                    onStatus?(L("Aguardando Splash → \(switching.displayName)…"))
                 }
                 queue.append(Waiter(id: id, target: target, inference: inference, status: onStatus, continuation: continuation))
                 schedule()
@@ -339,11 +339,11 @@ public actor MiniBoxSplashTierManager {
             if self === Self.shared { await MiniBoxSplashTierState.shared.progress(target, phase: phase) }
         }
         if activeInferences > 0 {
-            await report("Aguardando a resposta local")
+            await report(L("Aguardando a resposta local"))
             while activeInferences > 0 { try await Task.sleep(for: .milliseconds(50)) }
         }
         try Task.checkCancellation()
-        await report("Liberando memória")
+        await report(L("Liberando memória"))
         try Task.checkCancellation()
         func isPeerUp() async -> Bool {
             if await ready(target.peer.readyURL) { return true }
@@ -362,10 +362,10 @@ public actor MiniBoxSplashTierManager {
             throw failure
         }
         try Task.checkCancellation()
-        await report("Iniciando o servidor")
+        await report(L("Iniciando o servidor"))
         try Task.checkCancellation()
         guard try await run(executable, ["start"]) == 0 else { throw failure }
-        await report("Aquecendo o modelo")
+        await report(L("Aquecendo o modelo"))
         let deadline = ContinuousClock.now + .seconds(45)
         while ContinuousClock.now < deadline {
             try Task.checkCancellation()
@@ -413,13 +413,13 @@ public final class MiniBoxSplashTierState {
         guard switchingTo == tier else { return }
         switchingTo = nil
         switchStartedAt = nil
-        statusMessage = ready ? nil : "Não foi possível ativar \(tier.displayName)."
+        statusMessage = ready ? nil : L("Não foi possível ativar \(tier.displayName).")
     }
 
     @discardableResult
     public func switchTo(_ tier: MiniBoxSplashTier) async -> Bool {
         guard switchingTo == nil else { return false }
-        progress(tier, phase: "Verificando o servidor")
+        progress(tier, phase: L("Verificando o servidor"))
         do {
             try await manager.ensureTier(tier)
             if self !== Self.shared { finished(tier, ready: true) }

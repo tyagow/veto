@@ -53,12 +53,14 @@ struct PromptReply: Equatable, Sendable {
     /// "Vou listar" is not an answer: it gives the work back to the person.
     private static func givesBack(_ answer: String) -> Bool {
         answer.lowercased().firstMatch(of: /\b(vou|eu) (listar|descrever|explicar|detalhar|dizer|te dizer)\b|\b(descrevo|listo|explico|detalho) (agora|depois|melhor)\b|\bme (diz|diga|fala|fale)\b/) != nil
+            || InterfaceLanguage.current == .english && answer.lowercased().firstMatch(of: /\b(i will|i'll|let me) (list|describe|explain|detail|say|tell)\b|\btell me\b/) != nil
     }
 
     /// Why the first answer is good. A reason for having asked helps nobody.
     private static func reason(_ item: Any?) -> String {
         let text = clean(item as? String ?? "")
-        return text.firstMatch(of: /^(Define|Muda|Determina|Decide|Preciso|Sem saber|Assim você (escolhe|decide|define|pode escolher|pode decidir))\b/) == nil ? text : ""
+        return text.firstMatch(of: /^(Define|Muda|Determina|Decide|Preciso|Sem saber|Assim você (escolhe|decide|define|pode escolher|pode decidir))\b/) == nil
+            && (InterfaceLanguage.current != .english || text.firstMatch(of: /^So you (choose|decide|define|can choose|can decide)\b/) == nil) ? text : ""
     }
 
     private static func clean(_ text: String) -> String { text.trimmingCharacters(in: .whitespacesAndNewlines) }
@@ -142,7 +144,7 @@ struct PromptWriter: Sendable {
 
     func write(_ work: Work, onPartial: @escaping @Sendable (PromptReply) -> Void = { _ in }) async throws -> PromptReply {
         let last = OSAllocatedUnfairLock(initialState: PromptReply())
-        let raw = try await complete(work.isTalk ? Self.talkSystem : Self.system, Self.question(work), nil) { partial in
+        let raw = try await complete((work.isTalk ? Self.talkSystem : Self.system) + Self.languageRule, Self.question(work), nil) { partial in
             let reply = PromptReply.parse(partial)
             let isNew = last.withLock { seen in defer { seen = reply }; return seen != reply }
             if isNew { onPartial(reply) }
@@ -238,6 +240,14 @@ struct PromptWriter: Sendable {
     Responda só com este JSON, com "pergunta" primeiro:
     {"pergunta":{"texto":"…","respostas":["recomendada","segunda"],"vantagem":"Assim você …"},"pedido":"…"}
     """
+
+    /// The prompt keeps the language of the draft. What the window says to the person follows the interface. Empty in Portuguese.
+    static let languageRule = InterfaceLanguage.current == .english ? """
+
+
+    LANGUAGE: every question, every answer to choose and every reason ("texto", "pergunta", "respostas", "porque", "vantagem") is in short, plain English, also when the draft is in another language. \
+    "vantagem" starts with "So you" instead of "Assim você". "pedido" stays in the language of the draft. Keep the names of the fields as they are above.
+    """ : ""
 
     private static let craft = """
     Uma pessoa vai mandar um pedido a um agente de IA que trabalha para ela no computador. Ela fala ou escreve depressa: frases soltas, erros de digitação, \

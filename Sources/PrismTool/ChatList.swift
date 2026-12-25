@@ -45,18 +45,18 @@ struct ChatGroup: Identifiable {
         let newest = items.sorted { $0.updatedAt > $1.updatedAt }
         if calm {
             let today = calendar.startOfDay(for: now)
-            var style = Date.FormatStyle.dateTime.day().month(.abbreviated).year().locale(Locale(identifier: "pt_BR"))
+            var style = Date.FormatStyle.dateTime.day().month(.abbreviated).year().locale(InterfaceLanguage.current.locale)
             style.timeZone = calendar.timeZone
             var groups = Dictionary(grouping: newest) { item -> String in
                 let date = calendar.startOfDay(for: item.updatedAt)
                 switch calendar.dateComponents([.day], from: date, to: today).day ?? 0 {
-                case ...0: return "Hoje"
-                case 1: return "Ontem"
-                case 2...6: return "Últimos 7 dias"
+                case ...0: return L("Hoje")
+                case 1: return L("Ontem")
+                case 2...6: return L("Últimos 7 dias")
                 default: return date.formatted(style)
                 }
             }
-            var result = [ChatGroup(title: "Hoje", rows: drafts + (groups.removeValue(forKey: "Hoje") ?? []).map(row))]
+            var result = [ChatGroup(title: L("Hoje"), rows: drafts + (groups.removeValue(forKey: L("Hoje")) ?? []).map(row))]
             for (title, items) in groups.sorted(by: { $0.value[0].updatedAt > $1.value[0].updatedAt }) {
                 result.append(ChatGroup(title: title, rows: items.map(row)))
             }
@@ -68,10 +68,10 @@ struct ChatGroup: Identifiable {
         let before = others.filter { calendar.isDate($0.updatedAt, inSameDayAs: yesterday) }
         let recent = Set((today + before).map(\.id))
         return [
-            ChatGroup(title: "Fixadas", rows: newest.filter(\.isPinned).map(row)),
-            ChatGroup(title: "Hoje", rows: drafts + today.map(row)),
-            ChatGroup(title: "Ontem", rows: before.map(row)),
-            ChatGroup(title: "Anteriores", rows: others.filter { !recent.contains($0.id) }.map(row))
+            ChatGroup(title: L("Fixadas"), rows: newest.filter(\.isPinned).map(row)),
+            ChatGroup(title: L("Hoje"), rows: drafts + today.map(row)),
+            ChatGroup(title: L("Ontem"), rows: before.map(row)),
+            ChatGroup(title: L("Anteriores"), rows: others.filter { !recent.contains($0.id) }.map(row))
         ].filter { !$0.rows.isEmpty }
     }
 
@@ -82,7 +82,7 @@ struct ChatGroup: Identifiable {
         let isFiltered = !window.query.isEmpty || window.filter != .all
         let drafts = isFiltered ? [] : chat.drafts(besides: window.session).filter { $0.contextReference?.kind != .assistant }.map {
             Row(id: $0.sessionID, title: $0.commandText.trimmingCharacters(in: .whitespacesAndNewlines),
-                detail: "Rascunho", isDraft: true, workspacePath: $0.workspacePath)
+                detail: L("Rascunho"), isDraft: true, workspacePath: $0.workspacePath)
         }
         return make(items, drafts: drafts, now: now, calm: calm)
     }
@@ -134,7 +134,7 @@ enum ChatSidebarFilter: Equatable, Hashable, Sendable {
             return groups
         case .saved:
             let saved = groups.flatMap(\.rows).filter(\.isPinned)
-            return saved.isEmpty ? [] : [ChatGroup(title: "Salvas", rows: saved)]
+            return saved.isEmpty ? [] : [ChatGroup(title: L("Salvas"), rows: saved)]
         case .folder(let target):
             let normalized = PrismWorkspaceStore.normalizedDirectoryPath(target)
             return groups.compactMap { group in
@@ -156,25 +156,25 @@ private extension PrismSessionSummary {
             return [contextReference.chipTitle, Self.age(of: updatedAt, now: now, calendar: calendar)].joined(separator: " · ")
         }
         let isPlain = isChat || sourceAppName.isEmpty
-        return [Self.age(of: updatedAt, now: now, calendar: calendar), isPlain ? nil : sourceAppName, hasVisual ? "Diagrama" : nil]
+        return [Self.age(of: updatedAt, now: now, calendar: calendar), isPlain ? nil : sourceAppName, hasVisual ? L("Diagrama") : nil]
             .compactMap { $0 }.joined(separator: " · ")
     }
 
     static func age(of date: Date, now: Date, calendar: Calendar) -> String {
         let minutes = max(0, Int(now.timeIntervalSince(date)) / 60)
-        if minutes < 1 { return "agora" }
-        if minutes < 60 { return "há \(minutes) min" }
-        if calendar.isDate(date, inSameDayAs: now) { return "há \(minutes / 60) h" }
+        if minutes < 1 { return L("agora") }
+        if minutes < 60 { return L("há \(minutes) min") }
+        if calendar.isDate(date, inSameDayAs: now) { return L("há \(minutes / 60) h") }
         let days = calendar.dateComponents([.day], from: calendar.startOfDay(for: date), to: calendar.startOfDay(for: now)).day ?? 0
-        if days <= 1 { return date.formatted(.dateTime.hour().minute().locale(Locale(identifier: "pt_BR"))) }
-        if days < 7 { return "há \(days) dias" }
-        return date.formatted(.dateTime.day().month(.abbreviated).locale(Locale(identifier: "pt_BR")))
+        if days <= 1 { return date.formatted(.dateTime.hour().minute().locale(InterfaceLanguage.current.locale)) }
+        if days < 7 { return L("há \(days) dias") }
+        return date.formatted(.dateTime.day().month(.abbreviated).locale(InterfaceLanguage.current.locale))
     }
 }
 
 extension PrismCardSession {
     nonisolated static func displayTitle(_ title: String) -> String {
-        ["", "Quick Chat", "New Scratchpad"].contains(title) ? "Conversa nova" : title
+        ["", "Quick Chat", "New Scratchpad"].contains(title) ? L("Conversa nova") : title
     }
     var displayTitle: String { Self.displayTitle(title) }
 }
@@ -216,11 +216,11 @@ struct ChatList: View {
     private var tools: some View {
         HStack(spacing: metrics.space(4)) {
             Button(action: onNew) {
-                Label("Nova", systemImage: "plus").frame(maxWidth: .infinity)
+                Label(L("Nova"), systemImage: "plus").frame(maxWidth: .infinity)
             }
-            .buttonStyle(ChatPrimaryButton()).help("Nova conversa (⌘N)")
-            ChatIconButton("theatermasks", "Conversa anônima", shortcut: "⌘⇧N", color: PrismChatMode.web.color, isOn: chat.anonymous != nil, action: onAnonymous)
-            ChatIconButton("sidebar.left", "Esconder a lista", shortcut: "⌃⌘S", action: onToggleList)
+            .buttonStyle(ChatPrimaryButton()).help(L("Nova conversa (⌘N)"))
+            ChatIconButton("theatermasks", L("Conversa anônima"), shortcut: "⌘⇧N", color: PrismChatMode.web.color, isOn: chat.anonymous != nil, action: onAnonymous)
+            ChatIconButton("sidebar.left", L("Esconder a lista"), shortcut: "⌃⌘S", action: onToggleList)
         }
         .padding(.horizontal, inset)
     }
@@ -231,7 +231,7 @@ struct ChatList: View {
         return Button(action: onSearch) {
             HStack(spacing: metrics.space(8)) {
                 Image(systemName: "magnifyingglass").foregroundStyle(MiniBoxTheme.Obsidian.muted)
-                Text("Buscar conversas").foregroundStyle(MiniBoxTheme.Obsidian.muted).lineLimit(1)
+                Text(L("Buscar conversas")).foregroundStyle(MiniBoxTheme.Obsidian.muted).lineLimit(1)
                 Spacer(minLength: metrics.space(4))
                 Text("⌘F").font(metrics.font(.caption)).foregroundStyle(MiniBoxTheme.Obsidian.faint)
             }
@@ -245,8 +245,8 @@ struct ChatList: View {
         .buttonStyle(ChatPressStyle())
         .opacity(window.isSearchOpen ? 0 : 1)
         .chatSearchAnchor(.over)
-        .help("Buscar em todas as conversas (⌘F)")
-        .accessibilityLabel("Buscar em todas as conversas")
+        .help(L("Buscar em todas as conversas (⌘F)"))
+        .accessibilityLabel(L("Buscar em todas as conversas"))
         .padding(.horizontal, inset)
     }
 
@@ -281,12 +281,12 @@ struct ChatList: View {
         let isSearch = !window.query.isEmpty || window.filter != .all
         return VStack(spacing: metrics.space(8)) {
             Image(systemName: isSearch ? "magnifyingglass" : "bubble.left").font(metrics.iconFont(20)).foregroundStyle(prismAccent)
-            Text(isSearch ? "Nada encontrado" : "Suas conversas aparecem aqui")
+            Text(isSearch ? L("Nada encontrado") : L("Suas conversas aparecem aqui"))
                 .font(metrics.font(.callout).weight(.semibold)).foregroundStyle(ChatStyle.Sidebar.title)
-            Text(isSearch ? "Tente outra palavra ou mostre tudo." : "Escreva no campo ao lado ou comece uma nova com ⌘N.")
+            Text(isSearch ? L("Tente outra palavra ou mostre tudo.") : L("Escreva no campo ao lado ou comece uma nova com ⌘N."))
                 .font(metrics.font(.caption)).foregroundStyle(ChatStyle.Sidebar.detail)
             if isSearch {
-                Button("Mostrar tudo") { window.query = ""; window.filter = .all }.buttonStyle(ChatActionButton())
+                Button(L("Mostrar tudo")) { window.query = ""; window.filter = .all }.buttonStyle(ChatActionButton())
             }
         }
         .multilineTextAlignment(.center)
@@ -302,13 +302,13 @@ struct ChatList: View {
                 HStack(spacing: metrics.space(8)) {
                     Image(systemName: "theatermasks.fill").foregroundStyle(color)
                     VStack(alignment: .leading, spacing: metrics.space(2)) {
-                        Text("Anônima").font(metrics.font(.body).weight(.semibold)).foregroundStyle(ChatStyle.Sidebar.title)
-                        Text(session.isRunning ? "Respondendo…" : "Só na memória").font(metrics.font(.caption)).foregroundStyle(ChatStyle.Sidebar.detail)
+                        Text(L("Anônima")).font(metrics.font(.body).weight(.semibold)).foregroundStyle(ChatStyle.Sidebar.title)
+                        Text(session.isRunning ? L("Respondendo…") : L("Só na memória")).font(metrics.font(.caption)).foregroundStyle(ChatStyle.Sidebar.detail)
                     }
                     Spacer(minLength: 0)
                 }.contentShape(shape)
             }.buttonStyle(ChatPressStyle())
-            ChatIconButton("trash", "Encerrar e apagar", color: MiniBoxTheme.actionToken(for: .destructive).foregroundColor, tooltipSide: .top, action: chat.endAnonymous)
+            ChatIconButton("trash", L("Encerrar e apagar"), color: MiniBoxTheme.actionToken(for: .destructive).foregroundColor, tooltipSide: .top, action: chat.endAnonymous)
         }
         .padding(.leading, textInset).padding(.trailing, metrics.space(4)).padding(.vertical, metrics.space(4))
         .frame(minHeight: metrics.controlHeight(ChatStyle.Sidebar.rowHeight))
@@ -321,11 +321,11 @@ struct ChatList: View {
             let shape = RoundedRectangle(cornerRadius: metrics.corner(MiniBoxTheme.Radius.card), style: .continuous)
             HStack(spacing: metrics.space(8)) {
                 VStack(alignment: .leading, spacing: metrics.space(2)) {
-                    Text("Apagada").foregroundStyle(ChatStyle.Sidebar.title)
+                    Text(L("Apagada")).foregroundStyle(ChatStyle.Sidebar.title)
                     Text(PrismCardSession.displayTitle(removed.title)).font(metrics.font(.caption)).foregroundStyle(ChatStyle.Sidebar.detail)
                 }.lineLimit(1)
                 Spacer(minLength: 0)
-                Button("Desfazer", action: chat.undoDelete).buttonStyle(ChatActionButton(role: .warning)).fixedSize().help("Desfazer (⌘Z)")
+                Button(L("Desfazer"), action: chat.undoDelete).buttonStyle(ChatActionButton(role: .warning)).fixedSize().help(L("Desfazer (⌘Z)"))
             }
             .font(metrics.font(.callout))
             .padding(.leading, textInset).padding(.trailing, metrics.space(8)).padding(.vertical, metrics.space(8))
@@ -379,12 +379,12 @@ struct ChatRowView: View {
             if showsTools {
                 HStack(spacing: 0) {
                     if let source {
-                        ChatIconButton("arrow.uturn.backward", "Abrir a \(source.kind.noun.lowercased())", tooltipSide: .top) {
+                        ChatIconButton("arrow.uturn.backward", L("Abrir a \(source.kind.noun.lowercased())"), tooltipSide: .top) {
                             MiniBoxChatSurface.shared.openSource(source)
                         }
                     }
-                    ChatIconButton(row.isPinned ? "pin.slash" : "pin", row.isPinned ? "Soltar" : "Fixar no topo", tooltipSide: .top, action: onPin)
-                    ChatIconButton("trash", "Apagar", shortcut: "⌘⌫", color: MiniBoxTheme.actionToken(for: .destructive).foregroundColor, tooltipSide: .top, action: onDelete)
+                    ChatIconButton(row.isPinned ? "pin.slash" : "pin", row.isPinned ? L("Soltar") : L("Fixar no topo"), tooltipSide: .top, action: onPin)
+                    ChatIconButton("trash", L("Apagar"), shortcut: "⌘⌫", color: MiniBoxTheme.actionToken(for: .destructive).foregroundColor, tooltipSide: .top, action: onDelete)
                 }
                 .padding(.trailing, metrics.space(4)).transition(.opacity)
             }
@@ -392,8 +392,8 @@ struct ChatRowView: View {
         .onHover { isHovering = $0 }
         .animation(reduceMotion ? nil : MiniBoxTheme.Motion.hover, value: isHovering)
         .accessibilityAddTraits(isSelected ? .isSelected : [])
-        .accessibilityAction(named: row.isPinned ? "Soltar" : "Fixar", onPin)
-        .accessibilityAction(named: "Apagar", onDelete)
+        .accessibilityAction(named: row.isPinned ? L("Soltar") : L("Fixar"), onPin)
+        .accessibilityAction(named: L("Apagar"), onDelete)
         .id(row.id)
     }
 
@@ -406,7 +406,7 @@ struct ChatRowView: View {
             else if row.isDraft { Image(systemName: "pencil").foregroundStyle(prismAccent) }
             else if row.isPinned {
                 Image(systemName: "pin.fill").foregroundStyle(MiniBoxTheme.signalAmber)
-                    .miniBoxTooltip("Conversa fixada").accessibilityLabel("Conversa fixada")
+                    .miniBoxTooltip(L("Conversa fixada")).accessibilityLabel(L("Conversa fixada"))
             } else if let context = row.context { Image(systemName: context.kind.symbol).foregroundStyle(prismAccent) }
             if !isAnswering, !hasFailed, let folder = row.workspaceName {
                 HStack(spacing: metrics.space(3)) {
@@ -417,11 +417,11 @@ struct ChatRowView: View {
                 .lineLimit(1)
                 Text("·").foregroundStyle(MiniBoxTheme.Obsidian.faint)
             }
-            Text(isAnswering ? "Respondendo…" : hasFailed ? "Sem resposta" : row.detail)
+            Text(isAnswering ? L("Respondendo…") : hasFailed ? L("Sem resposta") : row.detail)
                 .foregroundStyle(isAnswering ? prismAccent : ChatStyle.Sidebar.detail)
         }
         .font(metrics.font(.caption)).imageScale(.small)
-        .miniBoxTooltip(row.workspaceShortPath.map { "Pasta: \($0)" } ?? "")
+        .miniBoxTooltip(row.workspaceShortPath.map { L("Pasta: \($0)") } ?? "")
     }
 }
 
@@ -437,11 +437,11 @@ struct ChatRail: View {
 
     var body: some View {
         VStack(spacing: metrics.space(4)) {
-            ChatIconButton("sidebar.left", "Mostrar as conversas", shortcut: "⌃⌘S", isOn: window.isDrawerOpen, tooltipSide: .trailing, action: onToggleList)
-            ChatIconButton("plus", "Nova conversa", shortcut: "⌘N", tooltipSide: .trailing, action: onNew)
-            ChatIconButton("magnifyingglass", "Buscar em todas as conversas", shortcut: "⌘F", isOn: window.isSearchOpen, tooltipSide: .trailing, action: onSearch)
+            ChatIconButton("sidebar.left", L("Mostrar as conversas"), shortcut: "⌃⌘S", isOn: window.isDrawerOpen, tooltipSide: .trailing, action: onToggleList)
+            ChatIconButton("plus", L("Nova conversa"), shortcut: "⌘N", tooltipSide: .trailing, action: onNew)
+            ChatIconButton("magnifyingglass", L("Buscar em todas as conversas"), shortcut: "⌘F", isOn: window.isSearchOpen, tooltipSide: .trailing, action: onSearch)
                 .chatSearchAnchor(.beside)
-            ChatIconButton("theatermasks", "Conversa anônima", shortcut: "⌘⇧N", color: PrismChatMode.web.color, isOn: chat.anonymous != nil, tooltipSide: .trailing, action: onAnonymous)
+            ChatIconButton("theatermasks", L("Conversa anônima"), shortcut: "⌘⇧N", color: PrismChatMode.web.color, isOn: chat.anonymous != nil, tooltipSide: .trailing, action: onAnonymous)
         }
         .padding(metrics.space(ChatStyle.Sidebar.inset))
         // The same rounded glass column as the list, inset from the window edges: never a square strip.

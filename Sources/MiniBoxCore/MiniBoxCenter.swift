@@ -504,12 +504,12 @@ final class MiniBoxCenterModel {
     var working: Bool { !jobs.isEmpty }
 
     var buttonName: String {
-        let state = [warning, status?.label, badge > 0 ? "\(badge) esperando você" : nil,
-                     working ? "Pensando" : nil, flash == .success ? "Concluído" : nil]
+        let state = [warning, status?.label, badge > 0 ? L("\(badge) esperando você") : nil,
+                     working ? L("Pensando") : nil, flash == .success ? L("Concluído") : nil]
             .compactMap { $0 }.filter { !$0.isEmpty }
         let action = isOpen ? (canPick(hot).map { actions[$0].title }
-            ?? (actions.contains { $0.id == face.clickID } ? face.clickTitle : "Fechar a Central"))
-            : face.clickTitle + " · Passe o cursor para ações"
+            ?? (actions.contains { $0.id == face.clickID } ? face.clickTitle : L("Fechar a Central")))
+            : face.clickTitle + L(" · Passe o cursor para ações")
         return ([action] + state).joined(separator: " · ")
     }
 
@@ -591,8 +591,8 @@ struct MiniBoxCenterDot: View {
         .animation(reduceMotion ? nil : MiniBoxTheme.Motion.pop, value: hovered)
         .animation(.easeOut(duration: 0.2), value: success)
         .miniBoxIconLabel(name: model.buttonName)
-        .accessibilityHint(model.face.clickHint + " Passe o cursor ou abra o menu de contexto para revelar todas as ações.")
-        .accessibilityAction(named: "Mostrar todas as ações") {
+        .accessibilityHint(model.face.clickHint + L(" Passe o cursor ou abra o menu de contexto para revelar todas as ações."))
+        .accessibilityAction(named: L("Mostrar todas as ações")) {
             model.onExpandAccessible()
         }
     }
@@ -1067,7 +1067,7 @@ struct MiniBoxCenterBloom: View {
                 .opacity(isOtherHot ? 0.84 : 1.0)
         }
         .buttonStyle(.plain)
-        .miniBoxIconLabel(name: action.isWaiting ? "Pensando" : action.title,
+        .miniBoxIconLabel(name: action.isWaiting ? L("Pensando") : action.title,
                           shortcut: action.key == "\0" ? nil : String(action.key).uppercased())
         .position(point)
         .zIndex(isHot ? 2 : 0)
@@ -1143,11 +1143,11 @@ struct MiniBoxCenterBloom: View {
     private func compactTitle(for action: MiniBoxCenterAction, isHot: Bool) -> String {
         guard !isHot else { return action.title }
         switch action.id {
-        case "prism": return "Chat"
-        case "snapshot": return "Capturar"
-        case "prism.selection": return "Explicar"
-        case "prism.presentation": return "Apresentar"
-        case "prism.anonymous": return "Anônimo"
+        case "prism": return L("Chat")
+        case "snapshot": return L("Capturar")
+        case "prism.selection": return L("Explicar")
+        case "prism.presentation": return L("Apresentar")
+        case "prism.anonymous": return L("Anônimo")
         default: return action.title
         }
     }

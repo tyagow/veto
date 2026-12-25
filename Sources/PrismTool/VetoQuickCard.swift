@@ -41,21 +41,21 @@ struct VetoQuickCard: View {
         if model.isPlayer, let voice = model.voice {
             switch voice.state {
             case .idle, .generating, .error:
-                return VetoFooter(VetoAction("Fechar", perform: dismiss))
+                return VetoFooter(VetoAction(L("Fechar"), perform: dismiss))
             default:
                 let playing: Bool = if case .playing = voice.state { true } else { false }
-                return VetoFooter(VetoAction(["Pausar", "Continuar"], index: playing ? 0 : 1, perform: voice.togglePlayback),
-                                  secondary: [VetoAction("Voltar uma frase") { voice.stepSentence(-1) },
-                                              VetoAction("Pular uma frase") { voice.stepSentence(1) }])
+                return VetoFooter(VetoAction([L("Pausar"), L("Continuar")], index: playing ? 0 : 1, perform: voice.togglePlayback),
+                                  secondary: [VetoAction(L("Voltar uma frase")) { voice.stepSentence(-1) },
+                                              VetoAction(L("Pular uma frase")) { voice.stepSentence(1) }])
             }
         }
-        if model.isRunning { return VetoFooter(VetoAction("Parar", perform: stop), isBusy: true, speed: VetoSpeedLabel(model.session?.turns.last?.speed)) }
-        return VetoFooter(VetoAction("Entendi", perform: dismiss), secondary: [
-            VetoAction("Ler tudo", perform: read), VetoAction("Ouvir") {
+        if model.isRunning { return VetoFooter(VetoAction(L("Parar"), perform: stop), isBusy: true, speed: VetoSpeedLabel(model.session?.turns.last?.speed)) }
+        return VetoFooter(VetoAction(L("Entendi"), perform: dismiss), secondary: [
+            VetoAction(L("Ler tudo"), perform: read), VetoAction(L("Ouvir")) {
                 dictation.stopListening(commitFinal: false)
                 model.open(asPlayer: true)
                 model.prepareVoice()
-            }, VetoAction("Conversar", perform: chat)
+            }, VetoAction(L("Conversar"), perform: chat)
         ])
     }
 
@@ -89,11 +89,11 @@ struct VetoQuickCard: View {
     var body: some View {
         let source = model.session?.ingested.text ?? ""
         let badge = model.sourceBadge
-        let label = badge.isEmpty ? "Texto marcado" : badge.hasPrefix("No ") ? badge : "No " + badge
+        let label = badge.isEmpty ? L("Texto marcado") : badge.hasPrefix("No ") || badge.hasPrefix(L("No ")) ? badge : L("No ") + badge
         let context = if model.isPlayer, let voice = model.voice, let asset = voice.asset {
-            "\(VetoSentences(asset.record.script).lines.count) frases, \(Int(asset.durationSeconds.rounded())) segundos"
+            L("\(VetoSentences(asset.record.script).lines.count) frases, \(Int(asset.durationSeconds.rounded())) segundos")
         } else { "“" + source + "”" }
-        let header = VetoContextHeader(model.isPlayer ? "Ouvir" : "Explicar", context: [(label, context)], close: dismiss)
+        let header = VetoContextHeader(model.isPlayer ? L("Ouvir") : L("Explicar"), context: [(label, context)], close: dismiss)
         VetoSheet(.pequena, header: header, footer: footer) { _ in
             if model.isPlayer {
                 audio
@@ -107,7 +107,7 @@ struct VetoQuickCard: View {
                             VetoText(error, role: .body)
                         } else if model.latestAnswerText.isEmpty {
                             VStack(alignment: .leading, spacing: 20) {
-                                VetoBusy("Lendo…", role: .body, id: "reading")
+                                VetoBusy(L("Lendo…"), role: .body, id: "reading")
                                 VetoGhostLines(3)
                             }
                         } else {
@@ -125,7 +125,7 @@ struct VetoQuickCard: View {
                         follower.isStill = motion.animation == nil
                         follower.write(model.isRunning)
                     }
-                    VetoField(dictation.state.isListening ? "Escutando" : "Perguntar", text: $model.draft,
+                    VetoField(dictation.state.isListening ? L("Escutando") : L("Perguntar"), text: $model.draft,
                               voice: dictation) {
                         if dictation.state.isListening { dictation.stopListening(commitFinal: false) }
                         ask()

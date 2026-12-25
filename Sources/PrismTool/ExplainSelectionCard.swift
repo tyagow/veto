@@ -281,12 +281,12 @@ public final class ExplainCardVoiceController {
         self.session = session
         let source = text.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !source.isEmpty else {
-            phase = .error(message: "Selecione um texto ou aguarde a resposta.")
+            phase = .error(message: L("Selecione um texto ou aguarde a resposta."))
             return
         }
         previousAsset = asset
         isCondensing = script == nil && !direct
-        phase = .generating(status: isCondensing ? "Preparando resumo…" : "Preparando voz…")
+        phase = .generating(status: isCondensing ? L("Preparando resumo…") : L("Preparando voz…"))
         generation = Task { @MainActor in
             defer {
                 if !Task.isCancelled {
@@ -303,7 +303,7 @@ public final class ExplainCardVoiceController {
                 if script == nil { notice = result.notice }
                 var audio: SpeechEngine.PreparedAudioResult?
                 if config.voiceProvider != .macOSNative {
-                    phase = .generating(status: "Preparando voz…")
+                    phase = .generating(status: L("Preparando voz…"))
                     audio = try await synthesizeAudio(result.script, result.languageCode, config)
                     try Task.checkCancellation()
                     guard audio?.data.isEmpty == false else { throw NeuralVoiceError.emptyAudio }
@@ -331,14 +331,14 @@ public final class ExplainCardVoiceController {
                 }
             } catch {
                 guard !Task.isCancelled else { return }
-                phase = .error(message: "Não foi possível preparar o áudio. \(SpeechEngine.plainReason(error))")
+                phase = .error(message: L("Não foi possível preparar o áudio. \(SpeechEngine.plainReason(error))"))
             }
         }
     }
 
     static func excerpt(_ text: String, _ config: AudioBriefConfigStore, because reason: String) -> AudioBriefGenerationResult {
         var excerpt = direct(text, config)
-        excerpt.notice = reason + " Este é o começo do texto original."
+        excerpt.notice = reason + L(" Este é o começo do texto original.")
         return excerpt
     }
 
@@ -389,24 +389,24 @@ public final class ExplainCardVoiceController {
     func copyScript() {
         guard let script else { return }
         MiniBoxTextBridge.copyToClipboard(script)
-        ToastHUD.shared.show(title: "Roteiro copiado", symbolName: "doc.on.clipboard.fill", accent: MiniBoxTheme.signalGreen)
+        ToastHUD.shared.show(title: L("Roteiro copiado"), symbolName: "doc.on.clipboard.fill", accent: MiniBoxTheme.signalGreen)
     }
 
     func copyAudio() {
         guard let record = asset?.record else { return }
         func copied(_ url: URL) {
             guard AudioBriefStorage.copyAudioFileToClipboard(url) else { return }
-            ToastHUD.shared.show(title: "Áudio MP3 copiado", subtitle: "Cole com ⌘V no Slack, WhatsApp ou Finder",
+            ToastHUD.shared.show(title: L("Áudio MP3 copiado"), subtitle: L("Cole com ⌘V no Slack, WhatsApp ou Finder"),
                                  symbolName: "waveform.badge.plus", accent: MiniBoxTheme.signalGreen)
         }
         if let url = record.audioFileURL { return copied(url) }
-        ToastHUD.shared.show(title: "Preparando o MP3…", symbolName: "waveform", accent: AudioBriefTheme.accent)
+        ToastHUD.shared.show(title: L("Preparando o MP3…"), symbolName: "waveform", accent: AudioBriefTheme.accent)
         Task {
             if let url = await engine.exportMP3File(for: record.script, language: record.languageCode, config: config) {
                 config.attachAudioFile(url, toRecordID: record.id)
                 copied(url)
             } else {
-                ToastHUD.shared.show(title: "Não foi possível criar o MP3", subtitle: "Veja a voz em Ajustes › Voz",
+                ToastHUD.shared.show(title: L("Não foi possível criar o MP3"), subtitle: L("Veja a voz em Ajustes › Voz"),
                                      symbolName: "exclamationmark.triangle.fill", accent: MiniBoxTheme.signalAmber)
             }
         }
@@ -474,7 +474,7 @@ public final class ExplainCardVoiceController {
         } else if asset.audioFileURL == nil {
             speakFrom(0)
         } else {
-            phase = .error(message: "O arquivo de áudio não está disponível.")
+            phase = .error(message: L("O arquivo de áudio não está disponível."))
             return
         }
         if let error = engine.lastError { phase = .error(message: error) }
@@ -532,8 +532,8 @@ struct ExplainVoiceBar: View {
             switch voice.state {
             case .idle:
                 if isPlayer, let retry {
-                    playButton("Ouvir resumo", symbol: "play.fill", action: retry)
-                    Text("Ouvir resumo").foregroundStyle(palette.accent.color)
+                    playButton(L("Ouvir resumo"), symbol: "play.fill", action: retry)
+                    Text(L("Ouvir resumo")).foregroundStyle(palette.accent.color)
                     Spacer()
                 }
             case .generating(let status):
@@ -542,19 +542,19 @@ struct ExplainVoiceBar: View {
                 Spacer()
                 ProgressView().controlSize(.small)
                 if isPlayer, voice.canReadNow {
-                    Button("Ler agora", action: voice.readNow)
+                    Button(L("Ler agora"), action: voice.readNow)
                         .buttonStyle(.plain).fixedSize().foregroundStyle(palette.accent.color)
                         .frame(minHeight: metrics.controlHeight(28))
-                        .miniBoxTooltip("Não espera o resumo: lê o começo do texto")
+                        .miniBoxTooltip(L("Não espera o resumo: lê o começo do texto"))
                 }
-                Button("Cancelar", action: voice.cancelGeneration)
+                Button(L("Cancelar"), action: voice.cancelGeneration)
                     .buttonStyle(.plain).fixedSize()
                     .frame(minHeight: metrics.controlHeight(28))
             case .error(let message):
                 Text(message).lineLimit(2).help(message)
                 Spacer()
                 if let retry {
-                    Button("Tentar de novo", action: retry).buttonStyle(.plain).fixedSize()
+                    Button(L("Tentar de novo"), action: retry).buttonStyle(.plain).fixedSize()
                         .frame(minHeight: metrics.controlHeight(28))
                 }
             case .ready(let asset):
@@ -571,7 +571,7 @@ struct ExplainVoiceBar: View {
                         .background(voice.showsOptions ? palette.accent.color.opacity(0.15) : .clear, in: Circle())
                 }
                 .buttonStyle(.plain)
-                .miniBoxIconLabel(name: voice.showsOptions ? "Esconder opções do áudio" : "Velocidade, voz e cópias", side: .top)
+                .miniBoxIconLabel(name: voice.showsOptions ? L("Esconder opções do áudio") : L("Velocidade, voz e cópias"), side: .top)
             }
             if retry != nil, !isPlayer {
                 Button { voice.keepAudioOnDismiss.toggle() } label: {
@@ -580,8 +580,8 @@ struct ExplainVoiceBar: View {
                         .background(voice.keepAudioOnDismiss ? palette.accent.color.opacity(0.15) : .clear, in: Circle())
                 }
                 .buttonStyle(.plain)
-                .miniBoxIconLabel(name: voice.keepAudioOnDismiss ? "Parar ao fechar" : "Manter ao fechar")
-                .accessibilityValue(voice.keepAudioOnDismiss ? "Ativado" : "Desativado")
+                .miniBoxIconLabel(name: voice.keepAudioOnDismiss ? L("Parar ao fechar") : L("Manter ao fechar"))
+                .accessibilityValue(voice.keepAudioOnDismiss ? L("Ativado") : L("Desativado"))
             }
         }
         .font(metrics.font(11.5, weight: .medium))
@@ -592,7 +592,7 @@ struct ExplainVoiceBar: View {
     }
 
     @ViewBuilder private func controls(_ asset: ExplainCardVoiceAsset, playing: Bool, progress: Double, elapsed: Double) -> some View {
-        playButton(playing ? "Pausar" : "Ouvir resumo", symbol: playing ? "pause.fill" : "play.fill", action: voice.togglePlayback)
+        playButton(playing ? L("Pausar") : L("Ouvir resumo"), symbol: playing ? "pause.fill" : "play.fill", action: voice.togglePlayback)
         if voice.ownsPlayback {
             Button(action: voice.stopPlayback) {
                 Image(systemName: "stop.fill")
@@ -600,17 +600,17 @@ struct ExplainVoiceBar: View {
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .miniBoxIconLabel(name: "Parar áudio", side: .top)
+            .miniBoxIconLabel(name: L("Parar áudio"), side: .top)
         }
         if hasNewAnswer, let retry {
             Button(action: retry) {
-                Text("Ouvir nova resposta").lineLimit(2).minimumScaleFactor(0.8)
+                Text(L("Ouvir nova resposta")).lineLimit(2).minimumScaleFactor(0.8)
                     .foregroundStyle(palette.accent.color)
             }
             .buttonStyle(.plain)
         } else {
             ViewThatFits(in: .horizontal) {
-                Text(asset.record.usedFallback ? "Trecho original" : "Resumo em voz").fixedSize()
+                Text(asset.record.usedFallback ? L("Trecho original") : L("Resumo em voz")).fixedSize()
                 Image(systemName: "waveform")
             }
             .foregroundStyle(palette.accent.color)
@@ -622,7 +622,7 @@ struct ExplainVoiceBar: View {
                 }
                 .frame(height: metrics.space(5))
                 .frame(maxHeight: .infinity)
-                .accessibilityLabel("Progresso")
+                .accessibilityLabel(L("Progresso"))
                 .accessibilityValue("\(Int(progress * 100))%")
             if voice.canSeek {
                 bar.contentShape(Rectangle())
@@ -797,6 +797,10 @@ public final class ExplainSelectionCardModel {
 enum ExplainCardPrompt: String {
     case shorten = "Encurtar"
     case translate = "Traduzir"
+
+    var title: String {
+        switch self { case .shorten: L("Encurtar"); case .translate: L("Traduzir") }
+    }
 
     var instruction: String {
         switch self {
@@ -1179,7 +1183,7 @@ public final class ExplainSelectionCardController: NSObject, NSWindowDelegate {
         Task {
             let inserted = await MiniBoxTextBridge.pasteIntoPreviousApp(text, targetPID: pid,
                 collapseSelectionBeforePaste: collapse) { self.dismiss() }
-            if !inserted { ToastHUD.shared.show(title: "Não foi possível inserir. Resposta copiada.", symbolName: "doc.on.doc") }
+            if !inserted { ToastHUD.shared.show(title: L("Não foi possível inserir. Resposta copiada."), symbolName: "doc.on.doc") }
         }
     }
 
@@ -1192,7 +1196,7 @@ public final class ExplainSelectionCardController: NSObject, NSWindowDelegate {
 
     func submitFollowUp(_ prompt: ExplainCardPrompt) {
         guard model.canUseAnswer else { return }
-        submitFollowUp(prompt.instruction, displayPrompt: prompt.rawValue)
+        submitFollowUp(prompt.instruction, displayPrompt: prompt.title)
     }
 
     public func submitFollowUp(_ rawText: String? = nil, displayPrompt: String? = nil) {

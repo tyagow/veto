@@ -17,7 +17,7 @@ package struct SearchRecall: Equatable, Sendable {
         for part in Self.parts {
             guard let found = rest.range(of: #"(?<![\p{L}\d])(?:de |da |na |no |a |pela )?"# + part.word + #"(?![\p{L}\d])"#, options: .regularExpression) else { continue }
             (hours, isNight) = (part.hours, part.name == "noite")
-            when = part.name
+            when = part.title
             rest.replaceSubrange(found, with: " ")
             break
         }
@@ -50,14 +50,20 @@ package struct SearchRecall: Equatable, Sendable {
     }
 
     /// The night is 18h to 4h, four hours back.
-    private static let parts: [(word: String, name: String, hours: Range<Int>)] = [
-        ("madrugada", "madrugada", 0..<6), ("manha", "manhã", 5..<12), ("tarde", "tarde", 12..<18), ("noite", "noite", 14..<24),
-    ]
+    private static let parts: [(word: String, name: String, title: String, hours: Range<Int>)] = [
+        ("madrugada", "madrugada", L("madrugada"), 0..<6), ("manha", "manhã", L("manhã"), 5..<12), ("tarde", "tarde", L("tarde"), 12..<18), ("noite", "noite", L("noite"), 14..<24),
+    ] + (isEnglish ? [
+        ("(?:in the |this )?morning", "manhã", L("manhã"), 5..<12), ("(?:in the |this )?afternoon", "tarde", L("tarde"), 12..<18),
+        ("(?:in the |at |this |last )?(?:night|evening)", "noite", L("noite"), 14..<24),
+    ] : [])
     private static let kinds: [(stems: [String], categories: Set<MiniBoxSearchCategory>)] = [
         (["leitura", "leram", "lemos", "leio"], [.presentation]), (["convers", "pergunt", "chat"], [.prism]), (["prompt"], [.prompt]),
         (["brainstorm", "ideia", "plano"], [.prompt, .studio]), (["refin", "respost"], [.refine]),
-    ]
+    ] + (isEnglish ? [(["reading"], [.presentation]), (["question"], [.prism]), (["idea"], [.prompt, .studio]), (["answer", "repl"], [.refine])] : [])
     private static let noise = Set("li lendo ler vi ver abri abre abrir acha achar ache mostra mostrar procura procurar busca buscar cade quero queria la aquelas aqueles coisa coisas negocio texto falei fiz fizemos escrevi disse tinha tem foi era estava quando onde qual volta voltar".split(separator: " ").map(String.init))
+        .union(isEnglish ? "read saw see open opened find show search want wanted thing things text said wrote was when where which one that there back go".split(separator: " ").map(String.init) : [])
+    /// The English interface listens for English words too.
+    private static var isEnglish: Bool { InterfaceLanguage.current == .english }
 }
 
 extension MiniBoxCommandSearch {

@@ -29,7 +29,7 @@ class PresentationTaskDrawing: PresentationDrawing {
         var x = origin.x, y = origin.y
         let size = m.label * 1.15, high = size * 2
         for fact in item.facts {
-            let isDue = fact.name == "Até", words = "\(fact.name) \(fact.value)", pad = isDue ? size * 0.8 : 0
+            let isDue = fact.name == L("Até"), words = "\(fact.name) \(fact.value)", pad = isDue ? size * 0.8 : 0
             var room = origin.x + width - x
             let whole = pen.letters.width(words, size, .bold) + 2 * pad + 4
             if x > origin.x, stacked || whole > room { x = origin.x; y += high * 1.1; room = width }
@@ -230,7 +230,7 @@ final class PresentationPage: PresentationTaskDrawing {
         guard hasSide else { return }
         let inside = plan.side.insetBy(dx: 52 * u, dy: 44 * u), low = factsHeight(m) * CGFloat(items.map(\.facts.count).max() ?? 0), shown = pen.on(.init(pen.surface.lite, ink: pen.surface.onLite, lite: pen.surface.ink, onLite: pen.surface.onInk, onInk: pen.surface.lite))
         // A task whose reason is not in the text says so, instead of leaving a hole.
-        let reasons = pen.letters.paragraphs(items.map { $0.context.isEmpty ? "O texto não diz o motivo." : $0.context }, size: 54 * u * m.layout.large, least: 16, weight: .semibold, box: CGSize(width: inside.width, height: inside.height - low - 30 * u), leading: 1.24)
+        let reasons = pen.letters.paragraphs(items.map { $0.context.isEmpty ? L("O texto não diz o motivo.") : $0.context }, size: 54 * u * m.layout.large, least: 16, weight: .semibold, box: CGSize(width: inside.width, height: inside.height - low - 30 * u), leading: 1.24)
         for index in [last, current].compactMap({ $0 }) {
             let isOld = index != current, out = isOld ? 1 - presentationRamp(clock, 0, 0.12) : 1
             guard out > 0 else { continue }

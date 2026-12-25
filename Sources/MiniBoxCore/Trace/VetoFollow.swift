@@ -246,7 +246,7 @@ package struct VetoFollowPill: View {
                     HStack(spacing: 8) {
                         Image(systemName: "arrow.down").vetoIcon(14, weight: .semibold)
                         // Without an answer on its way, the arrow is enough.
-                        if isWriting { VetoText("Acompanhar a resposta", role: .label, id: "follow", weight: .medium) }
+                        if isWriting { VetoText(L("Acompanhar a resposta"), role: .label, id: "follow", weight: .medium) }
                     }
                     .padding(.horizontal, isWriting ? 14 : 0).frame(minWidth: 40 * metrics.text, minHeight: 40 * metrics.text)
                     .foregroundStyle(palette.focus.color)
@@ -254,7 +254,7 @@ package struct VetoFollowPill: View {
                     .overlay { shape.strokeBorder(palette.focus.color.opacity(0.6)).allowsHitTesting(false) }
                     .contentShape(shape)
                 }
-                .buttonStyle(VetoPress()).miniBoxIconLabel(name: isWriting ? "Acompanhar a resposta" : "Ir para o fim")
+                .buttonStyle(VetoPress()).miniBoxIconLabel(name: isWriting ? L("Acompanhar a resposta") : L("Ir para o fim"))
                 .padding(.bottom, 10)
                 .transition(.opacity)
             }

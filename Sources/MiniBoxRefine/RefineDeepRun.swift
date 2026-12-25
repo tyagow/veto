@@ -16,7 +16,7 @@ public final class RefineDeepRun: Identifiable {
     /// The project the person chose, for another try.
     public private(set) var chosenAgain: MiniBoxPlaceFinder.Project?
     /// What it is doing now, in one line.
-    public private(set) var step = "Lendo a janela"
+    public private(set) var step = L("Lendo a janela")
     public private(set) var place: MiniBoxPlace?
     public private(set) var facts: [MiniBoxFact] = []
     public private(set) var missing: [String] = []

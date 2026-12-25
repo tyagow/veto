@@ -11,11 +11,11 @@ public enum MiniBoxSlackThreadCategory: String, CaseIterable, Codable, Sendable 
 
     public var labelPTBR: String {
         switch self {
-        case .decision: "Decisão"
-        case .metrics: "Métricas"
-        case .incident: "Incidente"
-        case .actionForYou: "Pedido pra você"
-        case .alignment: "Alinhamento"
+        case .decision: L("Decisão")
+        case .metrics: L("Métricas")
+        case .incident: L("Incidente")
+        case .actionForYou: L("Pedido pra você")
+        case .alignment: L("Alinhamento")
         case .social: "FYI"
         }
     }
@@ -183,7 +183,7 @@ public enum MiniBoxSlackIntelligenceEngine {
         Conversa:
         \(clipped)
         """
-        return (system, user)
+        return (system + InterfaceLanguage.current.answerRule, user)
     }
 
     public static func parseInsight(
@@ -224,8 +224,8 @@ public enum MiniBoxSlackIntelligenceEngine {
         if hasImages {
             actions.append(MiniBoxSlackDynamicAction(
                 id: "fallback-analyze-image",
-                title: "Analisar foto/gráfico",
-                prompt: "Analise a imagem anexa junto com o contexto da conversa no Slack (\(channelName)): explique os números ou detalhes visuais que não estão explícitos no texto e destaque o que merece atenção.",
+                title: L("Analisar foto/gráfico"),
+                prompt: L("Analise a imagem anexa junto com o contexto da conversa no Slack (\(channelName)): explique os números ou detalhes visuais que não estão explícitos no texto e destaque o que merece atenção."),
                 kind: .ask,
                 needsImages: true,
                 symbolName: "eye.fill"
@@ -233,8 +233,8 @@ public enum MiniBoxSlackIntelligenceEngine {
         }
         actions.append(MiniBoxSlackDynamicAction(
             id: "fallback-summarize",
-            title: "Resumir",
-            prompt: "Resuma este thread do Slack de forma direta em português: contexto, pontos principais e próximos passos.",
+            title: L("Resumir"),
+            prompt: L("Resuma este thread do Slack de forma direta em português: contexto, pontos principais e próximos passos."),
             kind: .ask,
             needsImages: hasImages,
             symbolName: "text.alignleft"
@@ -242,8 +242,8 @@ public enum MiniBoxSlackIntelligenceEngine {
         if !hasImages {
             actions.append(MiniBoxSlackDynamicAction(
                 id: "fallback-needs-me",
-                title: "O que precisa de mim?",
-                prompt: "Analise este thread do Slack e diga objetivamente se há pedidos, decisões, menções ou próximos passos que dependem de mim.",
+                title: L("O que precisa de mim?"),
+                prompt: L("Analise este thread do Slack e diga objetivamente se há pedidos, decisões, menções ou próximos passos que dependem de mim."),
                 kind: .ask,
                 needsImages: false,
                 symbolName: "person.crop.circle.badge.questionmark"
@@ -251,16 +251,16 @@ public enum MiniBoxSlackIntelligenceEngine {
         }
         actions.append(MiniBoxSlackDynamicAction(
             id: "fallback-reply",
-            title: "Rascunhar resposta",
-            prompt: "Sugira uma resposta curta, natural e direta para eu mandar neste thread do Slack, no mesmo idioma e tom da conversa, sem formalidades de IA.",
+            title: L("Rascunhar resposta"),
+            prompt: L("Sugira uma resposta curta, natural e direta para eu mandar neste thread do Slack, no mesmo idioma e tom da conversa, sem formalidades de IA."),
             kind: .replyDraft,
             needsImages: false,
             symbolName: "arrowshape.turn.up.left"
         ))
         actions.append(MiniBoxSlackDynamicAction(
             id: "fallback-task",
-            title: "Virar tarefa",
-            prompt: "Extrair tarefa para o Radar.",
+            title: L("Virar tarefa"),
+            prompt: L("Extrair tarefa para o Radar."),
             kind: .createTask,
             needsImages: false,
             symbolName: "checklist"
@@ -269,9 +269,9 @@ public enum MiniBoxSlackIntelligenceEngine {
         return MiniBoxSlackThreadInsight(
             category: .alignment,
             headline: hasImages
-                ? "Conversa em \(channelName) com imagem anexa pronta para leitura ou análise visual."
-                : "Conversa em \(channelName) pronta para resumir, responder ou transformar em tarefa.",
-            imageSuggestion: hasImages ? "Inclua a foto para a IA ler números, tendências ou detalhes visuais." : nil,
+                ? L("Conversa em \(channelName) com imagem anexa pronta para leitura ou análise visual.")
+                : L("Conversa em \(channelName) pronta para resumir, responder ou transformar em tarefa."),
+            imageSuggestion: hasImages ? L("Inclua a foto para a IA ler números, tendências ou detalhes visuais.") : nil,
             sourceLanguage: "en",
             actions: Array(actions.prefix(4))
         )

@@ -111,12 +111,12 @@ public final class MiniBoxPanelController: NSObject {
         let displays = Self.displays()
         guard let here = displays.first(where: { $0.id == place.current }) else { return }
         guard displays.count > 1 else {
-            ToastHUD.shared.show(title: "Só há um monitor ligado", subtitle: here.name, symbolName: "display")
+            ToastHUD.shared.show(title: L("Só há um monitor ligado"), subtitle: here.name, symbolName: "display")
             return
         }
         model.ask(MiniBoxPanelQuestion(
-            title: "Em qual monitor o painel fica?", consequence: "Ele volta sempre para o monitor que você escolher.",
-            dismiss: "Neste: \(here.name)",
+            title: L("Em qual monitor o painel fica?"), consequence: L("Ele volta sempre para o monitor que você escolher."),
+            dismiss: L("Neste: \(here.name)"),
             choices: displays.filter { $0.id != here.id }.map { display in
                 MiniBoxPanelChoice(id: display.id, title: display.name) { [weak self] in self?.choose(display.id); return nil }
             },
@@ -137,7 +137,7 @@ public final class MiniBoxPanelController: NSObject {
             show(on: display, takesKeys: window?.isKeyWindow == true)
         } else if place.isWaiting, window != nil {
             hide()
-            ToastHUD.shared.show(title: "O monitor do painel foi desligado", subtitle: "O painel volta quando ele ligar", symbolName: "display.trianglebadge.exclamationmark")
+            ToastHUD.shared.show(title: L("O monitor do painel foi desligado"), subtitle: L("O painel volta quando ele ligar"), symbolName: "display.trianglebadge.exclamationmark")
         }
     }
 
@@ -290,12 +290,12 @@ public final class MiniBoxPanelController: NSObject {
 
     static func words(for status: SpatialCameraStatus) -> String {
         switch status {
-        case .permissionNotDetermined: "Permita a câmera na janela do macOS"
-        case .permissionDenied: "Permita a câmera nos Ajustes do Mac"
-        case .cameraBusy: "Outro app usa a câmera"
-        case .noCamera: "Nenhuma câmera ligada"
-        case .stalledNoFrames: "A câmera não manda imagem"
-        default: "Use as setas ou o mouse"
+        case .permissionNotDetermined: L("Permita a câmera na janela do macOS")
+        case .permissionDenied: L("Permita a câmera nos Ajustes do Mac")
+        case .cameraBusy: L("Outro app usa a câmera")
+        case .noCamera: L("Nenhuma câmera ligada")
+        case .stalledNoFrames: L("A câmera não manda imagem")
+        default: L("Use as setas ou o mouse")
         }
     }
 

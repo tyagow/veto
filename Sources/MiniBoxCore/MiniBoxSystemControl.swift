@@ -21,29 +21,29 @@ public enum MiniBoxSystemAction: String, CaseIterable, Sendable, Identifiable {
 
     public var title: String {
         switch self {
-        case .playPause: "Play / Pausar"
-        case .nextTrack: "Próxima"
+        case .playPause: L("Play / Pausar")
+        case .nextTrack: L("Próxima")
         case .volumeDown: "Volume −"
         case .volumeUp: "Volume +"
-        case .toggleMute: "Mudo"
+        case .toggleMute: L("Mudo")
         case .previousDesktop: "Desktop ◀"
         case .nextDesktop: "Desktop ▶"
         case .missionControl: "Mission Control"
-        case .switchApp: "Trocar app"
+        case .switchApp: L("Trocar app")
         }
     }
 
     public var detail: String {
         switch self {
-        case .playPause: "Tocar ou pausar mídia"
-        case .nextTrack: "Avançar para a próxima faixa"
-        case .volumeDown: "Diminuir volume do Mac"
-        case .volumeUp: "Aumentar volume do Mac"
-        case .toggleMute: "Silenciar ou ativar som"
-        case .previousDesktop: "Mesa à esquerda"
-        case .nextDesktop: "Mesa à direita"
-        case .missionControl: "Todas as janelas e mesas"
-        case .switchApp: "Voltar ao app anterior"
+        case .playPause: L("Tocar ou pausar mídia")
+        case .nextTrack: L("Avançar para a próxima faixa")
+        case .volumeDown: L("Diminuir volume do Mac")
+        case .volumeUp: L("Aumentar volume do Mac")
+        case .toggleMute: L("Silenciar ou ativar som")
+        case .previousDesktop: L("Mesa à esquerda")
+        case .nextDesktop: L("Mesa à direita")
+        case .missionControl: L("Todas as janelas e mesas")
+        case .switchApp: L("Voltar ao app anterior")
         }
     }
 

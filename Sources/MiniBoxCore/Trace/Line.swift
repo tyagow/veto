@@ -79,7 +79,7 @@ package struct VetoLine: View {
                     ViewThatFits(in: .vertical) {
                         VetoText(support, role: .support, id: id + ".support")
                             .fixedSize(horizontal: false, vertical: true)
-                        VetoText("Ver detalhes", role: .caption, id: id + ".details")
+                        VetoText(L("Ver detalhes"), role: .caption, id: id + ".details")
                     }
                     .foregroundStyle(p.quiet.color).help(support)
                 }
@@ -109,7 +109,7 @@ package struct VetoLine: View {
         }
         .buttonStyle(.plain).multilineTextAlignment(.leading)
         .disabled(waiting)
-        .accessibilityLabel(waiting ? "Lendo" : phrase + " " + support)
+        .accessibilityLabel(waiting ? L("Lendo") : phrase + " " + support)
         .accessibilityAddTraits(state == .on ? .isSelected : [])
     }
 }

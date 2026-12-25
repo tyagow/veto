@@ -256,7 +256,7 @@ final class PromptSession {
     private func checkPlace() {
         guard !madeFor.conversation.isEmpty, !place.app.isEmpty, madeFor.name != place.name else { return }
         other = others.first { $0.project == madeFor.project && $0.title == madeFor.conversation }
-        if other == nil { notice = "Feita para outra conversa" }
+        if other == nil { notice = L("Feita para outra conversa") }
     }
 
     private func stop() {
@@ -376,6 +376,7 @@ final class PromptSession {
     static func order(_ text: String) -> Order? {
         let words = text.folding(options: [.diacriticInsensitive, .caseInsensitive], locale: nil).lowercased().split { !$0.isLetter && !$0.isNumber }.map(String.init)
         guard (1...5).contains(words.count) else { return nil }
+        if InterfaceLanguage.current == .english, let order = english(words) { return order }
         switch words.joined(separator: " ") {
         case "pula", "pular", "pula essa", "pode pular", "tanto faz", "proxima", "skip": return .skip
         case "pode trocar", "troca la", "pode trocar la", "troca", "manda la", "coloca la", "pronto pode trocar": return .deliver
@@ -397,6 +398,34 @@ final class PromptSession {
         }
         let numbers = ["1": 0, "primeira": 0, "primeiro": 0, "2": 1, "segunda": 1, "segundo": 1, "3": 2, "terceira": 2, "terceiro": 2]
         let found = words.compactMap { numbers[$0] }, rest = words.filter { numbers[$0] == nil && !["a", "o", "quero", "opcao", "pode", "ser", "numero", "e", "escolho"].contains($0) }
+        return found.count == 1 && rest.isEmpty ? .answer(found[0]) : nil
+    }
+
+    /// The same orders in English. Only for the interface in English, where the window teaches these words.
+    static func english(_ words: [String]) -> Order? {
+        switch words.joined(separator: " ") {
+        case "skip", "skip it", "skip this", "skip this one", "next", "whatever": return .skip
+        case "replace it", "replace", "you can replace it", "send it there", "insert it", "put it there": return .deliver
+        case "undo", "undo it", "undo that", "go back": return .undo
+        case "yes", "yeah", "right", "i agree", "agreed", "sounds good", "the recommended one", "the one you recommend", "go for it", "deal", "okay", "ok": return .agree
+        case "enough", "that is enough", "that s enough", "that is all", "that s all", "that s it", "that is it", "no more questions", "enough questions": return .enough
+        case "deeper", "go deeper", "ask more", "more questions", "keep asking": return .deeper
+        case "fewer questions", "less questions", "faster", "only the essential": return .shallower
+        case "quick mode", "quick level", "quick interview", "quick overview": return .level(.quick)
+        case "medium mode", "medium level", "medium interview": return .level(.medium)
+        case "deep mode", "deep level", "deep interview", "deep dive": return .level(.deep)
+        case "continue", "continue where you left off", "continue the last one", "continue the previous one", "back to the last one": return .resume
+        case "put it back", "put that back", "put this back", "bring it back": return .restore
+        case "i want the tasks", "i want the list", "task list", "the task list", "only the tasks", "make the list": return .form(.tasks)
+        case "i want the decisions", "decision list", "only the decisions", "the decisions": return .form(.decisions)
+        case "i want the prompt", "only the prompt", "back to the prompt": return .form(.prompt)
+        default: break
+        }
+        // "The second one", "option two", "I want the first".
+        var words = words
+        if words.count > 1, words.last == "one", !["option", "number"].contains(words[words.count - 2]) { words.removeLast() }
+        let numbers = ["1": 0, "one": 0, "first": 0, "2": 1, "two": 1, "second": 1, "3": 2, "three": 2, "third": 2]
+        let found = words.compactMap { numbers[$0] }, rest = words.filter { numbers[$0] == nil && !["the", "i", "want", "option", "number", "choose", "pick"].contains($0) }
         return found.count == 1 && rest.isEmpty ? .answer(found[0]) : nil
     }
 
@@ -622,7 +651,7 @@ final class PromptSession {
             guard let self, !Task.isCancelled, self.prompt == prompt else { return }
             if let found { self.tasks = (found, prompt) } else {
                 self.form = .prompt
-                self.notice = "Não consegui fazer a lista"
+                self.notice = L("Não consegui fazer a lista")
             }
             if self.isGivenWhenReady { self.isGivenWhenReady = false; if found != nil { self.onDeliver() } }
         }
@@ -675,7 +704,7 @@ final class PromptSession {
                 self.runs = []
                 if isFirst { self.prompt = "" }
                 self.isGivenWhenReady = false
-                self.status = .failed(self.brain.isPrivate ? "Nenhuma das suas IAs respondeu." : "\(self.brain.name) não respondeu.")
+                self.status = .failed(self.brain.isPrivate ? L("Nenhuma das suas IAs respondeu.") : L("\(self.brain.name) não respondeu."))
             }
         }
     }

@@ -64,7 +64,7 @@ struct ChatView: View {
                 label().lineLimit(1)
                 Image(systemName: session.showSourcePreview ? "chevron.up" : "chevron.down").imageScale(.small)
             }.foregroundStyle(MiniBoxTheme.Obsidian.ink).contentShape(Rectangle())
-        }.buttonStyle(.plain).help("Ver o original: " + sourceLabel)
+        }.buttonStyle(.plain).help(L("Ver o original: ") + sourceLabel)
     }
 
     // MARK: - Composer Action Groups
@@ -91,7 +91,7 @@ struct ChatView: View {
             // It reads the app by itself, so it needs no folder, file or instructions: only what it keeps about the person.
             let count = AssistantMemory.shared.facts.count
             return [modes, [
-                ChatActionItem(id: "memory", symbol: "person.text.rectangle", title: "O que sei sobre você", hint: count == 0 ? "" : "\(count)",
+                ChatActionItem(id: "memory", symbol: "person.text.rectangle", title: L("O que sei sobre você"), hint: count == 0 ? "" : "\(count)",
                                color: PrismChatMode.deep.color, isOn: count > 0) { panel = .memory }
             ]]
         }
@@ -103,15 +103,15 @@ struct ChatView: View {
             ChatActionItem(
                 id: "folder",
                 symbol: folder == nil ? "folder" : "folder.fill",
-                title: folder ?? "Pasta",
-                hint: folder == nil ? "⌘O" : canEdit ? "pode editar" : "só leitura",
+                title: folder ?? L("Pasta"),
+                hint: folder == nil ? "⌘O" : canEdit ? L("pode editar") : L("só leitura"),
                 color: canEdit ? MiniBoxTheme.signalAmber : PrismChatMode.web.color,
                 isOn: folder != nil
             ) { panel = .folder },
             ChatActionItem(
                 id: "skills",
                 symbol: "square.stack.3d.up",
-                title: "Skills e contexto",
+                title: L("Skills e contexto"),
                 hint: "@",
                 color: PrismChatMode.visual.color,
                 isOn: !MiniBoxContextVault.shared.injection.entries.isEmpty
@@ -119,7 +119,7 @@ struct ChatView: View {
             ChatActionItem(
                 id: "memory",
                 symbol: "bookmark",
-                title: "Memória",
+                title: L("Memória"),
                 hint: notes,
                 color: PrismChatMode.deep.color,
                 isOn: !session.memory.isEmpty
@@ -127,28 +127,28 @@ struct ChatView: View {
             ChatActionItem(
                 id: "instructions",
                 symbol: "text.badge.star",
-                title: instructions.isEmpty ? "Instruções" : instructions,
+                title: instructions.isEmpty ? L("Instruções") : instructions,
                 color: PrismChatMode.fast.color,
                 isOn: session.systemContext != nil
             ) { panel = .instructions }
         ]
         var sources = [
-            ChatActionItem(id: "attach-image", symbol: "photo.badge.plus", title: "Anexar imagem…", action: attachImageFromPanel),
-            ChatActionItem(id: "paste-image", symbol: "photo.on.rectangle.angled", title: "Colar imagem", action: pasteImageFromClipboard),
-            ChatActionItem(id: "clipboard", symbol: "doc.on.clipboard", title: "Usar o texto copiado", action: useClipboard),
-            ChatActionItem(id: "file", symbol: "paperclip", title: "Abrir arquivo", action: openDocumentFromCard),
-            ChatActionItem(id: "shortcuts", symbol: "keyboard", title: "Atalhos e tamanho do texto") { panel = .shortcuts }
+            ChatActionItem(id: "attach-image", symbol: "photo.badge.plus", title: L("Anexar imagem…"), action: attachImageFromPanel),
+            ChatActionItem(id: "paste-image", symbol: "photo.on.rectangle.angled", title: L("Colar imagem"), action: pasteImageFromClipboard),
+            ChatActionItem(id: "clipboard", symbol: "doc.on.clipboard", title: L("Usar o texto copiado"), action: useClipboard),
+            ChatActionItem(id: "file", symbol: "paperclip", title: L("Abrir arquivo"), action: openDocumentFromCard),
+            ChatActionItem(id: "shortcuts", symbol: "keyboard", title: L("Atalhos e tamanho do texto")) { panel = .shortcuts }
         ]
         // A conversation with a picture opens it in the Image Studio.
         if chat.hasImageStudio, session.ingested.hasImage || !session.attachedImages.isEmpty || session.imageStudio != nil {
-            sources.insert(.init(id: "image-studio", symbol: "wand.and.stars", title: "Abrir no Estúdio de Imagem",
+            sources.insert(.init(id: "image-studio", symbol: "wand.and.stars", title: L("Abrir no Estúdio de Imagem"),
                                  color: prismAccent, isOn: session.isImageStudioVisible) {
                 if session.isImageStudioVisible { session.closeImageStudio() } else { session.openImageStudioFromSource() }
             }, at: 0)
         }
         // Capturing from inside Chat routes the captured region straight back into Chat with an automatic summary.
         if MiniBoxHandoff.shared.canCaptureScreen, !session.isEphemeral {
-            sources.append(.init(id: "capture", symbol: "camera.viewfinder", title: "Capturar a tela") {
+            sources.append(.init(id: "capture", symbol: "camera.viewfinder", title: L("Capturar a tela")) {
                 MiniBoxHandoff.shared.requestScreenCaptureToChat()
             })
         }
@@ -184,7 +184,7 @@ struct ChatView: View {
 
     func useClipboard() {
         guard let clip = SelectedTextIngestor.captureClipboardText() else {
-            ToastHUD.shared.show(title: "Nada copiado", subtitle: "Copie um texto, link do YouTube ou link do Slack antes",
+            ToastHUD.shared.show(title: L("Nada copiado"), subtitle: L("Copie um texto, link do YouTube ou link do Slack antes"),
                                  symbolName: "doc.on.clipboard", accent: MiniBoxTheme.signalAmber)
             return
         }
@@ -278,7 +278,7 @@ struct ChatView: View {
         contentWithEvents
             .overlay {
                 if isDropTargeted && calm {
-                    Label("Solte o arquivo, texto, link do YouTube ou do Slack", systemImage: "arrow.down.doc")
+                    Label(L("Solte o arquivo, texto, link do YouTube ou do Slack"), systemImage: "arrow.down.doc")
                         .font(metrics.font(MiniBoxTheme.Calm.body)).foregroundStyle(MiniBoxTheme.Calm.primary.color)
                         .frame(maxWidth: .infinity, maxHeight: .infinity).background(MiniBoxTheme.Calm.surface.color)
                         .allowsHitTesting(false)
@@ -286,7 +286,7 @@ struct ChatView: View {
                     let shape = RoundedRectangle(cornerRadius: metrics.corner(MiniBoxTheme.Radius.floating), style: .continuous)
                     VStack(spacing: metrics.space(8)) {
                         Image(systemName: "arrow.down.doc").font(metrics.iconFont(26)).foregroundStyle(prismAccent)
-                        Text("Solte o arquivo, texto, link do YouTube ou do Slack").font(metrics.font(.headline)).foregroundStyle(MiniBoxTheme.Obsidian.ink)
+                        Text(L("Solte o arquivo, texto, link do YouTube ou do Slack")).font(metrics.font(.headline)).foregroundStyle(MiniBoxTheme.Obsidian.ink)
                     }
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                     .background { MiniBoxGlassBackdrop(.popover, blurs: false).clipShape(shape) }
@@ -361,7 +361,7 @@ struct ChatView: View {
             let margin = metrics.space(ChatStyle.Sidebar.margin)
             ZStack(alignment: .leading) {
                 Color.clear.contentShape(Rectangle()).onTapGesture { window.isDrawerOpen = false }
-                    .accessibilityElement().accessibilityLabel("Fechar a lista").accessibilityAddTraits(.isButton)
+                    .accessibilityElement().accessibilityLabel(L("Fechar a lista")).accessibilityAddTraits(.isButton)
                     .accessibilityAction { window.isDrawerOpen = false }
                 sidebar(floats: true)
                     .shadow(color: .black.opacity(0.45), radius: 22, y: 10)
@@ -471,12 +471,12 @@ struct ChatView: View {
         return HStack(spacing: metrics.space(8)) {
             Image(systemName: "theatermasks.fill").foregroundStyle(PrismChatMode.web.color)
             Text(MiniBoxPrivateEndpoint.isPrivate(profile)
-                 ? "Some ao fechar a janela. Nada sai da sua rede."
-                 : "Some ao fechar a janela. O texto vai para \(profile.badgeLabel).")
+                 ? L("Some ao fechar a janela. Nada sai da sua rede.")
+                 : L("Some ao fechar a janela. O texto vai para \(profile.badgeLabel)."))
                 .foregroundStyle(MiniBoxTheme.Obsidian.muted).lineLimit(2)
             Spacer(minLength: metrics.space(4))
             if !session.turns.isEmpty {
-                Button(action: chat.endAnonymous) { Label("Encerrar e apagar", systemImage: "trash") }
+                Button(action: chat.endAnonymous) { Label(L("Encerrar e apagar"), systemImage: "trash") }
                     .buttonStyle(ChatActionButton(role: .destructive))
             }
         }
@@ -622,7 +622,7 @@ struct ChatView: View {
             let text = answer.map { $0.deSlopReport?.formattedMarkdown ?? $0.markdown }
             transform(.diagrama, text: text ?? "Use o texto fornecido.")
         } else {
-            transform(.diagrama, text: draft, prompt: "Diagrama: " + draft)
+            transform(.diagrama, text: draft, prompt: L("Diagrama: ") + draft)
         }
         return true
     }

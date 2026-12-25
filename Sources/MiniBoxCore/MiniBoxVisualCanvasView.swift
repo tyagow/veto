@@ -40,12 +40,12 @@ enum MiniBoxVisualCanvasPalette {
         switch tag {
         case .observed:
             let t = MiniBoxTheme.actionToken(for: .positive)
-            return .init(label: "Observado", foreground: t.foreground, background: t.background, border: t.borderColor)
+            return .init(label: L("Observado"), foreground: t.foreground, background: t.background, border: t.borderColor)
         case .derived:
-            return .init(label: "Derivado", foreground: derivedInk, background: derivedFill, border: derivedInk.color.opacity(0.35))
+            return .init(label: L("Derivado"), foreground: derivedInk, background: derivedFill, border: derivedInk.color.opacity(0.35))
         case .inferred:
             let t = MiniBoxTheme.actionToken(for: .warning)
-            return .init(label: "Inferido", foreground: t.foreground, background: t.background, border: t.borderColor)
+            return .init(label: L("Inferido"), foreground: t.foreground, background: t.background, border: t.borderColor)
         }
     }
 }
@@ -183,7 +183,7 @@ enum MiniBoxVisualCanvasFormat {
 
     /// "linha 3", or "new · linha 1" when the scene spans several messages.
     static func reference(_ span: SpanRef, in document: IndexedSourceDocument) -> String {
-        let lines = span.startLine == span.endLine ? "linha \(span.startLine)" : "linhas \(span.startLine)–\(span.endLine)"
+        let lines = span.startLine == span.endLine ? L("linha \(span.startLine)") : L("linhas \(span.startLine)–\(span.endLine)")
         guard document.messages.count > 1 else { return lines }
         let label = document.messages.first { $0.index == span.msg }?.sourceLabel ?? ""
         return (label.isEmpty ? "msg \(span.msg)" : label) + " · " + lines
@@ -191,7 +191,7 @@ enum MiniBoxVisualCanvasFormat {
 
     static func followUpPrompt(for span: SpanRef, in document: IndexedSourceDocument) -> String? {
         guard let text = document.slice(for: span)?.trimmingCharacters(in: .whitespacesAndNewlines), !text.isEmpty else { return nil }
-        return "Sobre \(reference(span, in: document)): “\(text)”"
+        return L("Sobre \(reference(span, in: document)): “\(text)”")
     }
 
     /// The same lowering `FlowGraphSpec.diagram` parses, kept as text for the "Copiar Mermaid" tool.
@@ -331,9 +331,9 @@ public struct MiniBoxVisualCanvasView: View {
         HStack(alignment: .top, spacing: metrics.space(10)) {
             CanvasSourceProof(span: span, document: document, accent: accent, context: 0)
             if let onAskFollowUp, let prompt = MiniBoxVisualCanvasFormat.followUpPrompt(for: span, in: document) {
-                CanvasPillButton(title: "Perguntar", symbol: "bubble.left", style: .action(.secondary)) { onAskFollowUp(prompt) }
+                CanvasPillButton(title: L("Perguntar"), symbol: "bubble.left", style: .action(.secondary)) { onAskFollowUp(prompt) }
             }
-            CanvasPillButton(title: "Fechar trecho", symbol: "xmark", style: .action(.secondary), iconOnly: true) { selected = nil }
+            CanvasPillButton(title: L("Fechar trecho"), symbol: "xmark", style: .action(.secondary), iconOnly: true) { selected = nil }
         }
         .padding(metrics.space(10))
         .background(RoundedRectangle(cornerRadius: MiniBoxTheme.radiusMD, style: .continuous).fill(P.inset.color))
@@ -400,7 +400,7 @@ public struct MiniBoxVisualCanvasView: View {
         VStack(alignment: .leading, spacing: gap) {
             grid(width: width, boost: boost)
             if let reading = Self.trailingReading(for: spec, document: document) {
-                blockCard(.evidenceClaims(reading), width: width, title: "O relatório")
+                blockCard(.evidenceClaims(reading), width: width, title: L("O relatório"))
                     .environment(\.miniboxScale, MiniBoxScaleMetrics(text: metrics.text * boost, density: metrics.density))
             }
         }
@@ -449,7 +449,7 @@ public struct MiniBoxVisualCanvasView: View {
                 CanvasFlowLayout(spacing: metrics.space(6), lineSpacing: metrics.space(6)) { statusPills }
                     .fixedSize()
                 if let onToggleTheater {
-                    CanvasPillButton(title: "Sair do teatro", symbol: "arrow.down.right.and.arrow.up.left",
+                    CanvasPillButton(title: L("Sair do teatro"), symbol: "arrow.down.right.and.arrow.up.left",
                                      style: .action(.secondary), action: onToggleTheater)
                         .keyboardShortcut(.cancelAction)
                 }
@@ -473,15 +473,15 @@ public struct MiniBoxVisualCanvasView: View {
             }
         }
         if !spec.contradictions.isEmpty {
-            CanvasStatusPill(text: MiniBoxVisualCanvasFormat.plural(spec.contradictions.count, "conta divergente", "contas divergentes"),
+            CanvasStatusPill(text: MiniBoxVisualCanvasFormat.plural(spec.contradictions.count, L("conta divergente"), L("contas divergentes")),
                              symbol: "exclamationmark.triangle.fill", role: .warning)
         }
         if unknown > 0 {
-            CanvasStatusPill(text: "+\(unknown) não detalhados", symbol: "list.bullet.rectangle", role: .secondary)
+            CanvasStatusPill(text: L("+\(unknown) não detalhados"), symbol: "list.bullet.rectangle", role: .secondary)
         }
         if spec.contradictions.isEmpty && unknown == 0 {
             CanvasStatusPill(
-                text: hasUnknownMetrics ? "Sem divergências · com lacunas" : "Sem divergências detectadas",
+                text: hasUnknownMetrics ? L("Sem divergências · com lacunas") : L("Sem divergências detectadas"),
                 symbol: hasUnknownMetrics ? "exclamationmark.circle" : "checkmark.seal",
                 role: hasUnknownMetrics ? .secondary : .positive
             )
@@ -490,23 +490,23 @@ public struct MiniBoxVisualCanvasView: View {
 
     private var proofRail: some View {
         VStack(alignment: .leading, spacing: metrics.space(16)) {
-            railSection("Trecho de origem", symbol: "text.quote") {
+            railSection(L("Trecho de origem"), symbol: "text.quote") {
                 if let span = proofSpan {
                     CanvasSourceProof(span: span, document: document, accent: accent, context: 2)
                     if let onAskFollowUp, let prompt = MiniBoxVisualCanvasFormat.followUpPrompt(for: span, in: document) {
-                        CanvasPillButton(title: "Perguntar sobre este trecho", symbol: "bubble.left.fill",
+                        CanvasPillButton(title: L("Perguntar sobre este trecho"), symbol: "bubble.left.fill",
                                          style: .action(.primary), fill: true) { onAskFollowUp(prompt) }
                     }
                 } else {
-                    Text("Passe o cursor ou toque em um ponto, barra, linha ou frase para ver a linha original.")
+                    Text(L("Passe o cursor ou toque em um ponto, barra, linha ou frase para ver a linha original."))
                         .font(metrics.font(.callout)).foregroundStyle(P.muted.color)
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
             Rectangle().fill(P.hairline).frame(height: 1)
-            railSection("Verificação", symbol: "checkmark.shield") {
+            railSection(L("Verificação"), symbol: "checkmark.shield") {
                 if spec.contradictions.isEmpty && spec.partialWarnings.isEmpty {
-                    Text("Nenhuma conta divergente nem lista incompleta no texto.")
+                    Text(L("Nenhuma conta divergente nem lista incompleta no texto."))
                         .font(metrics.font(.callout)).foregroundStyle(P.emerald.color)
                         .fixedSize(horizontal: false, vertical: true)
                 }
@@ -554,11 +554,11 @@ public struct MiniBoxVisualCanvasView: View {
             CanvasFlowLayout(spacing: metrics.space(6), lineSpacing: metrics.space(6)) {
                 ForEach(Array(spec.suggestedLenses.enumerated()), id: \.offset) { _, option in
                     // Text only: a lens is a word, never a round pill with an icon and text.
-                    CanvasPillButton(title: option.id == .choice && answer == nil ? "Opções" : option.label, symbol: "",
+                    CanvasPillButton(title: option.id == .choice && answer == nil ? L("Opções") : option.label, symbol: "",
                                      style: .lens(isOn: option.id == activeLens, accent: accent)) { onSelectLens(option.id) }
                 }
                 if canUndoReframe {
-                    CanvasPillButton(title: "Desfazer", symbol: "arrow.uturn.backward", hint: "⌘Z",
+                    CanvasPillButton(title: L("Desfazer"), symbol: "arrow.uturn.backward", hint: "⌘Z",
                                      style: .action(.secondary), action: onUndoReframe)
                         .keyboardShortcut("z", modifiers: .command)
                 }
@@ -578,13 +578,13 @@ public struct MiniBoxVisualCanvasView: View {
             VStack(alignment: .leading, spacing: metrics.space(4)) {
                 HStack(alignment: .firstTextBaseline, spacing: metrics.space(6)) {
                     Image(systemName: "exclamationmark.triangle.fill").font(metrics.font(.caption))
-                    Text("A conta não fecha").font(metrics.font(.callout).weight(.semibold))
+                    Text(L("A conta não fecha")).font(metrics.font(.callout).weight(.semibold))
                     Spacer(minLength: metrics.space(6))
                     Text(MiniBoxVisualCanvasFormat.reference(item.span, in: document))
                         .font(metrics.font(.micro)).monospacedDigit().foregroundStyle(P.muted.color)
                 }
                 .foregroundStyle(token.foregroundColor)
-                Text("relatado \(item.claimed) · calculado \(item.computed) de \(item.expression)")
+                Text(L("relatado \(item.claimed) · calculado \(item.computed) de \(item.expression)"))
                     .font(metrics.font(.callout).weight(.medium)).monospacedDigit()
                     .foregroundStyle(P.ink.color)
                     .fixedSize(horizontal: false, vertical: true)
@@ -602,7 +602,7 @@ public struct MiniBoxVisualCanvasView: View {
         }
         .buttonStyle(.plain)
         .onHover { hovered = $0 ? item.span : (hovered == item.span ? nil : hovered) }
-        .accessibilityLabel("Conta divergente: relatado \(item.claimed), calculado \(item.computed)")
+        .accessibilityLabel(L("Conta divergente: relatado \(item.claimed), calculado \(item.computed)"))
     }
 
     private func partial(_ item: PartialListWarning) -> some View {
@@ -610,7 +610,7 @@ public struct MiniBoxVisualCanvasView: View {
             HStack(alignment: .firstTextBaseline, spacing: metrics.space(8)) {
                 Image(systemName: "list.bullet.rectangle").font(metrics.font(.caption)).foregroundStyle(P.amber.color)
                 VStack(alignment: .leading, spacing: metrics.space(2)) {
-                    Text("\(item.statedTotal) relatados · \(item.listedCount) listados · +\(item.unknownCount) não detalhados")
+                    Text(L("\(grouped: item.statedTotal) relatados · \(grouped: item.listedCount) listados · +\(grouped: item.unknownCount) não detalhados"))
                         .font(metrics.font(.callout).weight(.medium)).monospacedDigit()
                         .foregroundStyle(P.ink.color)
                         .fixedSize(horizontal: false, vertical: true)
@@ -672,31 +672,31 @@ public struct MiniBoxVisualCanvasView: View {
     static func title(for kind: VisualBlockKind) -> (title: String, symbol: String, caption: String) {
         switch kind {
         case .deltaStrip(let s):
-            return ("Antes e agora", "arrow.left.arrow.right", MiniBoxVisualCanvasFormat.plural(s.tiles.count, "medida", "medidas"))
+            return (L("Antes e agora"), "arrow.left.arrow.right", MiniBoxVisualCanvasFormat.plural(s.tiles.count, L("medida"), L("medidas")))
         case .exceptionMatrix(let s):
             let flagged = s.rows.filter { MiniBoxCanvasStatusTone.isDanger(isException: $0.isException, status: $0.status) }.count
-            return ("Exceções", "tablecells",
-                    flagged == 0 ? MiniBoxVisualCanvasFormat.plural(s.rows.count, "registro", "registros") : "\(flagged) de \(s.rows.count)")
+            return (L("Exceções"), "tablecells",
+                    flagged == 0 ? MiniBoxVisualCanvasFormat.plural(s.rows.count, L("registro"), L("registros")) : L("\(flagged) de \(s.rows.count)"))
         case .magnitudeBars(let s):
             let unknown = s.bars.filter(\.isUnknown).count
-            let measured = MiniBoxVisualCanvasFormat.plural(s.bars.count - unknown, "medida", "medidas")
-            return ("Barras", "chart.bar.xaxis",
-                    unknown > 0 ? measured + " · " + MiniBoxVisualCanvasFormat.plural(unknown, "desconhecida", "desconhecidas") : measured)
+            let measured = MiniBoxVisualCanvasFormat.plural(s.bars.count - unknown, L("medida"), L("medidas"))
+            return (L("Barras"), "chart.bar.xaxis",
+                    unknown > 0 ? measured + " · " + MiniBoxVisualCanvasFormat.plural(unknown, L("desconhecida"), L("desconhecidas")) : measured)
         case .quadrant2D(let s):
-            return ("Gráfico 2D", "chart.dots.scatter", MiniBoxVisualCanvasFormat.plural(s.points.count, "ponto", "pontos"))
+            return (L("Gráfico 2D"), "chart.dots.scatter", MiniBoxVisualCanvasFormat.plural(s.points.count, L("ponto"), L("pontos")))
         case .stageSpine(let s):
-            return ("Etapas", "point.3.connected.trianglepath.dotted", MiniBoxVisualCanvasFormat.plural(s.stages.count, "etapa", "etapas"))
+            return (L("Etapas"), "point.3.connected.trianglepath.dotted", MiniBoxVisualCanvasFormat.plural(s.stages.count, L("etapa"), L("etapas")))
         case .flowGraph(let s):
-            return ("Fluxo", "arrow.triangle.branch", MiniBoxVisualCanvasFormat.plural(s.edges.count, "ligação citada", "ligações citadas"))
+            return (L("Fluxo"), "arrow.triangle.branch", MiniBoxVisualCanvasFormat.plural(s.edges.count, L("ligação citada"), L("ligações citadas")))
         case .evidenceClaims(let s):
-            return ("Frases", "text.quote", MiniBoxVisualCanvasFormat.plural(s.claims.count, "trecho", "trechos"))
+            return (L("Frases"), "text.quote", MiniBoxVisualCanvasFormat.plural(s.claims.count, L("trecho"), L("trechos")))
         case .scoreRing(let s):
-            return ("Placar", "gauge.with.dots.needle.67percent", s.token)
+            return (L("Placar"), "gauge.with.dots.needle.67percent", s.token)
         case .choiceCards(let s):
-            return ("Decisão", "checkmark.seal", s.recommended.map { "recomendado: \($0)" }
-                    ?? MiniBoxVisualCanvasFormat.plural(s.options.count, "opção", "opções"))
+            return (L("Decisão"), "checkmark.seal", s.recommended.map { L("recomendado: \($0)") }
+                    ?? MiniBoxVisualCanvasFormat.plural(s.options.count, L("opção"), L("opções")))
         case .stepTrack(let s):
-            return ("Passos", "list.number", MiniBoxVisualCanvasFormat.plural(s.steps.count, "passo", "passos"))
+            return (L("Passos"), "list.number", MiniBoxVisualCanvasFormat.plural(s.steps.count, L("passo"), L("passos")))
         }
     }
 
@@ -705,7 +705,7 @@ public struct MiniBoxVisualCanvasView: View {
         var base = Self.title(for: kind)
         if case .choiceCards = kind, answer == nil {
             // A report only describes options: say so, so nothing reads as a decision waiting for a click.
-            base = ("Opções no relatório", "doc.text", "só leitura · não pede resposta")
+            base = (L("Opções no relatório"), "doc.text", L("só leitura · não pede resposta"))
         }
         let head = (title: title ?? base.title, symbol: base.symbol, caption: base.caption)
         let inner = max(0, width - pad * 2)
@@ -946,7 +946,7 @@ struct CanvasUnknownPill: View {
                 context.stroke(path, with: .color(Color.white.opacity(0.07)), lineWidth: 1)
             }
             .clipShape(shape)
-            Text("desconhecido")
+            Text(L("desconhecido"))
                 .font(metrics.font(.micro).weight(.semibold))
                 .foregroundStyle(MiniBoxVisualCanvasPalette.muted.color)
                 .lineLimit(1)
@@ -954,7 +954,7 @@ struct CanvasUnknownPill: View {
         .frame(height: height)
         .overlay(shape.strokeBorder(MiniBoxVisualCanvasPalette.muted.color.opacity(0.7),
                                     style: StrokeStyle(lineWidth: 1, dash: [4, 3])))
-        .accessibilityLabel("Valor desconhecido")
+        .accessibilityLabel(L("Valor desconhecido"))
     }
 }
 
@@ -981,7 +981,7 @@ struct CanvasSourceProof: View {
                 Text(MiniBoxVisualCanvasFormat.reference(span, in: document))
                     .font(metrics.font(.caption)).monospacedDigit().foregroundStyle(P.muted.color)
                 if message?.isAfterLastSeen == true {
-                    Text("novo").font(metrics.font(.micro).weight(.semibold)).foregroundStyle(P.amber.color)
+                    Text(L("novo")).font(metrics.font(.micro).weight(.semibold)).foregroundStyle(P.amber.color)
                 }
             }
             if let message, span.startLine >= 1, span.endLine <= message.lines.count {
@@ -1014,7 +1014,7 @@ struct CanvasSourceProof: View {
                     }
                 }
             } else {
-                Text("Linha fora do texto indexado.").font(metrics.font(.caption)).foregroundStyle(P.coral.color)
+                Text(L("Linha fora do texto indexado.")).font(metrics.font(.caption)).foregroundStyle(P.coral.color)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -1046,14 +1046,14 @@ struct DeltaStripBlock: View {
                 }
                 HStack(alignment: .lastTextBaseline, spacing: metrics.space(8)) {
                     VStack(alignment: .leading, spacing: metrics.space(1)) {
-                        Text("antes").font(metrics.font(.micro)).foregroundStyle(P.muted.color)
+                        Text(L("antes")).font(metrics.font(.micro)).foregroundStyle(P.muted.color)
                         Text(MiniBoxVisualCanvasFormat.display(tile.baseline))
                             .font(metrics.font(15, weight: .medium)).monospacedDigit()
                             .foregroundStyle(P.muted.color).lineLimit(1).minimumScaleFactor(0.8)
                     }
                     Image(systemName: "arrow.right").font(metrics.font(.caption)).foregroundStyle(P.muted.color)
                     VStack(alignment: .leading, spacing: metrics.space(1)) {
-                        Text("agora").font(metrics.font(.micro)).foregroundStyle(P.muted.color)
+                        Text(L("agora")).font(metrics.font(.micro)).foregroundStyle(P.muted.color)
                         Text(MiniBoxVisualCanvasFormat.display(tile.now))
                             .font(metrics.font(20, weight: .semibold)).monospacedDigit()
                             .foregroundStyle(P.ink.color).lineLimit(1).minimumScaleFactor(0.8)
@@ -1080,7 +1080,7 @@ struct DeltaStripBlock: View {
         }
         .buttonStyle(.plain)
         .onHover { ctx.hover(tile.now.span, $0) }
-        .accessibilityLabel("\(tile.now.label): de \(tile.baseline.token) para \(tile.now.token), \(MiniBoxVisualCanvasFormat.delta(tile))")
+        .accessibilityLabel(L("\(tile.now.label): de \(tile.baseline.token) para \(tile.now.token), \(MiniBoxVisualCanvasFormat.delta(tile))"))
     }
 }
 
@@ -1097,8 +1097,8 @@ struct ExceptionMatrixBlock: View {
         let normal = spec.rows.filter { !$0.isException }
         let flaggedCount = spec.rows.filter { MiniBoxCanvasStatusTone.isDanger(isException: $0.isException, status: $0.status) }.count
         VStack(alignment: .leading, spacing: metrics.space(6)) {
-            Text(flaggedCount == 0 ? "Nenhuma exceção nos \(spec.rows.count) registros."
-                 : "\(MiniBoxVisualCanvasFormat.plural(flaggedCount, "exceção", "exceções")) em \(spec.rows.count) registros")
+            Text(flaggedCount == 0 ? L("Nenhuma exceção nos \(spec.rows.count) registros.")
+                 : L("\(MiniBoxVisualCanvasFormat.plural(flaggedCount, L("exceção"), L("exceções"))) em \(spec.rows.count) registros"))
                 .font(metrics.font(.caption)).foregroundStyle(P.muted.color)
             ForEach(Array(spec.exceptions.enumerated()), id: \.offset) { _, row in rowView(row) }
             if showsNormal {
@@ -1108,14 +1108,14 @@ struct ExceptionMatrixBlock: View {
                 CanvasFlowLayout(spacing: metrics.space(6), lineSpacing: metrics.space(6)) {
                     if !normal.isEmpty {
                         CanvasPillButton(
-                            title: showsNormal ? "Ocultar \(MiniBoxVisualCanvasFormat.plural(normal.count, "item normal", "itens normais"))"
-                                : "\(MiniBoxVisualCanvasFormat.plural(normal.count, "item normal ocultado", "itens normais ocultados"))",
+                            title: showsNormal ? L("Ocultar \(MiniBoxVisualCanvasFormat.plural(normal.count, L("item normal"), L("itens normais")))")
+                                : "\(MiniBoxVisualCanvasFormat.plural(normal.count, L("item normal ocultado"), L("itens normais ocultados")))",
                             symbol: showsNormal ? "chevron.up" : "chevron.down", style: .action(.secondary)) {
                                 withAnimation(reduceMotion ? nil : MiniBoxTheme.stageTransitionAnimation) { showsNormal.toggle() }
                             }
                     }
                     if spec.unknownCount > 0 {
-                        CanvasStatusPill(text: "+\(spec.unknownCount) não listados", symbol: "questionmark.square.dashed", role: .warning, height: 28)
+                        CanvasStatusPill(text: L("+\(spec.unknownCount) não listados"), symbol: "questionmark.square.dashed", role: .warning, height: 28)
                     }
                 }
                 .padding(.top, metrics.space(2))
@@ -1159,7 +1159,7 @@ struct ExceptionMatrixBlock: View {
         }
         .buttonStyle(.plain)
         .onHover { ctx.hover(row.span, $0) }
-        .accessibilityLabel("\(row.label): \(row.status)\(flagged ? ", exceção" : "")")
+        .accessibilityLabel("\(row.label): \(row.status)\(flagged ? L(", exceção") : "")")
     }
 }
 
@@ -1209,7 +1209,7 @@ struct MagnitudeBarsBlock: View {
         }
         .buttonStyle(.plain)
         .onHover { ctx.hover(bar.span, $0) }
-        .accessibilityLabel(bar.quantity.map { "\(bar.label): \(MiniBoxVisualCanvasFormat.display($0))" } ?? "\(bar.label): desconhecido")
+        .accessibilityLabel(bar.quantity.map { "\(bar.label): \(MiniBoxVisualCanvasFormat.display($0))" } ?? L("\(bar.label): desconhecido"))
     }
 
     @ViewBuilder private func track(_ bar: MagnitudeBarsSpec.Bar, peak: Double, isOn: Bool) -> some View {
@@ -1370,7 +1370,7 @@ struct QuadrantBlock: View {
                 HStack(spacing: metrics.space(6)) {
                     Text(p.x.label).font(metrics.font(.body).weight(.semibold)).foregroundStyle(P.ink.color)
                     if p.isPareto {
-                        CanvasStatusPill(text: "fronteira de Pareto", symbol: "star", role: .positive)
+                        CanvasStatusPill(text: L("fronteira de Pareto"), symbol: "star", role: .positive)
                     }
                     CanvasEpistemicPill(tag: .observed)
                 }
@@ -1382,7 +1382,7 @@ struct QuadrantBlock: View {
                         .font(metrics.font(.caption)).foregroundStyle(P.muted.color).lineLimit(2)
                 }
             } else {
-                Text("Passe o cursor ou toque em um ponto para ver os valores exatos e a linha de origem.")
+                Text(L("Passe o cursor ou toque em um ponto para ver os valores exatos e a linha de origem."))
                     .font(metrics.font(.caption)).foregroundStyle(P.muted.color)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -1398,12 +1398,12 @@ struct QuadrantBlock: View {
             if pareto > 0 {
                 HStack(spacing: metrics.space(5)) {
                     Circle().fill(P.emerald.color).frame(width: 8 * metrics.text, height: 8 * metrics.text)
-                    Text("fronteira de Pareto · \(pareto) de \(spec.points.count)")
+                    Text(L("fronteira de Pareto · \(pareto) de \(spec.points.count)"))
                 }
             }
             HStack(spacing: metrics.space(5)) {
                 Circle().strokeBorder(P.muted.color, lineWidth: 1.5).frame(width: 8 * metrics.text, height: 8 * metrics.text)
-                Text(pareto > 0 ? "dominados" : "pontos medidos")
+                Text(pareto > 0 ? "dominados" : L("pontos medidos"))
             }
         }
         .font(metrics.font(.caption))
@@ -1462,7 +1462,7 @@ struct StageSpineBlock: View {
                 } else {
                     CanvasUnknownPill(height: metrics.controlHeight(20))
                 }
-                Text(isPeak ? "maior carga" : stage.load == nil ? "sem carga medida" : "carga medida")
+                Text(isPeak ? L("maior carga") : stage.load == nil ? L("sem carga medida") : L("carga medida"))
                     .font(metrics.font(.micro).weight(.semibold))
                     .foregroundStyle(isPeak ? warm.foregroundColor : P.muted.color)
                     .lineLimit(1)
@@ -1478,7 +1478,7 @@ struct StageSpineBlock: View {
         }
         .buttonStyle(.plain)
         .onHover { ctx.hover(stage.span, $0) }
-        .accessibilityLabel("\(stage.name): \(stage.load.map(MiniBoxVisualCanvasFormat.display) ?? "desconhecido")\(isPeak ? ", maior carga" : "")")
+        .accessibilityLabel("\(stage.name): \(stage.load.map(MiniBoxVisualCanvasFormat.display) ?? L("desconhecido"))\(isPeak ? L(", maior carga") : "")")
     }
 }
 
@@ -1587,7 +1587,7 @@ struct EvidenceClaimsBlock: View {
     private func scrubber(count: Int, current: Int) -> some View {
         let height = metrics.controlHeight(28)
         return HStack(spacing: metrics.space(8)) {
-            CanvasPillButton(title: "Frase anterior", symbol: "chevron.left", hint: "←", style: .action(.secondary), iconOnly: true) { _ = move(-1) }
+            CanvasPillButton(title: L("Frase anterior"), symbol: "chevron.left", hint: "←", style: .action(.secondary), iconOnly: true) { _ = move(-1) }
             ZStack {
                 Capsule().fill(P.inset.color).frame(height: 4)
                 GeometryReader { geo in
@@ -1620,8 +1620,8 @@ struct EvidenceClaimsBlock: View {
             }
             .frame(height: height)
             .accessibilityElement()
-            .miniBoxIconLabel(name: "Ir para outra frase", shortcut: "← / →")
-            .accessibilityValue("Frase \(current + 1) de \(count)")
+            .miniBoxIconLabel(name: L("Ir para outra frase"), shortcut: "← / →")
+            .accessibilityValue(L("Frase \(current + 1) de \(count)"))
             .accessibilityAdjustableAction { direction in
                 switch direction {
                 case .increment: _ = move(1)
@@ -1629,7 +1629,7 @@ struct EvidenceClaimsBlock: View {
                 @unknown default: break
                 }
             }
-            CanvasPillButton(title: "Próxima frase", symbol: "chevron.right", hint: "→", style: .action(.secondary), iconOnly: true) { _ = move(1) }
+            CanvasPillButton(title: L("Próxima frase"), symbol: "chevron.right", hint: "→", style: .action(.secondary), iconOnly: true) { _ = move(1) }
             Text("\(current + 1)/\(count)")
                 .font(metrics.font(.callout)).monospacedDigit().foregroundStyle(P.muted.color).fixedSize()
         }
@@ -1682,7 +1682,7 @@ struct EvidenceClaimsBlock: View {
         }
         .frame(maxWidth: Self.readingWidth(body: body * metrics.text), alignment: .leading)
         .accessibilityElement(children: .contain)
-        .accessibilityLabel("Frases do relatório")
+        .accessibilityLabel(L("Frases do relatório"))
     }
 
     private func readingTable(header: [String], rows: [[String]], first: Int, body: CGFloat) -> some View {
@@ -1712,7 +1712,7 @@ struct EvidenceClaimsBlock: View {
         .background(RoundedRectangle(cornerRadius: MiniBoxTheme.radiusSM, style: .continuous).fill(P.inset.color.opacity(0.6)))
         .padding(.vertical, metrics.space(6))
         .accessibilityElement(children: .contain)
-        .accessibilityLabel("Tabela: " + header.joined(separator: ", "))
+        .accessibilityLabel(L("Tabela: ") + header.joined(separator: ", "))
     }
 
     private func readingRow(_ i: Int, claim: EvidenceClaimsSpec.Claim, isOn: Bool, body: CGFloat) -> some View {
@@ -1796,7 +1796,7 @@ struct EvidenceClaimsBlock: View {
                     .font(metrics.font(.caption)).monospacedDigit().foregroundStyle(P.muted.color)
                 Spacer(minLength: metrics.space(6))
                 if let onAsk, let prompt = MiniBoxVisualCanvasFormat.followUpPrompt(for: claim.span, in: ctx.document) {
-                    CanvasPillButton(title: "Perguntar sobre esta frase", symbol: "bubble.left", style: .action(.secondary),
+                    CanvasPillButton(title: L("Perguntar sobre esta frase"), symbol: "bubble.left", style: .action(.secondary),
                                      iconOnly: true) { onAsk(prompt) }
                 }
             }
@@ -1862,7 +1862,7 @@ public final class MiniBoxVisualTheaterWindowController: NSObject, NSWindowDeleg
 
         if let existing = window {
             existing.minSize = NSSize(width: min(900, size.width), height: min(600, size.height))
-            existing.title = "Teatro · \(title)"
+            existing.title = L("Teatro · \(title)")
             if let host = existing.contentView as? NSHostingView<AnyView> {
                 host.rootView = AnyView(root)
             } else {
@@ -1876,7 +1876,7 @@ public final class MiniBoxVisualTheaterWindowController: NSObject, NSWindowDeleg
 
         let win = MiniBoxPlacedWindow(contentRect: MiniBoxWindowLayout.centered(size, in: visible),
                            styleMask: MiniBoxWindowPolicy.style, backing: .buffered, defer: false)
-        win.title = "Teatro · \(title)"
+        win.title = L("Teatro · \(title)")
         // Clear, so the window glass of the stage view follows Ajustes › Estilo e tema live.
         MiniBoxWindowShellHost.prepare(win)
         win.delegate = self
@@ -1950,13 +1950,13 @@ private struct MiniBoxVisualTheaterStageRoot: View {
                 Image(systemName: "square.grid.2x2")
                     .font(metrics.iconFont(13, weight: .semibold))
                     .foregroundStyle(accent)
-                Text("Teatro · \(title)")
+                Text(L("Teatro · \(title)"))
                     .font(metrics.font(13, weight: .semibold))
                     .foregroundStyle(P.ink.color)
                     .lineLimit(1)
                 Spacer(minLength: 0)
                 Button(action: onToggleNativeFullScreen) {
-                    Label("Tela cheia", systemImage: "arrow.up.left.and.arrow.down.right")
+                    Label(L("Tela cheia"), systemImage: "arrow.up.left.and.arrow.down.right")
                         .font(metrics.font(12, weight: .semibold))
                         .foregroundStyle(P.muted.color)
                         .padding(.horizontal, metrics.space(10))
@@ -1965,7 +1965,7 @@ private struct MiniBoxVisualTheaterStageRoot: View {
                 }
                 .buttonStyle(.plain)
                 Button(action: onClose) {
-                    Label("Sair (Esc)", systemImage: "xmark")
+                    Label(L("Sair (Esc)"), systemImage: "xmark")
                         .font(metrics.font(12, weight: .semibold))
                         .foregroundStyle(P.ink.color)
                         .padding(.horizontal, metrics.space(10))

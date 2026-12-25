@@ -1,4 +1,5 @@
 import Foundation
+import MiniBoxCore
 import NaturalLanguage
 
 /// Cuts what a small model adds on its own: "Custa mais R$ 6.400, mas evita uma segunda mobilização" keeps only the cost when
@@ -6,10 +7,10 @@ import NaturalLanguage
 struct PresentationSupport: Sendable {
     private let stems: Set<String>
 
-    /// Nil when words cannot be compared: a picture, or a text that is not in Portuguese.
-    init?(_ source: PresentationSource) {
+    /// Nil when words cannot be compared: a picture, a text that is not in Portuguese, or an answer in English about it.
+    init?(_ source: PresentationSource, answers: InterfaceLanguage = .current) {
         let text = source.lines.joined(separator: "\n")
-        guard source.image == nil, Self.language(of: text) == .portuguese else { return nil }
+        guard answers != .english, source.image == nil, Self.language(of: text) == .portuguese else { return nil }
         stems = Set(Self.stems(of: text))
     }
 

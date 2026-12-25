@@ -17,10 +17,10 @@ public enum MiniBoxDiagramLens: String, Sendable {
 
     public func title(for kind: MiniBoxDiagram.Kind) -> String {
         switch self {
-        case .flow: "Fluxo"
-        case .steps: kind == .timeline ? "Linha do tempo" : kind == .mindmap ? "Ramos" : "Passo a passo"
-        case .lanes: kind == .sequence ? "Quem faz o quê" : "Colunas"
-        case .bars: "Barras"
+        case .flow: L("Fluxo")
+        case .steps: kind == .timeline ? L("Linha do tempo") : kind == .mindmap ? L("Ramos") : L("Passo a passo")
+        case .lanes: kind == .sequence ? L("Quem faz o quê") : L("Colunas")
+        case .bars: L("Barras")
         }
     }
 
@@ -152,7 +152,7 @@ public struct MiniBoxDiagramLayout: Equatable, Sendable {
                 let out = diagram.edges.filter { $0.from == id }
                 let isPlain = out.count == 1 && out[0].label.isEmpty && number[out[0].to] == number[id]! + 1
                 if !isPlain, !out.isEmpty {
-                    notes[id] = out.map { ($0.label.isEmpty ? "" : $0.label + " ") + "→ passo \(number[$0.to] ?? 0)" }.joined(separator: "   ")
+                    notes[id] = out.map { ($0.label.isEmpty ? "" : $0.label + " ") + L("→ passo \(number[$0.to] ?? 0)") }.joined(separator: "   ")
                 }
             }
         }
@@ -168,7 +168,7 @@ public struct MiniBoxDiagramLayout: Equatable, Sendable {
             let left = gutter + CGFloat(min(node.depth, 5)) * 20 * unit
             if diagram.kind == .sequence, let name = node.group {
                 let target = node.detail ?? ""
-                notes[id] = target.hasPrefix("para ") ? name + " " + target : [name, target].filter { !$0.isEmpty }.joined(separator: " · ")
+                notes[id] = target.hasPrefix(L("para ", use: "to")) ? name + " " + target : [name, target].filter { !$0.isEmpty }.joined(separator: " · ")
             }
             let frame = CGRect(x: left, y: y, width: max(80, width - left), height: height(node, notes[node.id], max(80, width - left)))
             frames[id] = frame
@@ -183,7 +183,7 @@ public struct MiniBoxDiagramLayout: Equatable, Sendable {
 
     private mutating func lanes(_ diagram: MiniBoxDiagram, _ width: CGFloat, _ unit: CGFloat,
                                 _ height: (MiniBoxDiagram.Node, String?, CGFloat) -> CGFloat) {
-        let names = diagram.nodes.contains { $0.group == nil } ? diagram.groups + ["Outros"] : diagram.groups
+        let names = diagram.nodes.contains { $0.group == nil } ? diagram.groups + [L("Outros")] : diagram.groups
         let gap = 14 * unit, count = CGFloat(max(1, names.count))
         let column = max(118 * unit, (width - gap * (count - 1)) / count)
         var bottoms = [CGFloat](repeating: 30 * unit, count: names.count)
@@ -192,7 +192,7 @@ public struct MiniBoxDiagramLayout: Equatable, Sendable {
         }
         for id in diagram.order {
             guard let node = diagram.nodes.first(where: { $0.id == id }),
-                  let index = names.firstIndex(of: node.group ?? "Outros") else { continue }
+                  let index = names.firstIndex(of: node.group ?? L("Outros")) else { continue }
             // In a conversation the time goes down, so each message starts below the one before.
             let y = diagram.kind == .sequence ? bottoms.max() ?? 0 : bottoms[index]
             let frame = CGRect(x: CGFloat(index) * (column + gap), y: y, width: column, height: height(node, notes[node.id], column))

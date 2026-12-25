@@ -114,7 +114,7 @@ public enum SelectedTextIngestor {
             }
             if let file = SelectedTextIngestor.file(in: copy) { return file }
             guard let text = copy.string(forType: .string)?.trimmingCharacters(in: .whitespacesAndNewlines), !text.isEmpty else { return nil }
-            return IngestedText(text: text, sourceAppName: "Texto solto", method: "Clipboard")
+            return IngestedText(text: text, sourceAppName: L("Texto solto"), method: "Clipboard")
         }
     }
 
@@ -141,9 +141,9 @@ public enum SelectedTextIngestor {
         let exact = if let app { await MiniBoxWindowText.read(app, at: NSEvent.mouseLocation, byPointer: !frontWindowFirst) } else { MiniBoxWindowText.Reading?.none }
         // Only counts: never the words or the name of the app.
         Logger(subsystem: "com.tiago.minibox", category: "presentation").notice("window text \(exact?.text.count ?? 0), beyond \(exact?.goesBeyond ?? false), picture \(exact?.hasPicture ?? false)")
-        if let exact, let app, !exact.hasPicture { return IngestedText(text: exact.text, sourceAppName: app.localizedName ?? "Tela", method: "Tela") }
+        if let exact, let app, !exact.hasPicture { return IngestedText(text: exact.text, sourceAppName: app.localizedName ?? L("Tela"), method: "Tela") }
         guard let screen = await MiniBoxTextBridge.captureScreenUnderPointer(frontWindowFirst: frontWindowFirst), screen.hasContent else {
-            return exact.map { IngestedText(text: $0.text, sourceAppName: app?.localizedName ?? "Tela", method: "Tela") }
+            return exact.map { IngestedText(text: $0.text, sourceAppName: app?.localizedName ?? L("Tela"), method: "Tela") }
         }
         return IngestedText(text: exact?.text ?? screen.text, sourceAppName: screen.sourceAppName, method: "Tela",
                             imagePNGData: screen.imagePNGData, imagePixelSize: screen.imagePixelSize)

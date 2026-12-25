@@ -19,13 +19,13 @@ package struct PresentationRecent: Identifiable, Sendable {
     init(_ record: PresentationRecord, open: @escaping @MainActor @Sendable () -> Void) {
         let choices = record.openChoices
         self.init(id: record.id, title: record.title, ask: record.replied == nil ? record.deck?.ask : nil,
-                  waits: choices == 0 ? "" : choices == 1 ? "1 escolha sua" : "\(choices) escolhas suas",
+                  waits: choices == 0 ? "" : choices == 1 ? L("1 escolha sua") : L("\(choices) escolhas suas"),
                   place: record.source.name, opened: record.opened, open: open)
     }
 
     package var when: String {
         let day = MiniBoxMoment.group(opened), time = MiniBoxMoment.label(opened)
-        return day == "Hoje" || day == "Ontem" ? day + ", " + time : time
+        return day == L("Hoje") || day == L("Ontem") ? day + ", " + time : time
     }
     package var detail: String { [waits, place, when].filter { !$0.isEmpty }.joined(separator: " · ") }
 }
@@ -79,7 +79,7 @@ package final class PresentationLauncher {
         onStart()
         stopReading()
         stage.model.preferences.reload()
-        guard let record = history.open(id) else { return stage.presentEmpty("Este item não está mais no histórico.", near: pointer) }
+        guard let record = history.open(id) else { return stage.presentEmpty(L("Este item não está mais no histórico."), near: pointer) }
         shown = (record.source.kind, record.online ?? false)
         stage.present(record, near: pointer)
     }
@@ -109,7 +109,7 @@ package final class PresentationLauncher {
         stage.model.preferences.reload()
         stage.model.isOnline = false
         shown = nil
-        guard !text.isEmpty else { return stage.presentEmpty("Não achei texto no que veio do iPhone.", near: pointer) }
+        guard !text.isEmpty else { return stage.presentEmpty(L("Não achei texto no que veio do iPhone."), near: pointer) }
         stage.present(fromPhone: PresentationSource(kind: .screen, name: name, text: text, image: picture), near: pointer)
     }
 

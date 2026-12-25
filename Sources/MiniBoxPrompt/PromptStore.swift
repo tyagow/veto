@@ -32,7 +32,7 @@ struct PromptRecord: Codable, Equatable, Identifiable, Sendable {
 
     /// What goes to the disk. A password that was said or pasted stays in the window, and is never kept.
     var safe: PromptRecord {
-        func clean(_ text: String) -> String { redactLikelySecrets(text).replacingOccurrences(of: "[REDACTED]", with: "[senha não guardada]") }
+        func clean(_ text: String) -> String { redactLikelySecrets(text).replacingOccurrences(of: "[REDACTED]", with: L("[senha não guardada]")) }
         var one = self
         (one.draft, one.prompt, one.changes) = (clean(draft), clean(prompt), changes.map(clean))
         one.questions = questions.map { item in
@@ -53,16 +53,16 @@ struct PromptRecord: Codable, Equatable, Identifiable, Sendable {
     /// The first line says what it asks for.
     var title: String {
         let lines = (prompt.isEmpty ? draft : prompt).split(whereSeparator: \.isNewline).map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
-        let line = lines.first { !$0.hasSuffix(":") } ?? lines.first ?? "Sem texto"
+        let line = lines.first { !$0.hasSuffix(":") } ?? lines.first ?? L("Sem texto")
         return line.count > 150 ? line.prefix(148).trimmingCharacters(in: .whitespaces) + "…" : line
     }
     var place: String { [project, conversation].filter { !$0.isEmpty }.joined(separator: " · ").isEmpty ? app : [project, conversation].filter { !$0.isEmpty }.joined(separator: " · ") }
     /// What is still to do with it. Nil when it was used.
     var waits: String? {
         guard given == nil else { return nil }
-        if prompt.isEmpty { return "Só o que você disse está aqui. Continue de onde parou." }
-        if isTalk, !isEnough, let open = questions.first(where: \.isOpen) { return "Parou na pergunta: \(open.text)" }
-        return "Pronta, e ainda não foi usada."
+        if prompt.isEmpty { return L("Só o que você disse está aqui. Continue de onde parou.") }
+        if isTalk, !isEnough, let open = questions.first(where: \.isOpen) { return L("Parou na pergunta: \(open.text)") }
+        return L("Pronta, e ainda não foi usada.")
     }
 }
 

@@ -12,12 +12,12 @@ public enum MiniBoxTaskSource: String, Codable, CaseIterable, Equatable, Sendabl
 
     public var label: String {
         switch self {
-        case .selection: return "Seleção"
+        case .selection: return L("Seleção")
         case .clipboard: return "Clipboard"
-        case .voice: return "Voz"
-        case .screenshot: return "Print"
+        case .voice: return L("Voz")
+        case .screenshot: return L("Print")
         case .replay: return "Replay"
-        case .meeting: return "Reunião"
+        case .meeting: return L("Reunião")
         case .manual: return "Manual"
         }
     }
@@ -273,7 +273,7 @@ public final class MiniBoxTaskStore {
             task.status = .inbox
             task.completedAt = nil
         } else {
-            pushUndo(description: "Concluída: \(task.title)")
+            pushUndo(description: L("Concluída: \(task.title)"))
             task.status = .done
             task.snoozedUntil = nil
             task.completedAt = Date()
@@ -285,7 +285,7 @@ public final class MiniBoxTaskStore {
 
     public func snooze(_ id: UUID, until date: Date) {
         guard let index = tasks.firstIndex(where: { $0.id == id }) else { return }
-        pushUndo(description: "Adiada: \(tasks[index].title)")
+        pushUndo(description: L("Adiada: \(tasks[index].title)"))
         tasks[index].snoozedUntil = date
         if tasks[index].status == .today {
             tasks[index].status = .inbox
@@ -316,7 +316,7 @@ public final class MiniBoxTaskStore {
     public func delete(_ id: UUID) {
         guard let index = tasks.firstIndex(where: { $0.id == id }) else { return }
         let removed = tasks[index]
-        pushUndo(description: "Removida: \(removed.title)")
+        pushUndo(description: L("Removida: \(removed.title)"))
         tasks.remove(at: index)
         persist()
     }
@@ -324,7 +324,7 @@ public final class MiniBoxTaskStore {
     public func clearCompleted() {
         let hadDone = tasks.contains { $0.status == .done }
         guard hadDone else { return }
-        pushUndo(description: "Concluídas removidas")
+        pushUndo(description: L("Concluídas removidas"))
         tasks.removeAll { $0.status == .done }
         persist()
     }

@@ -15,15 +15,15 @@ public final class MiniBoxLiveTalk {
 
         public var message: String {
             switch self {
-            case .noKey(let service): "Falta a chave da \(service.company) nos Ajustes."
-            case .badKey(let service): "A \(service.company) não aceitou a chave. Confira nos Ajustes."
-            case .noCredit(let service): "A conta da \(service.company) está sem crédito ou passou do limite."
-            case .noModel(let service): "Esta conta da \(service.company) não tem acesso a \(service.model)."
-            case .microphoneDenied: "Falta a permissão do Microfone."
-            case .noMicrophone: "Não encontrei um microfone ligado."
-            case .noAnswer(let service): "A \(service.company) não respondeu. Confira a internet."
-            case .filtered(let service): "A \(service.company) fechou a conversa pelo filtro dela."
-            case .refused(let service, let text): "A \(service.company) recusou: \(text.prefix(140))"
+            case .noKey(let service): L("Falta a chave da \(service.company) nos Ajustes.")
+            case .badKey(let service): L("A \(service.company) não aceitou a chave. Confira nos Ajustes.")
+            case .noCredit(let service): L("A conta da \(service.company) está sem crédito ou passou do limite.")
+            case .noModel(let service): L("Esta conta da \(service.company) não tem acesso a \(service.model).")
+            case .microphoneDenied: L("Falta a permissão do Microfone.")
+            case .noMicrophone: L("Não encontrei um microfone ligado.")
+            case .noAnswer(let service): L("A \(service.company) não respondeu. Confira a internet.")
+            case .filtered(let service): L("A \(service.company) fechou a conversa pelo filtro dela.")
+            case .refused(let service, let text): L("A \(service.company) recusou: \(text.prefix(140))")
             }
         }
 
@@ -36,7 +36,7 @@ public final class MiniBoxLiveTalk {
                 if [401, 403].contains(line.status) || reason.contains("api key") || reason.contains("credential") { return .badKey(service) }
                 if line.status == 429 || reason.contains("quota") || reason.contains("exhausted") { return .noCredit(service) }
                 if line.status == 404 { return .noModel(service) }
-                if let status = line.status { return .refused(service, "resposta \(status)") }
+                if let status = line.status { return .refused(service, L("resposta \(status)")) }
                 return line.reason.isEmpty ? .noAnswer(service) : .refused(service, line.reason)
             default: return .noAnswer(service)
             }
@@ -269,7 +269,7 @@ public final class MiniBoxLiveTalk {
             let said = self.words.trimmingCharacters(in: .whitespacesAndNewlines)
             self.words = ""
             self.spoken = ""
-            if !said.isEmpty || !text.isEmpty { self.onAsk(said.isEmpty ? text : said) } else { self.answer("Não ouvi bem. Pode repetir?") }
+            if !said.isEmpty || !text.isEmpty { self.onAsk(said.isEmpty ? text : said) } else { self.answer(L("Não ouvi bem. Pode repetir?")) }
         })
     }
 

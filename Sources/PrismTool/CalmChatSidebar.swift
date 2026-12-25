@@ -21,7 +21,7 @@ struct CalmChatHeader: View {
     var body: some View {
         let window = chat.main
         let session = window.session
-        let save = session.isSessionPinned ? "Remover de Salvas" : "Salvar conversa"
+        let save = session.isSessionPinned ? L("Remover de Salvas") : L("Salvar conversa")
         HStack(spacing: metrics.space(8)) {
             Text(session.displayTitle)
                 .font(metrics.font(Calm.title, weight: Calm.emphasis)).foregroundStyle(Calm.primary.color)
@@ -36,22 +36,22 @@ struct CalmChatHeader: View {
                 .miniBoxIconLabel(name: save, side: .bottom)
             }
             Menu {
-                Button("Nova conversa") { chat.newChat(in: window) }.buttonStyle(.plain).help("Nova conversa (⌘N)")
-                Button("Conversa anônima") { chat.openAnonymous(in: window) }.buttonStyle(.plain).help("Conversa anônima (⇧⌘N)")
-                Button("Buscar conversas") { window.search.reset(); window.isSearchOpen = true }.buttonStyle(.plain).help("Buscar conversas (⌘F)")
+                Button(L("Nova conversa")) { chat.newChat(in: window) }.buttonStyle(.plain).help(L("Nova conversa (⌘N)"))
+                Button(L("Conversa anônima")) { chat.openAnonymous(in: window) }.buttonStyle(.plain).help(L("Conversa anônima (⇧⌘N)"))
+                Button(L("Buscar conversas")) { window.search.reset(); window.isSearchOpen = true }.buttonStyle(.plain).help(L("Buscar conversas (⌘F)"))
                 if let reference = session.contextReference, MiniBoxChatSurface.shared.canOpen(reference) {
-                    Button("Abrir a \(reference.kind.noun.lowercased())") { MiniBoxChatSurface.shared.openSource(reference) }.buttonStyle(.plain)
+                    Button(L("Abrir a \(reference.kind.noun.lowercased())")) { MiniBoxChatSurface.shared.openSource(reference) }.buttonStyle(.plain)
                 }
-                if chat.removed != nil { Button("Desfazer exclusão", action: chat.undoDelete).buttonStyle(.plain).help("Desfazer exclusão (⌘Z)") }
+                if chat.removed != nil { Button(L("Desfazer exclusão"), action: chat.undoDelete).buttonStyle(.plain).help(L("Desfazer exclusão (⌘Z)")) }
                 if session.isEphemeral {
-                    Button("Encerrar e apagar", role: .destructive, action: chat.endAnonymous).buttonStyle(.plain)
+                    Button(L("Encerrar e apagar"), role: .destructive, action: chat.endAnonymous).buttonStyle(.plain)
                 } else if PrismSessionStore.shared.index.contains(where: { $0.id == session.sessionID }) {
-                    Button("Apagar conversa", role: .destructive) { chat.delete(session.sessionID) }.buttonStyle(.plain)
+                    Button(L("Apagar conversa"), role: .destructive) { chat.delete(session.sessionID) }.buttonStyle(.plain)
                 }
             } label: {
                 Image(systemName: "ellipsis").frame(width: metrics.controlHeight(Calm.buttonHeight))
             }
-            .menuStyle(.button).menuIndicator(.hidden).miniBoxIconLabel(name: "Mais opções da conversa", side: .bottom)
+            .menuStyle(.button).menuIndicator(.hidden).miniBoxIconLabel(name: L("Mais opções da conversa"), side: .bottom)
         }
         .font(metrics.font(Calm.body)).foregroundStyle(Calm.tertiary.color)
         .buttonStyle(CalmChatButton())
@@ -81,11 +81,11 @@ struct CalmChatSidebar: View {
 
         return VStack(spacing: 0) {
             HStack {
-                Text("Conversas").font(metrics.font(Calm.caption, weight: Calm.emphasis)).foregroundStyle(Calm.tertiary.color).accessibilityAddTraits(.isHeader)
+                Text(L("Conversas")).font(metrics.font(Calm.caption, weight: Calm.emphasis)).foregroundStyle(Calm.tertiary.color).accessibilityAddTraits(.isHeader)
                 Spacer(minLength: 0)
                 Button { filter = .all; chat.newChat(in: window) } label: {
                     Image(systemName: "square.and.pencil").frame(width: metrics.controlHeight(Calm.buttonHeight))
-                }.miniBoxIconLabel(name: "Nova conversa", shortcut: "⌘N", side: .bottom)
+                }.miniBoxIconLabel(name: L("Nova conversa"), shortcut: "⌘N", side: .bottom)
             }
             .padding(.leading, metrics.space(8)).frame(height: metrics.controlHeight(Calm.rowHeight))
             assistantButton
@@ -95,7 +95,7 @@ struct CalmChatSidebar: View {
             } label: {
                 HStack(spacing: metrics.space(10)) {
                     Image(systemName: "magnifyingglass")
-                    Text("Buscar conversas")
+                    Text(L("Buscar conversas"))
                     Spacer(minLength: 0)
                 }
                 .font(metrics.font(Calm.caption)).foregroundStyle(Calm.secondary.color)
@@ -103,7 +103,7 @@ struct CalmChatSidebar: View {
                 .background(Calm.surface.color, in: RoundedRectangle(cornerRadius: Calm.rowRadius))
                 .overlay(RoundedRectangle(cornerRadius: Calm.rowRadius).strokeBorder(Calm.hairline.color))
             }
-            .accessibilityLabel("Buscar em todas as conversas").help("Buscar em todas as conversas (⌘F)")
+            .accessibilityLabel(L("Buscar em todas as conversas")).help(L("Buscar em todas as conversas (⌘F)"))
             filterBar(savedCount: saved.count, buckets: buckets, noFolderCount: noFolderCount)
                 .padding(.top, metrics.space(6))
                 .padding(.bottom, metrics.space(2))
@@ -113,11 +113,11 @@ struct CalmChatSidebar: View {
                         if let anonymous = chat.anonymous, filter == .all {
                             HStack {
                                 Button { chat.openAnonymous(in: window) } label: {
-                                    Label(anonymous.isRunning ? "Respondendo…" : "Anônima", systemImage: "theatermasks")
-                                }.help("Só na memória")
+                                    Label(anonymous.isRunning ? L("Respondendo…") : L("Anônima"), systemImage: "theatermasks")
+                                }.help(L("Só na memória"))
                                 Spacer(minLength: 0)
                                 Button(action: chat.endAnonymous) { Image(systemName: "trash").frame(width: metrics.controlHeight(28)) }
-                                    .miniBoxIconLabel(name: "Encerrar e apagar")
+                                    .miniBoxIconLabel(name: L("Encerrar e apagar"))
                             }.padding(.top, metrics.space(10))
                         }
                         if visible.flatMap(\.rows).isEmpty {
@@ -150,7 +150,7 @@ struct CalmChatSidebar: View {
                 }
             }
             if let removed = chat.removed {
-                Button("Desfazer exclusão", action: chat.undoDelete).help("Desfazer exclusão de \(removed.title) (⌘Z)").buttonStyle(CalmChatButton())
+                Button(L("Desfazer exclusão"), action: chat.undoDelete).help(L("Desfazer exclusão de \(removed.title) (⌘Z)")).buttonStyle(CalmChatButton())
                     .foregroundStyle(Calm.accentInk.color).calmToastTransition()
             }
         }
@@ -174,14 +174,14 @@ struct CalmChatSidebar: View {
                     if running { ProgressView().controlSize(.mini) } else { Image(systemName: MiniBoxChatContext.Kind.assistant.symbol) }
                 }
                 .foregroundStyle(Calm.accentInk.color).frame(width: metrics.space(16))
-                Text("Assistente").font(metrics.font(Calm.body, weight: Calm.emphasis))
+                Text(L("Assistente")).font(metrics.font(Calm.body, weight: Calm.emphasis))
                 Spacer(minLength: 0)
             }
             .padding(.horizontal, metrics.space(10)).frame(minHeight: metrics.controlHeight(Calm.rowHeight))
         }
         .calmSidebarSelection(selected)
-        .miniBoxTooltip("Fale sobre o seu trabalho e sobre você. Ele lê o que o app sabe.")
-        .accessibilityLabel("Assistente").accessibilityAddTraits(selected ? .isSelected : [])
+        .miniBoxTooltip(L("Fale sobre o seu trabalho e sobre você. Ele lê o que o app sabe."))
+        .accessibilityLabel(L("Assistente")).accessibilityAddTraits(selected ? .isSelected : [])
         .padding(.bottom, metrics.space(6))
     }
 
@@ -195,20 +195,20 @@ struct CalmChatSidebar: View {
             buckets.first(where: { $0.path == path })?.name
                 ?? URL(fileURLWithPath: path).lastPathComponent
         case .noFolder:
-            "Sem pasta"
+            L("Sem pasta")
         case .all, .saved:
-            "Pasta"
+            L("Pasta")
         }
         let activeSessionFolder = window.session.workspacePath.map { PrismWorkspaceStore.normalizedDirectoryPath($0) }
 
         return HStack(spacing: metrics.space(4)) {
             Button { filter = .all } label: {
-                Text("Todas")
+                Text(L("Todas"))
                     .padding(.horizontal, metrics.space(7))
                     .foregroundStyle(filter == .all ? Calm.primary.color : Calm.tertiary.color)
             }
             .buttonStyle(CalmChatButton(selected: filter == .all))
-            .help("Mostrar todas as conversas")
+            .help(L("Mostrar todas as conversas"))
 
             Button { filter = filter == .saved ? .all : .saved } label: {
                 HStack(spacing: metrics.space(4)) {
@@ -221,16 +221,16 @@ struct CalmChatSidebar: View {
                 .foregroundStyle(filter == .saved ? Calm.primary.color : Calm.tertiary.color)
             }
             .buttonStyle(CalmChatButton(selected: filter == .saved))
-            .miniBoxIconLabel(name: savedCount > 0 ? "Conversas salvas (\(savedCount))" : "Conversas salvas", side: .bottom)
+            .miniBoxIconLabel(name: savedCount > 0 ? L("Conversas salvas (\(savedCount))") : L("Conversas salvas"), side: .bottom)
 
             Menu {
                 Button { filter = .all } label: {
-                    Label("Todas as pastas", systemImage: filter == .all ? "checkmark" : "square.grid.2x2")
+                    Label(L("Todas as pastas"), systemImage: filter == .all ? "checkmark" : "square.grid.2x2")
                 }.buttonStyle(.plain)
                 if let activeSessionFolder {
                     let activeName = URL(fileURLWithPath: activeSessionFolder).lastPathComponent
                     Button { filter = .folder(activeSessionFolder) } label: {
-                        Label("Pasta atual · \(activeName.isEmpty ? "/" : activeName)",
+                        Label(L("Pasta atual · \(activeName.isEmpty ? "/" : activeName)"),
                               systemImage: filter == .folder(activeSessionFolder) ? "checkmark" : "folder.fill")
                     }.buttonStyle(.plain)
                 }
@@ -246,7 +246,7 @@ struct CalmChatSidebar: View {
                 if noFolderCount > 0 {
                     Divider()
                     Button { filter = .noFolder } label: {
-                        Label("Sem pasta (\(noFolderCount))",
+                        Label(L("Sem pasta (\(grouped: noFolderCount))"),
                               systemImage: filter == .noFolder ? "checkmark" : "bubble.left")
                     }.buttonStyle(.plain)
                 }
@@ -266,8 +266,8 @@ struct CalmChatSidebar: View {
             .menuStyle(.button)
             .menuIndicator(.hidden)
             .buttonStyle(CalmChatButton(selected: isFolderFilter))
-            .help(buckets.isEmpty ? "Filtrar conversas por pasta" : "Filtrar por pasta (\(buckets.count) \(buckets.count == 1 ? "pasta" : "pastas"))")
-            .accessibilityLabel("Filtrar por pasta: \(folderMenuLabel)")
+            .help(buckets.isEmpty ? L("Filtrar conversas por pasta") : L("Filtrar por pasta (\(buckets.count) \(buckets.count == 1 ? L("pasta") : L("pastas")))"))
+            .accessibilityLabel(L("Filtrar por pasta: \(folderMenuLabel)"))
 
             Spacer(minLength: 0)
         }
@@ -278,14 +278,14 @@ struct CalmChatSidebar: View {
     private func emptyMessage(buckets: [ChatSidebarFilter.FolderBucket]) -> String {
         switch filter {
         case .all:
-            return "Suas conversas aparecem aqui"
+            return L("Suas conversas aparecem aqui")
         case .saved:
-            return "Nenhuma conversa salva"
+            return L("Nenhuma conversa salva")
         case .noFolder:
-            return "Nenhuma conversa sem pasta"
+            return L("Nenhuma conversa sem pasta")
         case .folder(let path):
             let name = buckets.first(where: { $0.path == path })?.name ?? URL(fileURLWithPath: path).lastPathComponent
-            return "Nenhuma conversa em \(name.isEmpty ? "/" : name)"
+            return L("Nenhuma conversa em \(name.isEmpty ? "/" : name)")
         }
     }
 }
@@ -303,16 +303,16 @@ private struct CalmChatRow: View {
         let live = chat.live[row.id]
         let running = live?.isRunning == true
         let failed = live?.turns.last.map { $0.error != nil && !$0.isInterrupted } == true
-        let status = running ? "Respondendo…" : failed ? "Sem resposta" : row.isDraft ? "Rascunho" : row.isPinned ? "Conversa salva" : "Conversa"
-        let save = row.isPinned ? "Remover de Salvas" : "Salvar conversa"
+        let status = running ? L("Respondendo…") : failed ? L("Sem resposta") : row.isDraft ? L("Rascunho") : row.isPinned ? L("Conversa salva") : L("Conversa")
+        let save = row.isPinned ? L("Remover de Salvas") : L("Salvar conversa")
         let folderName = showsFolder ? row.workspaceName : nil
-        let tooltipLines = [row.title, status, row.workspaceShortPath.map { "Pasta: \($0)" }, row.detail].compactMap { $0 }
+        let tooltipLines = [row.title, status, row.workspaceShortPath.map { L("Pasta: \($0)") }, row.detail].compactMap { $0 }
 
         Button { chat.open(row.id, in: chat.main) } label: {
             HStack(alignment: folderName == nil ? .center : .top, spacing: metrics.space(10)) {
                 Group {
                     if running {
-                        ProgressView().controlSize(.mini).accessibilityLabel("Respondendo…")
+                        ProgressView().controlSize(.mini).accessibilityLabel(L("Respondendo…"))
                     } else {
                         Image(systemName: failed ? "exclamationmark.triangle" : row.isDraft ? "pencil" : row.isPinned ? "bookmark.fill" : "bubble.left")
                             .font(metrics.font(Calm.caption)).foregroundStyle(failed ? Calm.warning.color : Calm.tertiary.color)
@@ -350,7 +350,7 @@ private struct CalmChatRow: View {
         .overlay(alignment: .trailing) {
             if hovering && !row.isDraft {
                 Menu { actions(save) } label: { Image(systemName: "ellipsis").frame(width: metrics.controlHeight(30)) }
-                    .menuStyle(.button).menuIndicator(.hidden).miniBoxIconLabel(name: "Mais opções de \(row.title)")
+                    .menuStyle(.button).menuIndicator(.hidden).miniBoxIconLabel(name: L("Mais opções de \(row.title)"))
             }
         }
         .calmAnimation(MiniBoxTheme.Motion.hover, value: hovering)
@@ -361,12 +361,12 @@ private struct CalmChatRow: View {
         if !row.isDraft {
             Button(save) { chat.togglePin(row.id) }
             if let path = row.normalizedWorkspacePath, let name = row.workspaceName {
-                Button("Filtrar por \(name)") { onFilterFolder(path) }.buttonStyle(.plain)
+                Button(L("Filtrar por \(name)")) { onFilterFolder(path) }.buttonStyle(.plain)
             }
             if let source = row.context, MiniBoxChatSurface.shared.canOpen(source) {
-                Button("Abrir a \(source.kind.noun.lowercased())") { MiniBoxChatSurface.shared.openSource(source) }.buttonStyle(.plain)
+                Button(L("Abrir a \(source.kind.noun.lowercased())")) { MiniBoxChatSurface.shared.openSource(source) }.buttonStyle(.plain)
             }
-            Button("Apagar", role: .destructive) { chat.delete(row.id) }.buttonStyle(.plain)
+            Button(L("Apagar"), role: .destructive) { chat.delete(row.id) }.buttonStyle(.plain)
         }
     }
 }

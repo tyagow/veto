@@ -153,7 +153,7 @@ enum PrismToolText {
 @MainActor
 struct PrismToolLoop {
     struct NoAnswer: LocalizedError {
-        var errorDescription: String? { "O modelo não concluiu a consulta. Tente de novo ou troque o modelo." }
+        var errorDescription: String? { L("O modelo não concluiu a consulta. Tente de novo ou troque o modelo.") }
     }
 
     static let maxRounds = 3
@@ -272,7 +272,7 @@ struct PrismToolLoop {
             }
         }
         for query in queries.filter({ done.insert("search " + $0.lowercased()).inserted }).prefix(Self.maxPerRound) {
-            onStep("Buscando “\(query)”")
+            onStep(L("Buscando “\(query)”"))
             let bundle = await search(query)
             guard !Task.isCancelled else { return output }
             onSources(bundle.sources)
@@ -284,7 +284,7 @@ struct PrismToolLoop {
                 output.append("The page \(address) was not opened. Only addresses from the user or from a search can be opened.")
                 continue
             }
-            onStep("Lendo \(PrismWebSource.extractDomain(from: address))")
+            onStep(L("Lendo \(PrismWebSource.extractDomain(from: address))"))
             let body = await open(address)
             guard !Task.isCancelled else { return output }
             output.append(body.map { "CONTENT OF \(address):\n\($0)" } ?? "The page \(address) could not be read.")

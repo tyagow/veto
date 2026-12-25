@@ -10,7 +10,7 @@ struct VetoDecideView: View {
 
     var body: some View {
         let draft = model.replyDraft ?? VetoReplyDraft("")
-        VetoSheet(.cheia, header: VetoContextHeader("Responder", context: [("Para", model.answer.to.isEmpty ? model.readingOrigin : model.answer.to), (model.answer.deadline == nil ? " " : "Prazo", model.answer.deadline ?? "")],
+        VetoSheet(.cheia, header: VetoContextHeader(L("Responder"), context: [(L("Para", use: "recipient"), model.answer.to.isEmpty ? model.readingOrigin : model.answer.to), (model.answer.deadline == nil ? " " : L("Prazo"), model.answer.deadline ?? "")],
                                                     back: true, close: model.leaveReading),
                   footer: footer(draft), singleColumn: true) { area in
             let width = min(area.left.width, 1560 * metrics.text), beside = width > 1120 * metrics.text
@@ -44,19 +44,19 @@ struct VetoDecideView: View {
 
     private func footer(_ draft: VetoReplyDraft) -> VetoFooter {
         let done = draft.open.isEmpty
-        var secondary = [VetoAction("Copiar") { model.take(draft.text, "Resposta copiada") }]
+        var secondary = [VetoAction(L("Copiar")) { model.take(draft.text, L("Resposta copiada", use: "reply")) }]
         if let improve = model.onReplyReading, let source = model.source {
-            secondary.append(VetoAction("Melhorar em Escrever") { improve(draft.text, source) })
+            secondary.append(VetoAction(L("Melhorar em Escrever")) { improve(draft.text, source) })
         }
-        return VetoFooter(VetoAction(["Próxima escolha", "Usar esta resposta"], index: done ? 1 : 0, perform: model.finishDecisions),
-                          secondary: secondary, note: "Nada é enviado sem você")
+        return VetoFooter(VetoAction([L("Próxima escolha"), L("Usar esta resposta")], index: done ? 1 : 0, perform: model.finishDecisions),
+                          secondary: secondary, note: L("Nada é enviado sem você"))
     }
 
     // MARK: Decisions
 
     private func title(_ open: Int, in draft: VetoReplyDraft) -> String {
         let total = draft.choices.count
-        return open == 0 ? (total == 0 ? "Sua resposta está escrita" : "Pronto. A resposta é sua") : (open == 1 ? "Falta " : "Faltam ") + draft.missing(open)
+        return open == 0 ? (total == 0 ? L("Sua resposta está escrita") : L("Pronto. A resposta é sua")) : (open == 1 ? L("Falta ") : L("Faltam ")) + draft.missing(open)
     }
 
     private func decisions(_ draft: VetoReplyDraft) -> some View {
@@ -181,8 +181,8 @@ private struct VetoBlank: View {
     @FocusState private var focused: Bool
 
     var body: some View {
-        VetoField(choice.hint == "conferir" ? "Escreva o que falta" : choice.hint.prefix(1).uppercased() + choice.hint.dropFirst(),
-                  text: Binding(get: { choice.value ?? "" }, set: { model.decide(choice.id, $0.isEmpty ? nil : $0, moves: false) }), focus: $focused, sendTitle: "Pronto ↩") {
+        VetoField(choice.hint == "conferir" ? L("Escreva o que falta") : choice.hint.prefix(1).uppercased() + choice.hint.dropFirst(),
+                  text: Binding(get: { choice.value ?? "" }, set: { model.decide(choice.id, $0.isEmpty ? nil : $0, moves: false) }), focus: $focused, sendTitle: L("Pronto ↩")) {
             model.decide(choice.id, choice.value)
             focused = false
         }

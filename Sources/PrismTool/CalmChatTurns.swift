@@ -13,7 +13,7 @@ struct CalmChatByline: View {
             Image(systemName: "waveform").foregroundStyle(Calm.accentInk.color).accessibilityHidden(true)
             Text("Veto").font(metrics.font(Calm.body, weight: Calm.emphasis)).foregroundStyle(Calm.primary.color)
             if let date = turn.startedAt {
-                Text(date, format: .dateTime.hour().minute().locale(Locale(identifier: "pt_BR")))
+                Text(date, format: .dateTime.hour().minute().locale(InterfaceLanguage.current.locale))
                     .font(metrics.font(Calm.caption)).monospacedDigit().foregroundStyle(Calm.tertiary.color)
             }
         }
@@ -27,25 +27,25 @@ extension ChatView {
             if isAssistant {
                 AssistantWelcome(memory: .shared, ask: { session.run(tier: .quickSummary, instruction: $0, includeVault: true, queueIfBusy: true) }) { panel = .memory }
             } else if session.contextReference != nil {
-                Text("O que você quer saber?").font(metrics.font(Calm.title, weight: Calm.emphasis))
+                Text(L("O que você quer saber?")).font(metrics.font(Calm.title, weight: Calm.emphasis))
             } else if session.imageStudio != nil {
-                Text("Pergunte sobre a imagem ou peça uma ideia de edição.")
-                Button("Descrever a imagem") {
+                Text(L("Pergunte sobre a imagem ou peça uma ideia de edição."))
+                Button(L("Descrever a imagem")) {
                     session.run(tier: .quickSummary, instruction: "Descreva esta imagem em poucas frases e diga o que daria para melhorar nela.",
-                                displayPrompt: "Descrever a imagem")
+                                displayPrompt: L("Descrever a imagem"))
                 }.buttonStyle(CalmChatButton())
             } else if session.ingested.method == "Slack Thread" {
-                Text("Thread do Slack pronto para conversar")
+                Text(L("Thread do Slack pronto para conversar"))
                 slackDynamicActionsRow(
                 for: session.sessionID,
                 threads: MiniBoxSlackThreadDisplay.parse(from: session.ingested.text),
                 primaryFirst: true
             )
             } else if session.hasSource {
-                Text("Pronto para ler: " + sourceLabel)
-                Button("Resumir") { session.run(tier: .quickSummary, includeVault: true, queueIfBusy: true) }.buttonStyle(CalmChatButton())
+                Text(L("Pronto para ler: ") + sourceLabel)
+                Button(L("Resumir")) { session.run(tier: .quickSummary, includeVault: true, queueIfBusy: true) }.buttonStyle(CalmChatButton())
             } else {
-                Text(session.isEphemeral ? "Conversa anônima" : "O que você quer saber?")
+                Text(session.isEphemeral ? L("Conversa anônima") : L("O que você quer saber?"))
                     .font(metrics.font(Calm.heading, weight: Calm.emphasis))
             }
             if !isAssistant, let folder = session.workspaceDisplayName {
@@ -53,14 +53,14 @@ extension ChatView {
                     HStack(spacing: metrics.space(6)) {
                         Image(systemName: "folder.fill")
                             .foregroundStyle(session.isFullPowerWorkspaceActive ? Calm.warning.color : Calm.accentInk.color)
-                        Text("Na pasta \(folder) · \(session.isFullPowerWorkspaceActive ? "pode editar" : "só leitura")")
+                        Text(L("Na pasta \(folder) · \(session.isFullPowerWorkspaceActive ? L("pode editar") : L("só leitura"))"))
                         Image(systemName: "chevron.down").imageScale(.small)
                     }
                     .padding(.horizontal, metrics.space(8))
                     .font(metrics.font(Calm.caption)).foregroundStyle(Calm.secondary.color)
                 }
                 .buttonStyle(CalmChatButton())
-                .help("Trocar pasta da conversa (⌘O)")
+                .help(L("Trocar pasta da conversa (⌘O)"))
             }
         }
         .font(metrics.font(Calm.body)).foregroundStyle(Calm.primary.color)
@@ -70,7 +70,7 @@ extension ChatView {
 
     @ViewBuilder func editQuestion(_ turn: PrismConversationTurn) -> some View {
         if let prompt = turn.displayPrompt ?? turn.prompt {
-            Button("Editar pergunta", systemImage: "pencil") {
+            Button(L("Editar pergunta"), systemImage: "pencil") {
                 session.commandText = prompt
                 scheduleCommandFocus()
             }.disabled(session.isRunning || session.hasDraft).buttonStyle(CalmChatButton())
@@ -79,17 +79,17 @@ extension ChatView {
 
     func calmFailure(_ message: String, _ turn: PrismConversationTurn) -> some View {
         VStack(alignment: .leading, spacing: metrics.space(10)) {
-            Label(turn.slackNeedsSettingsAction || !turn.pendingSlackLinks.isEmpty ? "Não consegui ler do Slack" : "Não consegui responder",
+            Label(turn.slackNeedsSettingsAction || !turn.pendingSlackLinks.isEmpty ? L("Não consegui ler do Slack") : L("Não consegui responder"),
                   systemImage: "exclamationmark.triangle").foregroundStyle(Calm.warning.color)
             Text(message).textSelection(.enabled).fixedSize(horizontal: false, vertical: true)
             FlowWrapRow(spacing: metrics.space(16), alignment: .leading) {
-                Button("Tentar de novo") { session.retryTurn(turn) }
+                Button(L("Tentar de novo")) { session.retryTurn(turn) }
                     .disabled(session.isRunning && turn.pendingSlackLinks.isEmpty)
                     .buttonStyle(CalmChatButton())
                 if turn.slackNeedsSettingsAction {
-                    Button("Configurar Slack") { MiniBoxSlackTokenStore.requestOpenSettings() }.buttonStyle(CalmChatButton())
+                    Button(L("Configurar Slack")) { MiniBoxSlackTokenStore.requestOpenSettings() }.buttonStyle(CalmChatButton())
                 } else {
-                    Button("Trocar modelo") { window.showModelSwitcherPopover = true }.miniBoxIconLabel(name: "Trocar modelo", shortcut: "⌘M").buttonStyle(CalmChatButton())
+                    Button(L("Trocar modelo")) { window.showModelSwitcherPopover = true }.miniBoxIconLabel(name: L("Trocar modelo"), shortcut: "⌘M").buttonStyle(CalmChatButton())
                 }
                 editQuestion(turn)
             }
@@ -108,15 +108,15 @@ extension ChatView {
             Menu {
                 editQuestion(turn)
                 calmMenuItems(items.filter { item in !primary.contains { $0.id == item.id } })
-                if !reading.isEmpty { Menu("Leitura") { calmMenuItems(reading) } }
+                if !reading.isEmpty { Menu(L("Leitura")) { calmMenuItems(reading) } }
                 if isLatest {
-                    Menu("Continuar") {
+                    Menu(L("Continuar")) {
                         ForEach(PrismFollowUp.all.filter { !session.isPrivateContext || !$0.web }) { item in
                             Button(item.title) { run(item) }
                         }
                     }.disabled(session.isRunning)
                     if session.loadedFromCache {
-                        Button("Resposta guardada. Refazer do zero") {
+                        Button(L("Resposta guardada. Refazer do zero")) {
                             chat.show(chat.conversation(about: session.ingested, refresh: true), in: window)
                         }.buttonStyle(.plain)
                     }
@@ -125,7 +125,7 @@ extension ChatView {
             } label: {
                 Image(systemName: "ellipsis").frame(width: metrics.controlHeight(28))
             }
-            .menuStyle(.button).menuIndicator(.hidden).miniBoxIconLabel(name: "Mais opções da resposta")
+            .menuStyle(.button).menuIndicator(.hidden).miniBoxIconLabel(name: L("Mais opções da resposta"))
         }
         .buttonStyle(CalmChatButton()).font(metrics.font(Calm.caption)).foregroundStyle(Calm.tertiary.color)
     }
@@ -150,7 +150,7 @@ struct CalmChatTable: View {
                 Menu { tools } label: { Image(systemName: "ellipsis").padding(.horizontal, metrics.space(8)) }
                     .menuStyle(.button).buttonStyle(CalmChatButton()).menuIndicator(.hidden)
                     .foregroundStyle(Calm.primary.color).background(Calm.raised.color, in: RoundedRectangle(cornerRadius: Calm.smallRadius))
-                    .miniBoxIconLabel(name: "Opções da tabela")
+                    .miniBoxIconLabel(name: L("Opções da tabela"))
             }
         }
         .calmAnimation(MiniBoxTheme.Motion.hover, value: hovering)
@@ -159,11 +159,11 @@ struct CalmChatTable: View {
     }
 
     @ViewBuilder private var tools: some View {
-        if let expand { Button("Abrir grande", action: expand).buttonStyle(.plain) }
-        Button("Copiar tabela") {
+        if let expand { Button(L("Abrir grande"), action: expand).buttonStyle(.plain) }
+        Button(L("Copiar tabela")) {
             NSPasteboard.general.clearContents()
             NSPasteboard.general.setString(source, forType: .string)
-            ToastHUD.shared.show(title: "Copiado", symbolName: "doc.on.doc", accent: Calm.accentInk.color)
+            ToastHUD.shared.show(title: L("Copiado"), symbolName: "doc.on.doc", accent: Calm.accentInk.color)
         }.buttonStyle(.plain)
     }
 

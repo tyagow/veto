@@ -1,4 +1,5 @@
 import Foundation
+import MiniBoxCore
 
 public enum AudioBriefGeneratorError: Error, LocalizedError, Sendable {
     case emptyInput
@@ -265,7 +266,7 @@ public actor AudioBriefGenerator {
         )
 
         let startTime = ContinuousClock.now
-        onStatus?("Condensing with \(effectiveProfile.backend.shortName)…")
+        onStatus?(L("Condensing with \(effectiveProfile.backend.shortName)…"))
 
         let rawText: String
         let modelUsed: String
@@ -306,7 +307,7 @@ public actor AudioBriefGenerator {
 
         if AudioBriefPromptBuilder.prefersPortuguese(languageCode: targetLanguage, languageMode: languageMode),
            AudioBriefPromptBuilder.hasEnglishDrift(in: cleaned) {
-            onStatus?("Ajustando idioma para PT-BR…")
+            onStatus?(L("Ajustando idioma para PT-BR…"))
             if let repaired = try? await PrismHarnessRunner.shared.runRawChat(
                 profile: effectiveProfile,
                 systemPrompt: AudioBriefPromptBuilder.portugueseRepairSystemPrompt(targetSeconds: targetSeconds),

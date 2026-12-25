@@ -57,7 +57,7 @@ final class BrainstormStage {
         MiniBoxWindowShellHost.prepare(window, followSystemAppearance: true)
         window.hidesOnDeactivate = false
         window.isReleasedWhenClosed = false
-        window.title = "Pensar"
+        window.title = L("Pensar")
         window.level = Self.level
         window.onUndo = { [weak self] in self?.session.undo() }
         window.onEscape = { [weak self] in self?.escape() }

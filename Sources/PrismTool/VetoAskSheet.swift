@@ -26,7 +26,7 @@ struct VetoAskSheet: View {
     private var conversations: Bool { window.isDrawerOpen }
 
     static func history(_ session: PrismCardSession) -> String {
-        session.isEphemeral ? "Não fica no histórico" : "Neste Mac"
+        session.isEphemeral ? L("Não fica no histórico") : L("Neste Mac")
     }
 
     private func close() {
@@ -37,22 +37,22 @@ struct VetoAskSheet: View {
     }
 
     private var header: VetoContextHeader {
-        let subject = session.contextReference?.title ?? (session.hasSource ? session.ingested.sourceAppName : "Tudo o que está neste Mac")
-        let topic = ("Sobre", subject)
-        return VetoContextHeader("Perguntar", context: [topic, ("Histórico", Self.history(session))],
+        let subject = session.contextReference?.title ?? (session.hasSource ? session.ingested.sourceAppName : L("Tudo o que está neste Mac"))
+        let topic = (L("Sobre"), subject)
+        return VetoContextHeader(L("Perguntar"), context: [topic, (L("Histórico"), Self.history(session))],
                                  back: conversations || onSource || usingAssistant, close: close)
     }
 
     private var footer: VetoFooter {
-        if session.isRunning { return VetoFooter(VetoAction("Parar", perform: session.cancel), menu: menu) }
+        if session.isRunning { return VetoFooter(VetoAction(L("Parar"), perform: session.cancel), menu: menu) }
         guard let turn = answer?.turn else {
-            return VetoFooter(VetoAction("Perguntar", perform: owner.submitCommand), menu: menu)
+            return VetoFooter(VetoAction(L("Perguntar"), perform: owner.submitCommand), menu: menu)
         }
         if turn.error != nil {
-            return VetoFooter(VetoAction("Tentar de novo") { session.retryTurn(turn) }, menu: menu)
+            return VetoFooter(VetoAction(L("Tentar de novo")) { session.retryTurn(turn) }, menu: menu)
         }
-        return VetoFooter(VetoAction("Copiar a resposta") { MiniBoxTextBridge.copyToClipboard(turn.markdown) },
-                          secondary: [VetoAction("Virar texto") {
+        return VetoFooter(VetoAction(L("Copiar a resposta")) { MiniBoxTextBridge.copyToClipboard(turn.markdown) },
+                          secondary: [VetoAction(L("Virar texto")) {
             _ = MiniBoxHandoff.shared.refineText(turn.markdown, sourcePID: nil, canPasteBack: false)
         }], menu: menu)
     }
@@ -79,7 +79,7 @@ struct VetoAskSheet: View {
                 }.disabled(entry.items.isEmpty)
             }
         } label: {
-            VetoText(warnings.isEmpty ? "Ver consultas" : warnings.joined(separator: " · "),
+            VetoText(warnings.isEmpty ? L("Ver consultas") : warnings.joined(separator: " · "),
                      role: .support, id: "reads.\(turn.id)")
         }
     }
@@ -142,7 +142,7 @@ struct VetoAskSheet: View {
                     Button {
                         if folded { expanded.insert(turn.id) } else { expanded.remove(turn.id) }
                     } label: {
-                        let label = Text(verbatim: folded ? "Ver resposta completa" : "Mostrar menos")
+                        let label = Text(verbatim: folded ? L("Ver resposta completa") : L("Mostrar menos"))
                         VetoText(label, role: .secondary, id: "expand.\(turn.id)").frame(minHeight: 44)
                     }.buttonStyle(VetoPress()).foregroundStyle(VetoTrace.palette(scheme).focus.color)
                 }
@@ -159,9 +159,9 @@ struct VetoAskSheet: View {
             if !turn.assistantReadings.isEmpty && !turn.isRunning { consultations(turn) }
             if turn.isRunning {
                 let status = owner.isAssistant && !turn.steps.isEmpty
-                    ? (turn.markdown.isEmpty ? (turn.steps.last ?? "Lendo") + "…" : "Escrevendo…")
-                    : owner.isStreamingJSON(turn) ? "Separando o que importa…"
-                    : (turn.status.isEmpty ? (turn.steps.last ?? "Lendo") + "…" : turn.status)
+                    ? (turn.markdown.isEmpty ? (turn.steps.last ?? L("Lendo")) + "…" : L("Escrevendo…"))
+                    : owner.isStreamingJSON(turn) ? L("Separando o que importa…")
+                    : (turn.status.isEmpty ? (turn.steps.last ?? L("Lendo")) + "…" : turn.status)
                 if !owner.isAssistant {
                     ForEach(Array(turn.steps.dropLast().enumerated()), id: \.offset) { i, step in
                         HStack(spacing: 10) {
@@ -175,12 +175,12 @@ struct VetoAskSheet: View {
                 if turn.markdown.isEmpty { VetoGhostLines(3).padding(.top, 6) }
             }
             if let error = turn.error {
-                VetoText("A resposta parou no meio", role: .title, id: "error.\(turn.id)")
+                VetoText(L("A resposta parou no meio"), role: .title, id: "error.\(turn.id)")
                 VetoText(error, role: .body, id: "reason.\(turn.id)")
                 if turn.slackNeedsSettingsAction {
-                    VetoToolButton(symbol: "gearshape", name: "Configurar o Slack", label: "Configurar o Slack") { MiniBoxSlackTokenStore.requestOpenSettings() }
+                    VetoToolButton(symbol: "gearshape", name: L("Configurar o Slack"), label: L("Configurar o Slack")) { MiniBoxSlackTokenStore.requestOpenSettings() }
                 } else {
-                    VetoToolButton(symbol: "cpu", name: "Trocar o modelo", shortcut: "⌘M", label: "Trocar o modelo") { window.showModelSwitcherPopover = true }
+                    VetoToolButton(symbol: "cpu", name: L("Trocar o modelo"), shortcut: "⌘M", label: L("Trocar o modelo")) { window.showModelSwitcherPopover = true }
                 }
             }
             if let notice = turn.fallbackNotice {
@@ -200,7 +200,7 @@ struct VetoAskSheet: View {
                 VetoScroll("answer") {
                     VStack(alignment: .leading, spacing: 14) {
                         if session.turns.isEmpty {
-                            VetoText("O que você quer saber?", role: .phrase, id: "empty")
+                            VetoText(L("O que você quer saber?"), role: .phrase, id: "empty")
                             // A conversation about a source starts from its text, and an anonymous one shows nothing of the past.
                             if !session.hasSource, !owner.isAssistant { VetoAskStart(owner: owner, window: window, showsRecent: !session.isEphemeral) }
                         }
@@ -240,7 +240,7 @@ struct VetoAskSheet: View {
 
     @ViewBuilder private var place: some View {
         if conversations {
-            VetoText("Conversas", role: .title, id: "list")
+            VetoText(L("Conversas"), role: .title, id: "list")
             ForEach(ChatGroup.make(from: owner.chat, window: window, calm: true)) { group in
                 VetoText(group.title, role: .caption, id: "day." + group.title)
                 ForEach(group.rows) { row in
@@ -255,7 +255,7 @@ struct VetoAskSheet: View {
             if let origin = MiniBoxKnowledge.shared.sources.first(where: { $0.id == proof.source }) {
                 VetoQuote(proof.text, origin: origin.name)
                 Button { MiniBoxKnowledge.shared.open(proof.id) } label: {
-                    let label = Text("Abrir a origem")
+                    let label = Text(L("Abrir a origem"))
                     VetoText(label, role: .secondary, id: "open").frame(minHeight: 44)
                 }.buttonStyle(.plain)
             } else {
@@ -263,17 +263,17 @@ struct VetoAskSheet: View {
             }
         } else if loading != nil || sourceProblem {
             if sourceProblem {
-                VetoText("Não achei a origem.", role: .title, id: "source")
+                VetoText(L("Não achei a origem."), role: .title, id: "source")
             } else {
-                VetoBusy("Lendo a origem…", role: .title, id: "source")
+                VetoBusy(L("Lendo a origem…"), role: .title, id: "source")
                 VetoGhostLines(4)
             }
         } else if session.hasSource {
             VetoText(session.contextReference?.title ?? session.ingested.sourceAppName, role: .title, id: "context")
             VetoQuote(session.ingested.text, origin: session.ingested.sourceAppName)
         } else {
-            VetoText(session.isEphemeral ? "Não fica no histórico" : "De onde veio", role: .title, id: "help.title")
-            VetoText(session.isEphemeral ? "Esta conversa some ao fechar." : "Selecione uma origem sublinhada na resposta para ler o trecho aqui.", role: .body, id: "help")
+            VetoText(session.isEphemeral ? L("Não fica no histórico") : L("De onde veio"), role: .title, id: "help.title")
+            VetoText(session.isEphemeral ? L("Esta conversa some ao fechar.") : L("Selecione uma origem sublinhada na resposta para ler o trecho aqui."), role: .body, id: "help")
         }
     }
 

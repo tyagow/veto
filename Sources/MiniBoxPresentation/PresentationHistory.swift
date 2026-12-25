@@ -43,7 +43,7 @@ package struct PresentationRecord: Codable, Equatable, Identifiable, Sendable {
 
     var title: String {
         if let essence = deck?.essence, !essence.isEmpty { return essence }
-        return source.lines.first { $0.count > 3 } ?? (hasPicture ? "Imagem" : "Sem texto")
+        return source.lines.first { $0.count > 3 } ?? (hasPicture ? L("Imagem") : L("Sem texto"))
     }
 }
 

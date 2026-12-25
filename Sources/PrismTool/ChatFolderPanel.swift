@@ -26,11 +26,11 @@ struct PrismWorkspacePopover: View {
 
     /// The state of the folder, in words.
     nonisolated static func summary(folder: String?, canEdit: Bool, isDefault: Bool) -> String {
-        guard folder != nil else { return "Nenhuma pasta. Escolher uma pasta não muda seu modelo." }
+        guard folder != nil else { return L("Nenhuma pasta. Escolher uma pasta não muda seu modelo.") }
         let access = canEdit
-            ? "Pode ler e editar arquivos desta pasta."
-            : "Só leitura (não altera arquivos). Trocar a pasta não muda seu modelo."
-        return isDefault ? access + " Pasta padrão." : access
+            ? L("Pode ler e editar arquivos desta pasta.")
+            : L("Só leitura (não altera arquivos). Trocar a pasta não muda seu modelo.")
+        return isDefault ? access + L(" Pasta padrão.") : access
     }
 
     private var current: String? { session.workspacePath }
@@ -41,12 +41,12 @@ struct PrismWorkspacePopover: View {
     var body: some View {
         MiniBoxPopoverShell(size: .compact) {
             MiniBoxPopoverHeader(icon: current == nil ? "folder.badge.plus" : "folder.fill", accent: prismAccent,
-                                 title: session.workspaceDisplayName ?? "Pasta",
+                                 title: session.workspaceDisplayName ?? L("Pasta"),
                                  subtitle: Self.summary(folder: current, canEdit: session.isFullPowerWorkspaceActive,
                                                         isDefault: store.isDefaultFolder(current)))
             if let current { currentFolder(current) }
             if !rows.isEmpty {
-                MiniBoxPopoverSection(title: "Recentes") {
+                MiniBoxPopoverSection(title: L("Recentes")) {
                     VStack(spacing: metrics.space(MiniBoxTheme.Space.s1)) {
                         ForEach(rows, id: \.self) { path in
                             FolderRow(path: path, isPinned: store.isPinned(path: path)) {
@@ -58,7 +58,7 @@ struct PrismWorkspacePopover: View {
                 }
             }
             Button(action: chooseFolder) {
-                Label("Escolher pasta…", systemImage: "folder.badge.plus").frame(maxWidth: .infinity)
+                Label(L("Escolher pasta…"), systemImage: "folder.badge.plus").frame(maxWidth: .infinity)
             }
             .buttonStyle(ChatPrimaryButton())
             .keyboardShortcut(.defaultAction)
@@ -75,18 +75,18 @@ struct PrismWorkspacePopover: View {
                     .font(metrics.font(.callout)).foregroundStyle(MiniBoxTheme.Obsidian.muted)
                     .lineLimit(1).truncationMode(.middle)
                 Spacer(minLength: metrics.space(MiniBoxTheme.Space.s1))
-                ChatIconButton(isDefault ? "star.fill" : "star", isDefault ? "Deixar de ser a pasta padrão" : "Usar como pasta padrão",
+                ChatIconButton(isDefault ? "star.fill" : "star", isDefault ? L("Deixar de ser a pasta padrão") : L("Usar como pasta padrão"),
                                color: MiniBoxTheme.signalAmber, isOn: isDefault) {
                     store.setDefaultFolder(isDefault ? nil : path)
                 }
-                ChatIconButton("xmark", "Tirar a pasta desta conversa") { session.setWorkspacePath(nil) }
+                ChatIconButton("xmark", L("Tirar a pasta desta conversa")) { session.setWorkspacePath(nil) }
             }
             if session.isFullPowerWorkspaceActive {
                 Button {
                     session.deactivateWorkspaceEditing()
                     onSelect?()
                 } label: {
-                    Label("Voltar para só leitura", systemImage: "lock")
+                    Label(L("Voltar para só leitura"), systemImage: "lock")
                 }
                 .buttonStyle(ChatActionButton())
             } else if PrismWorkspaceStore.isPiCLIInstalled() {
@@ -94,7 +94,7 @@ struct PrismWorkspacePopover: View {
                     session.activatePiFullPower()
                     onSelect?()
                 } label: {
-                    Label("Permitir editar arquivos (Pi CLI)", systemImage: "pencil")
+                    Label(L("Permitir editar arquivos (Pi CLI)"), systemImage: "pencil")
                 }
                 .buttonStyle(ChatActionButton())
             }
@@ -103,8 +103,8 @@ struct PrismWorkspacePopover: View {
 
     private func chooseFolder() {
         let panel = NSOpenPanel()
-        panel.title = "Escolher a pasta da conversa"
-        panel.prompt = "Usar esta pasta"
+        panel.title = L("Escolher a pasta da conversa")
+        panel.prompt = L("Usar esta pasta")
         panel.canChooseFiles = false
         panel.canChooseDirectories = true
         panel.allowsMultipleSelection = false
@@ -154,7 +154,7 @@ private struct FolderRow: View {
         }
         .buttonStyle(.plain)
         .onHover { hovering in withAnimation(reduceMotion ? nil : MiniBoxTheme.Motion.hover) { isHovering = hovering } }
-        .accessibilityLabel(isPinned ? "Usar a pasta fixada \(name)" : "Usar a pasta \(name)")
-        .miniBoxTooltip(isPinned ? "Pasta fixada · \(path)" : path)
+        .accessibilityLabel(isPinned ? L("Usar a pasta fixada \(name)") : L("Usar a pasta \(name)"))
+        .miniBoxTooltip(isPinned ? L("Pasta fixada · \(path)") : path)
     }
 }

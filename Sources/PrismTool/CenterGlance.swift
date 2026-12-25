@@ -27,6 +27,12 @@ struct CenterGlance: Sendable {
     Responda só 3 linhas. Cada linha: um tipo (TEXTO, DIAGRAMA ou RESPOSTA), um espaço, e o título de 2 a 5 palavras em português, começando com verbo.
     """
 
+    /// The kind of each line is a word that `ideas` reads, so only the title changes.
+    static var titleRule: String {
+        InterfaceLanguage.current == .english
+            ? InterfaceLanguage.current.answerRule + "\nThe first word of each line stays TEXTO, DIAGRAMA or RESPOSTA. The title after it is in English, for example: TEXTO Reply about the deadline"
+            : ""
+    }
     static let liveInstructions = """
     A pessoa está em reunião. Use as falas recentes como fonte principal e a tela como contexto. Sugira 3 ações de texto \
     para fazer agora no chat da reunião, cada uma compreensível só com a transcrição. Priorize perguntas abertas, \
@@ -265,7 +271,7 @@ extension CenterGlance {
                 let (answers, answer) = AsyncStream<(String, Bool)>.makeStream()
                 let asking = Task {
                     let result = try? await MiniBoxAIRunner.shared.complete(
-                        profile: profile, systemPrompt: context == nil ? instructions : liveInstructions,
+                        profile: profile, systemPrompt: (context == nil ? instructions : liveInstructions) + titleRule,
                         userPrompt: glance.evidence(live: context), temperature: 0.2,
                         enableThinking: false, allowCloudFallback: false,
                         privateFallback: remote == nil ? nil : MiniBoxPrivateEndpoint.localSplash(replacing: profile),
@@ -280,7 +286,7 @@ extension CenterGlance {
                     for idea in ideas(text, isComplete: isComplete).dropFirst(shown) {
                         shown += 1
                         log.info("idea \(shown) after \(start.duration(to: .now).description, privacy: .public)")
-                        let detail = context != nil ? "Com a reunião ao vivo" : glance.selection.isEmpty ? "Com o que está em \(glance.app)" : "Com o texto marcado"
+                        let detail = context != nil ? L("Com a reunião ao vivo") : glance.selection.isEmpty ? L("Com o que está em \(glance.app)") : L("Com o texto marcado")
                         stream.yield(MiniBoxCenterAction(
                             id: "idea.\(shown)", title: idea.title, detail: detail, key: Character("\(shown)"),
                             symbol: idea.draws ? "point.3.connected.trianglepath.dotted" : "sparkles", color: .mint, shortcut: "\(shown)"

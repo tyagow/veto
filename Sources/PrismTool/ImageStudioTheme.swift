@@ -302,7 +302,7 @@ struct StudioOptionRow: View {
         Button(action: action) {
             HStack(alignment: .firstTextBaseline, spacing: 8) {
                 Image(systemName: "checkmark").font(.system(size: 9.5, weight: .bold)).foregroundStyle(StudioDusk.accent)
-                    .miniBoxTooltip("Opção selecionada").accessibilityLabel("Opção selecionada")
+                    .miniBoxTooltip(L("Opção selecionada")).accessibilityLabel(L("Opção selecionada"))
                     .opacity(isOn ? 1 : 0).allowsHitTesting(isOn).accessibilityHidden(!isOn)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(title).font(metrics.font(12.5, weight: isOn ? .semibold : .medium)).foregroundStyle(StudioDusk.ink)

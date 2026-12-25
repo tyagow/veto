@@ -9,9 +9,13 @@ struct SearchPeriod: Equatable, Sendable {
 
     private static let months = ["janeiro", "fevereiro", "marco", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"]
     private static let weekdays = ["domingo", "segunda", "terca", "quarta", "quinta", "sexta", "sabado"]
+    /// Only the English interface listens for these. The other phrases have both languages.
+    private static let englishMonths = ["january", "february", "march", "april", "may", "june", "july", "august", "september", "october", "november", "december"]
+    private static let englishWeekdays = ["sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday"]
 
     /// The period, and the query without the words that say it. `query` has no accents and no capital letters.
     static func find(in query: String, now: Date = Date(), calendar base: Calendar = .current) -> (period: SearchPeriod, rest: String)? {
+        let isEnglish = InterfaceLanguage.current == .english
         var calendar = base
         calendar.firstWeekday = 2
         let today = calendar.startOfDay(for: now), tomorrow = calendar.date(byAdding: .day, value: 1, to: today)!
@@ -26,26 +30,30 @@ struct SearchPeriod: Equatable, Sendable {
         }
         func period(_ name: String, _ start: Date, _ end: Date, _ rest: String) -> (SearchPeriod, String) { (SearchPeriod(name: name, days: DateInterval(start: start, end: end)), rest) }
 
-        if let found = match("(?:anteontem|day before yesterday)") { return period("Anteontem", back(2), back(1), found.rest) }
-        if let found = match("(?:ontem|yesterday)") { return period("Ontem", back(1), today, found.rest) }
-        if let found = match("(?:hoje|today)") { return period("Hoje", today, tomorrow, found.rest) }
-        if let found = match("(?:semana passada|ultima semana|last week)") { return period("Semana passada", back(7, from: week), week, found.rest) }
-        if let found = match("(?:n?d?ess?ta? semana|n?d?essa semana|this week)") { return period("Esta semana", week, tomorrow, found.rest) }
-        if let found = match("(?:mes passado|ultimo mes|last month)") { return period("Mês passado", back(1, .month, from: month), month, found.rest) }
-        if let found = match("(?:n?d?este mes|n?d?esse mes|this month)") { return period("Este mês", month, tomorrow, found.rest) }
+        if let found = match("(?:anteontem|day before yesterday)") { return period(L("Anteontem"), back(2), back(1), found.rest) }
+        if let found = match("(?:ontem|yesterday)") { return period(L("Ontem"), back(1), today, found.rest) }
+        if let found = match("(?:hoje|today)") { return period(L("Hoje"), today, tomorrow, found.rest) }
+        if let found = match("(?:semana passada|ultima semana|last week)") { return period(L("Semana passada"), back(7, from: week), week, found.rest) }
+        if let found = match("(?:n?d?ess?ta? semana|n?d?essa semana|this week)") { return period(L("Esta semana"), week, tomorrow, found.rest) }
+        if let found = match("(?:mes passado|ultimo mes|last month)") { return period(L("Mês passado"), back(1, .month, from: month), month, found.rest) }
+        if let found = match("(?:n?d?este mes|n?d?esse mes|this month)") { return period(L("Este mês"), month, tomorrow, found.rest) }
         if let found = match(#"(?:(?:n?os |the )?ultim[oa]s|last) (\d{1,3}) (dias?|semanas?|meses|days?|weeks?|months?)"#), let count = Int(found.text[1]), count > 0 {
-            let unit: (Calendar.Component, String) = found.text[2].hasPrefix("d") ? (.day, "dias") : found.text[2].hasPrefix("m") ? (.month, "meses") : (.weekOfYear, "semanas")
-            return period("Últimos \(count) \(unit.1)", unit.0 == .day ? back(count - 1) : back(count, unit.0), tomorrow, found.rest)
+            let unit: (Calendar.Component, String) = found.text[2].hasPrefix("d") ? (.day, L("dias")) : found.text[2].hasPrefix("m") ? (.month, L("meses")) : (.weekOfYear, L("semanas"))
+            return period(L("Últimos \(count) \(unit.1)"), unit.0 == .day ? back(count - 1) : back(count, unit.0), tomorrow, found.rest)
         }
         // "segunda" alone can be "the second one", so a day of the week needs "na" or "-feira".
         let names = weekdays.joined(separator: "|")
-        if let found = match("(?:(\(names))[- ]feira)") ?? match("(?<=na |no )(\(names))"), let index = weekdays.firstIndex(of: found.text[1]) {
+        if let found = match("(?:(\(names))[- ]feira)") ?? match("(?<=na |no )(\(names))")
+            ?? (isEnglish ? match("(?:(?:on|last) )?(\(Self.englishWeekdays.joined(separator: "|")))") : nil),
+           let index = weekdays.firstIndex(of: found.text[1]) ?? Self.englishWeekdays.firstIndex(of: found.text[1]) {
             let start = back((calendar.component(.weekday, from: today) - 1 - index + 7) % 7)
-            return period(["Domingo", "Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado"][index], start, calendar.date(byAdding: .day, value: 1, to: start)!, found.rest)
+            return period([L("Domingo", use: "day"), L("Segunda", use: "day"), L("Terça", use: "day"), L("Quarta", use: "day"), L("Quinta", use: "day"), L("Sexta", use: "day"), L("Sábado", use: "day")][index], start, calendar.date(byAdding: .day, value: 1, to: start)!, found.rest)
         }
-        if let found = match("(?<=em |de )(\(months.joined(separator: "|")))"), let index = months.firstIndex(of: found.text[1]) {
+        if let found = match("(?<=em |de )(\(months.joined(separator: "|")))")
+            ?? (isEnglish ? match("in (\(Self.englishMonths.joined(separator: "|")))") : nil),
+           let index = months.firstIndex(of: found.text[1]) ?? Self.englishMonths.firstIndex(of: found.text[1]) {
             let start = back((calendar.component(.month, from: now) - 1 - index + 12) % 12, .month, from: month)
-            return period(index == 2 ? "Março" : months[index].capitalized, start, calendar.date(byAdding: .month, value: 1, to: start)!, found.rest)
+            return period(isEnglish ? Self.englishMonths[index].capitalized : index == 2 ? "Março" : months[index].capitalized, start, calendar.date(byAdding: .month, value: 1, to: start)!, found.rest)
         }
         return nil
     }

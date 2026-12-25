@@ -96,7 +96,7 @@ public enum MiniBoxKnowledgeLink {
         let title = (label ?? item.title).filter { !"[]()*`".contains($0) }.split(whereSeparator: \.isWhitespace).joined(separator: " ")
         let short = title.count > 40 ? title.prefix(39).trimmingCharacters(in: .whitespaces) + "…" : title
         let id = item.id.addingPercentEncoding(withAllowedCharacters: .alphanumerics.union(.init(charactersIn: "-._:"))) ?? ""
-        return "[\(short.isEmpty ? "Abrir" : short)](\(scheme):\(id))"
+        return "[\(short.isEmpty ? L("Abrir") : short)](\(scheme):\(id))"
     }
 
     public static func id(from url: URL) -> String? {

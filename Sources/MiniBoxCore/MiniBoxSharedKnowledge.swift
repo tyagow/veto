@@ -72,6 +72,10 @@ public final class MiniBoxKnowledgeGuest {
 
     /// The parts of MiniBox, also while it is closed.
     static let parts = [("radar", "Radar"), ("meetings", "Reuniões"), ("fleet", "Agentes"), ("accounts", "Contas IA")]
+    /// The name above is also the key of the source, and the word that the model answers.
+    private static func shown(_ id: String, _ name: String) -> String {
+        switch id { case "meetings": L("Reuniões"); case "fleet": L("Agentes"); case "accounts": L("Contas IA"); default: name }
+    }
 
     public init(folder: URL = MiniBoxAppLink.standardFolder, center: NotificationCenter = DistributedNotificationCenter.default(), patience: Duration = .seconds(4),
                 isOpen: @escaping @MainActor () -> Bool, show: @escaping @MainActor (String) -> Void) {
@@ -101,7 +105,8 @@ public final class MiniBoxKnowledgeGuest {
 
     private func lines(_ id: String, _ name: String) -> [MiniBoxKnowledgeLine] {
         if let report { return report.parts.first { $0.id == id }?.lines ?? [] }
-        return [MiniBoxKnowledgeLine(isOpen() ? "O MiniBox não respondeu. Não há dados de \(name) agora." : "O MiniBox está fechado. Não há dados de \(name) agora.")]
+        let name = Self.shown(id, name)
+        return [MiniBoxKnowledgeLine(isOpen() ? L("O MiniBox não respondeu. Não há dados de \(name) agora.") : L("O MiniBox está fechado. Não há dados de \(name) agora."))]
     }
 
     public func waiting(in id: String = "radar") async -> Int? {

@@ -16,9 +16,9 @@ public enum MiniBoxVisualDensity: String, CaseIterable, Codable, Sendable {
 
     public var label: String {
         switch self {
-        case .compact: "Compacto"
-        case .balanced: "Equilibrado"
-        case .spacious: "Amplo"
+        case .compact: L("Compacto")
+        case .balanced: L("Equilibrado")
+        case .spacious: L("Amplo", use: "scale")
         case .xl: "XL"
         }
     }

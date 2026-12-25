@@ -57,7 +57,7 @@ cat > "$APP_BUNDLE/Contents/Info.plist" <<EOF
 <plist version="1.0">
 <dict>
     <key>CFBundleDevelopmentRegion</key>
-    <string>pt-BR</string>
+    <string>en</string>
     <key>CFBundleExecutable</key>
     <string>${PRODUCT}</string>
     <key>CFBundleIconFile</key>
@@ -112,6 +112,21 @@ cat > "$APP_BUNDLE/Contents/Info.plist" <<EOF
 </plist>
 EOF
 plutil -lint "$APP_BUNDLE/Contents/Info.plist" >/dev/null
+
+# macOS shows these texts, so they follow the language of the Mac and not the one in the settings of the app.
+# A Mac in Portuguese reads the texts above. Any other Mac reads the English ones, as the interface does.
+mkdir -p "$APP_BUNDLE/Contents/Resources/pt-BR.lproj" "$APP_BUNDLE/Contents/Resources/en.lproj"
+echo "\"CFBundleDisplayName\" = \"${DISPLAY_NAME}\";" > "$APP_BUNDLE/Contents/Resources/pt-BR.lproj/InfoPlist.strings"
+cat > "$APP_BUNDLE/Contents/Resources/en.lproj/InfoPlist.strings" <<EOF
+"CFBundleDisplayName" = "${DISPLAY_NAME}";
+"NSLocalNetworkUsageDescription" = "Veto asks your own AI, which may be on another computer in your network.";
+"NSMicrophoneUsageDescription" = "So you can talk to the Studio and to the Chat. The sound becomes text on this Mac. The live voices, if you turn one on, send the sound to OpenAI or Google.";
+"NSSpeechRecognitionUsageDescription" = "To turn your speech into text on this Mac, with Apple speech recognition.";
+"NSScreenCaptureUsageDescription" = "Veto takes a picture of the screen only when you ask. The AI you chose reads the picture, and an online AI receives it. The history stays on this Mac, and you can turn it off.";
+"NSAppleEventsUsageDescription" = "To read the page of the link you copied, in the browser where you are already signed in. Veto does not see your password.";
+"NSCameraUsageDescription" = "To move the Panel with your hand. The camera works only while the Panel is open, and no picture is kept.";
+EOF
+plutil -lint "$APP_BUNDLE/Contents/Resources/"{pt-BR,en}.lproj/InfoPlist.strings >/dev/null
 
 # Without an identity the signature is ad hoc: macOS asks for the permissions again after each build.
 SIGN_IDENTITY="${VETO_SIGN_IDENTITY:-}"

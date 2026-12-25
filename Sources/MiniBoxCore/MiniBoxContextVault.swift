@@ -14,6 +14,11 @@ public final class MiniBoxContextVault {
     public struct Entry: Identifiable, Codable, Equatable, Sendable {
         public enum Kind: String, Codable, CaseIterable, Sendable {
             case context = "Contexto", persona = "Persona", policy = "Política", skill = "Skill"
+
+            /// The name on the screen. The raw value is saved and goes to the model.
+            public var title: String {
+                switch self { case .context: L("Contexto"); case .persona: "Persona"; case .policy: L("Política"); case .skill: "Skill" }
+            }
         }
         public var id = UUID().uuidString
         public var title: String

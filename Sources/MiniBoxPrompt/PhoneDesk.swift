@@ -114,6 +114,11 @@ public final class PhoneDesk {
         return (input, page.title.isEmpty ? URL(string: link)?.host() ?? "iPhone" : page.title, "Página inteira")
     }
 
+    /// The module of the iPhone has only the Portuguese words.
+    private nonisolated static var noPoints: String {
+        InterfaceLanguage.current == .english ? "It answered with no points." : VetoReaderError.empty.words
+    }
+
     nonisolated static func answer(_ input: VetoInput, keeps: Bool = true, send: @escaping @Sendable (VetoNews) -> Void) async {
         let brain = await PromptBrain.named(input.reader)
         var (input, _, source) = await whole(input)
@@ -127,13 +132,13 @@ public final class PhoneDesk {
         send(VetoNews(source: source, reader: brain.name))
         do {
             let text = input.text
-            let raw = try await brain.complete(VetoPrompt.system, VetoPrompt.user(text: text, link: input.link, hasImage: input.jpeg != nil, ask: input.ask), input.jpeg) { partial in
+            let raw = try await brain.complete(VetoPrompt.system + InterfaceLanguage.current.answerRule, VetoPrompt.user(text: text, link: input.link, hasImage: input.jpeg != nil, ask: input.ask), input.jpeg) { partial in
                 if let essence = VetoEssence.parse(partial)?.grounded(in: text) { send(VetoNews(essence: essence)) }
             }
-            guard let essence = VetoEssence.parse(raw)?.grounded(in: text), !essence.points.isEmpty else { return send(VetoNews(problem: VetoReaderError.empty.words)) }
+            guard let essence = VetoEssence.parse(raw)?.grounded(in: text), !essence.points.isEmpty else { return send(VetoNews(problem: noPoints)) }
             send(VetoNews(essence: essence))
             if keeps { await PhoneReadings.keep(name: PhoneMark.write(essence), text: text, picture: picture) }
-        } catch { send(VetoNews(problem: brain.name + ": " + ((error as? LocalizedError)?.errorDescription ?? "não respondeu."))) }
+        } catch { send(VetoNews(problem: brain.name + ": " + ((error as? LocalizedError)?.errorDescription ?? L("não respondeu.")))) }
     }
 }
 

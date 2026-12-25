@@ -14,6 +14,20 @@ public enum MiniBoxSearchCategory: String, CaseIterable, Identifiable, Sendable 
 
     public var id: String { rawValue }
 
+    /// The name on the screen. The raw value is the same in every language.
+    public var title: String {
+        switch self {
+        case .action: L("Ações")
+        case .prism: "Chat"
+        case .screenshot: L("Capturas")
+        case .ticker: "Radar"
+        case .presentation: L("Apresentações")
+        case .refine: L("Refinados")
+        case .prompt: "Prompts"
+        case .studio: L("Estúdio")
+        }
+    }
+
     public var symbolName: String {
         switch self {
         case .action: return "bolt.fill"
@@ -118,8 +132,8 @@ public final class MiniBoxCommandSearch {
     /// "Letra maior", "Letra menor" and the normal size, in every app that has the bar.
     public func registerTextSize(_ scale: MiniBoxDisplayScale = .shared) {
         let choices: @MainActor () -> [MiniBoxSearchResult] = {
-            let size = scale.preference.readingScale, now = "Agora em \(Int((size * 100).rounded()))%"
-            return [("bigger", "Letra maior", "textformat.size.larger", size + 0.1), ("smaller", "Letra menor", "textformat.size.smaller", size - 0.1), ("normal", "Letra no tamanho normal", "textformat.size", 1)].map { id, title, symbol, next in
+            let size = scale.preference.readingScale, now = L("Agora em \(Int((size * 100).rounded()))%")
+            return [("bigger", L("Letra maior"), "textformat.size.larger", size + 0.1), ("smaller", L("Letra menor"), "textformat.size.smaller", size - 0.1), ("normal", L("Letra no tamanho normal"), "textformat.size", 1)].map { id, title, symbol, next in
                 MiniBoxSearchResult(id: "text.\(id)", title: title, subtitle: now, category: .action, symbolName: symbol, staysOpen: true) {
                     scale.set(readingScale: (next * 100).rounded() / 100)
                 }

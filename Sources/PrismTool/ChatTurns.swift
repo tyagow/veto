@@ -21,11 +21,11 @@ struct PrismThinkingDrawer: View {
                         TimelineView(.periodic(from: .now, by: 0.1)) { time in
                             Circle().fill(calm ? Calm.accentInk.color : prismAccent).frame(width: 7, height: 7)
                                 .opacity(reduceMotion ? 1 : 0.7 + 0.3 * sin(time.date.timeIntervalSinceReferenceDate * 5))
-                            Text("Pensando… (\(seconds(PrismHarnessRunner.elapsedMs(since: turn.thinkingStarted ?? .now))))")
+                            Text(L("Pensando… (\(seconds(PrismHarnessRunner.elapsedMs(since: turn.thinkingStarted ?? .now))))"))
                         }
                     } else {
                         Image(systemName: "sparkles")
-                        Text("Raciocínio · \(seconds(turn.thinkingDurationMs ?? 0)) · \(turn.thinkingText.split(whereSeparator: \.isWhitespace).count) palavras")
+                        Text(L("Raciocínio · \(seconds(turn.thinkingDurationMs ?? 0)) · \(grouped: turn.thinkingText.split(whereSeparator: \.isWhitespace).count) palavras"))
                     }
                     Image(systemName: expanded ? "chevron.up" : "chevron.down").imageScale(.small)
                 }
@@ -68,11 +68,11 @@ struct PrismFollowUp: Identifiable {
     var web = false
     var id: String { title }
 
-    static let essentials = "Só decisões, fatos e riscos"
+    static let essentials = L("Só decisões, fatos e riscos")
     static let all = [
-        PrismFollowUp(title: "Conferir na web", tier: .quickSummary,
+        PrismFollowUp(title: L("Conferir na web"), tier: .quickSummary,
                       prompt: "Verifique e atualize os pontos principais da conversa acima com fontes atuais da web. Destaque o que mudou e cite os links.", web: true),
-        PrismFollowUp(title: "Resumir em 3 pontos", tier: .quickSummary,
+        PrismFollowUp(title: L("Resumir em 3 pontos"), tier: .quickSummary,
                       prompt: "Reduza a resposta acima a no máximo 3 pontos práticos, sem enrolação, no mesmo idioma."),
         PrismFollowUp(title: essentials, tier: .quickSummary, prompt: """
             Strip all LLM fluff, filler, hedging, and preamble. Distill the core signal in the SAME language as the input and return ONLY a single fenced ```json block with this exact schema:
@@ -86,13 +86,13 @@ struct PrismFollowUp: Identifiable {
             ```
             Keep each array to 2–5 crisp, high-signal strings. Use an empty array [] only if genuinely nothing applies.
             """),
-        PrismFollowUp(title: "Lista de tarefas", tier: .quickSummary,
+        PrismFollowUp(title: L("Lista de tarefas"), tier: .quickSummary,
                       prompt: "Extraia as tarefas concretas, os responsáveis (se houver) e as perguntas em aberto como uma lista de verificação curta."),
-        PrismFollowUp(title: "Comparar em uma tabela", tier: .quickSummary,
+        PrismFollowUp(title: L("Comparar em uma tabela"), tier: .quickSummary,
                       prompt: "Compare as opções acima em uma tabela Markdown com critérios claros. Termine com a melhor escolha em uma frase."),
-        PrismFollowUp(title: "Aprofundar", tier: .agentAction,
+        PrismFollowUp(title: L("Aprofundar"), tier: .agentAction,
                       prompt: "Aprofunde a conversa acima: custos escondidos, casos extremos, números concretos e a recomendação prática mais clara."),
-        PrismFollowUp(title: "Traduzir PT ↔ EN", tier: .quickSummary,
+        PrismFollowUp(title: L("Traduzir PT ↔ EN"), tier: .quickSummary,
                       prompt: "Traduza a resposta acima: de português para inglês natural, ou de inglês para português do Brasil natural.")
     ]
 }
@@ -140,7 +140,7 @@ extension ChatView {
                                     .padding(metrics.space(MiniBoxTheme.Space.s2))
                             }
                             .onTapGesture(count: 2) { openVisual(ChatVisualViewer.sourceImageID) }
-                            .miniBoxIconLabel(name: sourceLabel, shortcut: "clique duas vezes para ver em tela cheia")
+                            .miniBoxIconLabel(name: sourceLabel, shortcut: L("clique duas vezes para ver em tela cheia"))
                     }
                     if session.hasOriginalSourceText {
                         Text(verbatim: session.ingested.text).font(metrics.font(.callout)).foregroundStyle(MiniBoxTheme.Obsidian.ink)
@@ -178,16 +178,16 @@ extension ChatView {
                 if session.imageStudio != nil {
                     // The Estúdio's chat talks about the picture; it never triages it like a Radar card.
                     VStack(spacing: metrics.space(12)) {
-                        Text("Pergunte sobre a imagem ou peça uma ideia de edição.").foregroundStyle(MiniBoxTheme.Obsidian.muted)
+                        Text(L("Pergunte sobre a imagem ou peça uma ideia de edição.")).foregroundStyle(MiniBoxTheme.Obsidian.muted)
                             .multilineTextAlignment(.center)
-                        Button("Descrever a imagem") {
+                        Button(L("Descrever a imagem")) {
                             session.run(tier: .quickSummary, instruction: "Descreva esta imagem em poucas frases e diga o que daria para melhorar nela.",
-                                        displayPrompt: "Descrever a imagem")
+                                        displayPrompt: L("Descrever a imagem"))
                         }.buttonStyle(ChatPrimaryButton())
                     }.font(metrics.font(.body)).miniBoxGlassTile(accent: prismAccent)
                 } else if session.ingested.method == "Slack Thread" {
                     VStack(spacing: metrics.space(12)) {
-                        Text("Thread do Slack pronto para conversar").foregroundStyle(MiniBoxTheme.Obsidian.muted)
+                        Text(L("Thread do Slack pronto para conversar")).foregroundStyle(MiniBoxTheme.Obsidian.muted)
                         slackDynamicActionsRow(
                             for: session.sessionID,
                             threads: MiniBoxSlackThreadDisplay.parse(from: session.ingested.text),
@@ -196,8 +196,8 @@ extension ChatView {
                     }.font(metrics.font(.body)).miniBoxGlassTile(accent: prismAccent)
                 } else {
                     VStack(spacing: metrics.space(12)) {
-                        Text("Pronto para ler: " + sourceLabel).foregroundStyle(MiniBoxTheme.Obsidian.muted)
-                        Button("Resumir") { session.run(tier: .quickSummary, includeVault: true, queueIfBusy: true) }.buttonStyle(ChatPrimaryButton())
+                        Text(L("Pronto para ler: ") + sourceLabel).foregroundStyle(MiniBoxTheme.Obsidian.muted)
+                        Button(L("Resumir")) { session.run(tier: .quickSummary, includeVault: true, queueIfBusy: true) }.buttonStyle(ChatPrimaryButton())
                     }.font(metrics.font(.body)).miniBoxGlassTile(accent: prismAccent)
                 }
             }
@@ -247,11 +247,11 @@ extension ChatView {
             // scale (it was font(icon(26)), text × density, 51 pt at 1.44× XL over a 32 pt title).
             Image(systemName: session.isEphemeral ? "theatermasks.fill" : "bubble.left.fill")
                 .font(metrics.font(26)).foregroundStyle(session.isEphemeral ? PrismChatMode.web.color : prismAccent)
-            Text(session.isEphemeral ? "Conversa anônima" : "O que você quer saber?")
+            Text(session.isEphemeral ? L("Conversa anônima") : L("O que você quer saber?"))
                 .font(metrics.font(22, weight: .semibold)).foregroundStyle(MiniBoxTheme.Obsidian.ink).multilineTextAlignment(.center)
             if let folder = session.workspaceDisplayName {
                 // The folder this chat reads, in words, with what the AI may do there.
-                Label("Na pasta \(folder) · \(session.isFullPowerWorkspaceActive ? "pode editar" : "só leitura")", systemImage: "folder.fill")
+                Label(L("Na pasta \(folder) · \(session.isFullPowerWorkspaceActive ? L("pode editar") : L("só leitura"))"), systemImage: "folder.fill")
                     .font(metrics.font(.callout)).foregroundStyle(MiniBoxTheme.Obsidian.muted)
             }
         }
@@ -453,7 +453,7 @@ extension ChatView {
                                 .foregroundStyle(calm ? Calm.tertiary.color : MiniBoxTheme.Obsidian.muted)
                         }
                         .buttonStyle(.plain)
-                        .miniBoxIconLabel(name: "Remover \(attached.label)")
+                        .miniBoxIconLabel(name: L("Remover \(attached.label)"))
                     }
                     .padding(.leading, metrics.space(5))
                     .padding(.trailing, metrics.space(8))
@@ -539,8 +539,8 @@ extension ChatView {
                 }
                 if !loadedAny && !session.ingested.hasImage {
                     ToastHUD.shared.show(
-                        title: "Foto do Slack indisponível",
-                        subtitle: "Confira a permissão files:read do token; analisando o texto",
+                        title: L("Foto do Slack indisponível"),
+                        subtitle: L("Confira a permissão files:read do token; analisando o texto"),
                         symbolName: "photo",
                         accent: MiniBoxTheme.signalAmber
                     )
@@ -601,7 +601,7 @@ extension ChatView {
 
     private func response(_ turn: PrismConversationTurn, isLatest: Bool, plain: Bool) -> some View {
         let segments = turn.segments
-        let showByline = calm && turn.pendingSlackLinks.isEmpty && !turn.slackNeedsSettingsAction && turn.status != "Na fila…"
+        let showByline = calm && turn.pendingSlackLinks.isEmpty && !turn.slackNeedsSettingsAction && turn.status != L("Na fila…")
         return VStack(alignment: .leading, spacing: metrics.space(ChatStyle.Thread.answerGap)) {
             if showByline { CalmChatByline(turn: turn) }
             if let error = turn.error, !turn.isInterrupted {
@@ -618,9 +618,9 @@ extension ChatView {
                     if isStreamingJSON(turn) || turn.steps.last.map({ $0 + "…" }) != turn.status {
                         HStack(spacing: metrics.space(9)) {
                             ProgressView().controlSize(.small)
-                            Text(isStreamingJSON(turn) ? "Separando o que importa…"
-                                 : turn.status == "Na fila…" ? "Na fila — responde assim que a anterior terminar"
-                                 : turn.status.isEmpty ? "Pensando…" : turn.status)
+                            Text(isStreamingJSON(turn) ? L("Separando o que importa…")
+                                 : turn.status == L("Na fila…") ? L("Na fila — responde assim que a anterior terminar")
+                                 : turn.status.isEmpty ? L("Pensando…") : turn.status)
                                 .font(calm ? metrics.font(Calm.caption) : metrics.font(.callout)).foregroundStyle(calm ? Calm.tertiary.color : MiniBoxTheme.Obsidian.muted)
                         }
                     }
@@ -639,7 +639,7 @@ extension ChatView {
                     Text(notice).font(calm ? metrics.font(Calm.caption) : metrics.font(.caption)).foregroundStyle(calm ? Calm.warning.color : MiniBoxTheme.signalAmber)
                         .textSelection(.enabled).fixedSize(horizontal: false, vertical: true)
                 }
-                if turn.isInterrupted { retryButton("Interrompido. Tentar de novo", turn) }
+                if turn.isInterrupted { retryButton(L("Interrompido. Tentar de novo"), turn) }
                 if let history = visualLensHistories[turn.id], !turn.isRunning {
                     MiniBoxVisualCanvasView(
                         spec: history.current.spec,
@@ -659,11 +659,11 @@ extension ChatView {
                             visualLensHistories[turn.id] = updated
                         },
                         onToggleTheater: {
-                            let title = (turn.displayPrompt ?? turn.prompt ?? "Síntese visual")
+                            let title = (turn.displayPrompt ?? turn.prompt ?? L("Síntese visual"))
                                 .trimmingCharacters(in: .whitespacesAndNewlines)
                             MiniBoxVisualTheaterWindowController.shared.open(
                                 sessionKey: turn.id,
-                                title: title.isEmpty ? "Síntese visual" : title,
+                                title: title.isEmpty ? L("Síntese visual") : title,
                                 initialHistory: history,
                                 accent: prismAccent,
                                 scale: metrics,
@@ -671,14 +671,14 @@ extension ChatView {
                                     visualLensHistories[turn.id] = updated
                                 },
                                 onAskFollowUp: { excerpt in
-                                    let quote = "Sobre este trecho: \"\(excerpt)\" — "
+                                    let quote = L("Sobre este trecho: \"\(excerpt)\" — ")
                                     session.commandText = session.commandText.isEmpty ? quote : (session.commandText + "\n" + quote)
                                     isCommandFocused = true
                                 }
                             )
                         },
                         onAskFollowUp: { excerpt in
-                            let quote = "Sobre este trecho: \"\(excerpt)\" — "
+                            let quote = L("Sobre este trecho: \"\(excerpt)\" — ")
                             session.commandText = session.commandText.isEmpty ? quote : (session.commandText + "\n" + quote)
                             isCommandFocused = true
                         }
@@ -695,17 +695,17 @@ extension ChatView {
         let token = MiniBoxTheme.actionToken(for: .destructive)
         let shape = RoundedRectangle(cornerRadius: metrics.corner(MiniBoxTheme.Radius.card), style: .continuous)
         return VStack(alignment: .leading, spacing: metrics.space(8)) {
-            Label("Não consegui responder", systemImage: "exclamationmark.triangle.fill")
+            Label(L("Não consegui responder"), systemImage: "exclamationmark.triangle.fill")
                 .font(metrics.font(.headline)).foregroundStyle(token.foregroundColor)
             Text(message).font(metrics.font(.body)).foregroundStyle(MiniBoxTheme.Obsidian.ink).lineSpacing(3)
                 .textSelection(.enabled).fixedSize(horizontal: false, vertical: true)
             HStack(spacing: metrics.space(8)) {
-                Button { session.retryTurn(turn) } label: { Label("Tentar de novo", systemImage: "arrow.clockwise") }
+                Button { session.retryTurn(turn) } label: { Label(L("Tentar de novo"), systemImage: "arrow.clockwise") }
                     .buttonStyle(ChatPrimaryButton()).disabled(session.isRunning && turn.pendingSlackLinks.isEmpty)
                 if turn.slackNeedsSettingsAction {
-                    Button("Configurar Slack") { MiniBoxSlackTokenStore.requestOpenSettings() }.buttonStyle(ChatActionButton())
+                    Button(L("Configurar Slack")) { MiniBoxSlackTokenStore.requestOpenSettings() }.buttonStyle(ChatActionButton())
                 } else {
-                    Button("Trocar modelo") { window.showModelSwitcherPopover = true }.buttonStyle(ChatActionButton()).help("⌘M")
+                    Button(L("Trocar modelo")) { window.showModelSwitcherPopover = true }.buttonStyle(ChatActionButton()).help("⌘M")
                 }
             }
         }
@@ -724,7 +724,7 @@ extension ChatView {
         VStack(alignment: .leading, spacing: metrics.space(6)) {
             ForEach(Array(turn.steps.enumerated()), id: \.offset) { index, step in
                 let isLive = index == turn.steps.count - 1 && turn.markdown.isEmpty && turn.thinkingText.isEmpty
-                Label(step, systemImage: step.hasPrefix("Lendo") ? "doc.text.magnifyingglass" : "globe.americas.fill")
+                Label(step, systemImage: step.hasPrefix(L("Lendo")) ? "doc.text.magnifyingglass" : "globe.americas.fill")
                     .symbolEffect(.pulse, isActive: isLive && !reduceMotion)
                     .foregroundStyle(calm ? (isLive ? Calm.accentInk.color : Calm.tertiary.color) : (isLive ? PrismChatMode.web.color : MiniBoxTheme.Obsidian.muted))
                     .transition(.move(edge: .leading).combined(with: .opacity))
@@ -738,7 +738,7 @@ extension ChatView {
         var seen = Set<String>()
         let sites = sources.filter { seen.insert($0.domain).inserted }
         return FlowWrapRow(spacing: metrics.space(8), alignment: .leading) {
-            Text("Fontes").foregroundStyle(calm ? Calm.tertiary.color : MiniBoxTheme.Obsidian.muted)
+            Text(L("Fontes")).foregroundStyle(calm ? Calm.tertiary.color : MiniBoxTheme.Obsidian.muted)
             ForEach(sites) { source in
                 Button(source.domain) { if let url = URL(string: source.url) { NSWorkspace.shared.open(url) } }
                     .buttonStyle(ChatPressStyle()).underline().foregroundStyle(calm ? Calm.accentInk.color : MiniBoxTheme.Obsidian.ink).help(source.title + "\n" + source.url)
@@ -751,13 +751,13 @@ extension ChatView {
         let text = turn.deSlopReport?.formattedMarkdown ?? turn.markdown
         let id = turn.id.uuidString
         var actions = [
-            ChatActionItem(id: id + ".copy", symbol: "doc.on.doc", title: "Copiar") { copyText(text, title: "Resposta copiada") }
+            ChatActionItem(id: id + ".copy", symbol: "doc.on.doc", title: L("Copiar")) { copyText(text, title: L("Resposta copiada")) }
         ]
         if isGlassShell || calm {
             actions.append(ChatActionItem(id: id + ".detach", symbol: "rectangle.portrait.and.arrow.right",
-                                          title: "Destacar resposta na mesa") {
+                                          title: L("Destacar resposta na mesa")) {
                 MiniBoxDesktopCard.show(id: turn.id, key: session.isEphemeral ? nil : "minibox.prism.answerFrame",
-                                        title: session.isEphemeral ? "Conversa anônima" : turn.displayPrompt ?? turn.prompt ?? "Chat",
+                                        title: session.isEphemeral ? L("Conversa anônima") : turn.displayPrompt ?? turn.prompt ?? "Chat",
                                         scale: metrics) {
                     if let report = turn.deSlopReport {
                         PrismDeSlopView(report: report)
@@ -769,23 +769,23 @@ extension ChatView {
         }
         // A voice that cannot speak is hidden, never drawn as a dimmed speaker.
         if canListen {
-            actions.append(ChatActionItem(id: id + ".listen", symbol: "speaker.wave.2", title: "Ouvir", color: PrismChatMode.web.color) { listen(text) })
+            actions.append(ChatActionItem(id: id + ".listen", symbol: "speaker.wave.2", title: L("Ouvir"), color: PrismChatMode.web.color) { listen(text) })
         }
-        actions.append(ChatActionItem(id: id + ".diagram", symbol: "wand.and.stars", title: "Ver em diagrama", color: PrismChatMode.visual.color,
+        actions.append(ChatActionItem(id: id + ".diagram", symbol: "wand.and.stars", title: L("Ver em diagrama"), color: PrismChatMode.visual.color,
                                       isDisabled: session.isRunning) { transform(.diagrama, text: text) })
         if text.count >= 140 {
             let isVisualOn = visualLensHistories[turn.id] != nil
             actions.append(.init(
                 id: id + ".lenses",
                 symbol: "square.grid.2x2",
-                title: isVisualOn ? "Ocultar lentes" : "Lentes",
+                title: isVisualOn ? L("Ocultar lentes") : L("Lentes"),
                 color: MiniBoxTheme.signalGreen,
                 isOn: isVisualOn
             ) {
                 if isVisualOn {
                     visualLensHistories.removeValue(forKey: turn.id)
                 } else {
-                    let title = (turn.displayPrompt ?? turn.prompt ?? "Síntese visual").trimmingCharacters(in: .whitespacesAndNewlines)
+                    let title = (turn.displayPrompt ?? turn.prompt ?? L("Síntese visual")).trimmingCharacters(in: .whitespacesAndNewlines)
                     let compiled = VisualSceneCompiler.compileTier0(title: title, body: text)
                     visualLensHistories[turn.id] = VisualSceneReframeHistory(current: compiled)
                 }
@@ -793,22 +793,22 @@ extension ChatView {
         }
         if PrismChatArtifact.isLong(turn) {
             // The whole answer as text on the stage. "Expandir" names only a visual's viewer.
-            actions.append(.init(id: id + ".aside", symbol: "doc.plaintext", title: "Ler em página grande", color: prismAccent,
+            actions.append(.init(id: id + ".aside", symbol: "doc.plaintext", title: L("Ler em página grande"), color: prismAccent,
                                  isOn: session.studioID == .document(turn.id)) { session.studioID = .document(turn.id) })
         }
         actions += [
-            ChatActionItem(id: id + ".retry", symbol: "arrow.clockwise", title: "Refazer", isDisabled: session.isRunning) { session.retryTurn(turn) }
+            ChatActionItem(id: id + ".retry", symbol: "arrow.clockwise", title: L("Refazer"), isDisabled: session.isRunning) { session.retryTurn(turn) }
         ]
         // The Radar belongs to MiniBox. Without it here, a button that does nothing is worse than no button.
         if MiniBoxHandoff.shared.canBroadcastToTicker {
-            actions.append(.init(id: id + ".radar", symbol: "dot.radiowaves.left.and.right", title: "Mandar ao Radar",
+            actions.append(.init(id: id + ".radar", symbol: "dot.radiowaves.left.and.right", title: L("Mandar ao Radar"),
                                  color: MiniBoxTheme.PlaceAccent.radar.color) { sendTakeaway(turn) })
         }
         if !session.isEphemeral {
-            actions.append(.init(id: id + ".memory", symbol: "bookmark", title: "Salvar na memória", color: PrismChatMode.deep.color) {
+            actions.append(.init(id: id + ".memory", symbol: "bookmark", title: L("Salvar na memória"), color: PrismChatMode.deep.color) {
                 guard let snippet = turn.extractMemorySnippet() else { return }
                 session.addMemoryNote(snippet)
-                ToastHUD.shared.show(title: "Salvo na memória", symbolName: "bookmark.fill", accent: prismAccent)
+                ToastHUD.shared.show(title: L("Salvo na memória"), symbolName: "bookmark.fill", accent: prismAccent)
             })
         }
         return actions
@@ -860,7 +860,7 @@ extension ChatView {
             }
             if session.loadedFromCache, isLatest {
                 Button { chat.show(chat.conversation(about: session.ingested, refresh: true), in: window) } label: {
-                    Label("Resposta guardada. Refazer do zero", systemImage: "bolt.fill")
+                    Label(L("Resposta guardada. Refazer do zero"), systemImage: "bolt.fill")
                 }.buttonStyle(ChatActionButton())
             }
         }
@@ -902,7 +902,7 @@ private struct ChatFollowUpMenuButton: View {
         Menu {
             ForEach(items) { item in Button(item.title) { onSelect(item) } }
         } label: {
-            Label("Continuar", systemImage: "arrow.turn.down.right")
+            Label(L("Continuar"), systemImage: "arrow.turn.down.right")
                 .font(metrics.font(.callout).weight(.medium))
                 .foregroundStyle(isHovering ? MiniBoxTheme.Obsidian.ink : restingColor)
                 .padding(.horizontal, metrics.space(8))
@@ -916,9 +916,9 @@ private struct ChatFollowUpMenuButton: View {
         .fixedSize()
         .disabled(isDisabled)
         .opacity(isDisabled ? 0.38 : 1)
-        .help("Uma segunda pergunta sobre esta resposta")
-        .accessibilityLabel("Continuar")
-        .accessibilityHint("Uma segunda pergunta sobre esta resposta")
+        .help(L("Uma segunda pergunta sobre esta resposta"))
+        .accessibilityLabel(L("Continuar"))
+        .accessibilityHint(L("Uma segunda pergunta sobre esta resposta"))
         .onHover { isHovering = $0 }
     }
 }

@@ -4,7 +4,7 @@ import Foundation
 @MainActor
 public final class HistoryPanelWidget: MiniBoxPanelWidget {
     public let id = "historico"
-    public let name = "Histórico"
+    public let name = L("Histórico")
     public let symbol = "clock.arrow.circlepath"
     public let tint = MiniBoxPanelTint.mint
     public let startsHidden: Bool
@@ -33,14 +33,14 @@ public final class HistoryPanelWidget: MiniBoxPanelWidget {
 
     static func content(_ found: [MiniBoxSearchResult], now: Date) -> MiniBoxPanelContent {
         let opened = found.filter { $0.date != nil }.sorted { $0.date! > $1.date! }
-        let today = opened.filter { MiniBoxMoment.group($0.date!, now: now) == "Hoje" }.count
+        let today = opened.filter { MiniBoxMoment.group($0.date!, now: now) == L("Hoje") }.count
         return MiniBoxPanelContent(
-            number: "\(today)", phrase: today == 0 ? "Nada aberto hoje." : PanelText.count(today, "item hoje.", "itens hoje."),
+            number: "\(today)", phrase: today == 0 ? L("Nada aberto hoje.") : PanelText.count(today, L("item hoje."), L("itens hoje.")),
             lines: opened.prefix(12).map { item in
                 let preview = item.preview?()
                 let text = preview.map { preview in ([preview.lead] + preview.points.map { "- \($0)" }).joined(separator: "\n\n") } ?? item.title
-                return MiniBoxPanelLine(id: item.id, title: PanelText.oneLine(item.title), detail: "\(item.category.rawValue) · \(PanelText.ago(item.date!, now: now))", reading: text,
-                                        move: MiniBoxPanelMove(title: "Abrir de novo", symbol: "arrow.up.forward.app", kind: .open(item.perform)))
+                return MiniBoxPanelLine(id: item.id, title: PanelText.oneLine(item.title), detail: "\(item.category.title) · \(PanelText.ago(item.date!, now: now))", reading: text,
+                                        move: MiniBoxPanelMove(title: L("Abrir de novo"), symbol: "arrow.up.forward.app", kind: .open(item.perform)))
             })
     }
 }

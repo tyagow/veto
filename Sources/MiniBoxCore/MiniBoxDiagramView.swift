@@ -101,15 +101,15 @@ public struct MiniBoxDiagramView: View {
             MiniBoxDockItem(id: "lens." + item.rawValue, symbol: item.symbol, title: item.title(for: diagram.kind), color: accent,
                           isOn: lens == item, isExclusive: true) { withAnimation(spring) { chosen = item } }
         }
-        var actions = [MiniBoxDockItem(id: "walk", symbol: "play", title: "Percorrer", hint: "← →", color: MiniBoxTheme.signalAmber,
+        var actions = [MiniBoxDockItem(id: "walk", symbol: "play", title: L("Percorrer"), hint: "← →", color: MiniBoxTheme.signalAmber,
                                      isOn: focus != nil) { if focus == nil { _ = walk(1) } else { select(nil) } }]
-        actions.append(.init(id: "image", symbol: "photo", title: "Copiar imagem", action: copyImage))
+        actions.append(.init(id: "image", symbol: "photo", title: L("Copiar imagem"), action: copyImage))
         // In the viewer the code's copy sits in the viewer's bar, beside "Ver código": one copy on screen.
         if zoom == nil {
-            actions.append(.init(id: "source", symbol: "doc.on.doc", title: "Copiar Mermaid") {
+            actions.append(.init(id: "source", symbol: "doc.on.doc", title: L("Copiar Mermaid")) {
                 NSPasteboard.general.clearContents()
                 NSPasteboard.general.setString(source, forType: .string)
-                ToastHUD.shared.show(title: "Mermaid copiado", symbolName: "doc.on.clipboard", accent: accent)
+                ToastHUD.shared.show(title: L("Mermaid copiado"), symbolName: "doc.on.clipboard", accent: accent)
             })
         }
         return [views, actions]
@@ -192,7 +192,7 @@ public struct MiniBoxDiagramView: View {
             VStack(alignment: .leading, spacing: 3 * metrics.text) {
                 HStack(alignment: .firstTextBaseline, spacing: 5 * metrics.text) {
                     if node.shape != .step {
-                        let kind = node.shape == .decision ? "Decisão" : node.shape == .data ? "Dados" : "Início ou fim"
+                        let kind = node.shape == .decision ? L("Decisão") : node.shape == .data ? L("Dados") : L("Início ou fim")
                         Image(systemName: node.shape == .decision ? "arrow.triangle.branch" : node.shape == .data ? "doc.text" : "circle.circle")
                             .font(metrics.font(10.5, weight: .semibold)).foregroundStyle(tint)
                             .frame(width: 13 * metrics.text)
@@ -259,13 +259,13 @@ public struct MiniBoxDiagramView: View {
         let index = order.firstIndex(of: id) ?? 0
         let label = diagram.nodes.first { $0.id == id }?.label ?? ""
         return HStack(spacing: chrome.space(8)) {
-            arrow("chevron.left", "Anterior", isDisabled: index == 0) { _ = walk(-1) }
-            Text("\(index + 1) de \(order.count)").font(chrome.font(.callout).weight(.semibold)).monospacedDigit()
-            arrow("chevron.right", "Próximo", isDisabled: index == order.count - 1) { _ = walk(1) }
+            arrow("chevron.left", L("Anterior"), isDisabled: index == 0) { _ = walk(-1) }
+            Text(L("\(index + 1) de \(order.count)")).font(chrome.font(.callout).weight(.semibold)).monospacedDigit()
+            arrow("chevron.right", L("Próximo"), isDisabled: index == order.count - 1) { _ = walk(1) }
             Spacer(minLength: 0)
             if let onAsk {
                 // Words only, on the drawn push button: no round pill with an icon and words (§6).
-                Button("Explicar este ponto") { onAsk("Explique “\(label)” deste diagrama, em poucas frases.") }
+                Button(L("Explicar este ponto")) { onAsk(L("Explique “\(label)” deste diagrama, em poucas frases.")) }
                     .buttonStyle(.miniBoxSecondary)
             }
         }
@@ -359,7 +359,7 @@ public struct MiniBoxDiagramView: View {
         guard let image = renderer.nsImage else { return }
         NSPasteboard.general.clearContents()
         NSPasteboard.general.writeObjects([image])
-        ToastHUD.shared.show(title: "Imagem copiada", symbolName: "photo", accent: accent)
+        ToastHUD.shared.show(title: L("Imagem copiada"), symbolName: "photo", accent: accent)
     }
 }
 

@@ -55,6 +55,19 @@ import Testing
         #expect(PresentationAnswer.withoutSecrets("A senha é [Senha do formulário].") == "A senha é [quem tem a senha].")
         #expect(PresentationAnswer.withoutSecrets("Fale com [quem tem a senha] até [data].") == "Fale com [quem tem a senha] até [data].")
         #expect(PresentationAnswer.withoutSecrets("Pode preparar. [Agendar para [data]] e confirme.") == "Pode preparar. [Agendar para data] e confirme.")
+        for gap in ["[password / who has it]", "[the password or who has it]", "[your passcode, who has it]"] {
+            #expect(PresentationAnswer.withoutSecrets("The password is \(gap).") == "The password is [who has it].")
+        }
+        #expect(PresentationAnswer.withoutSecrets("It is [password for the form].") == "It is [quem tem a senha].")
+        #expect(PresentationAnswer.withoutSecrets("Ask [who has the password] by [date].") == "Ask [who has the password] by [date].")
+    }
+
+    @Test func inEnglishAReplyNeverTellsWhatTheReaderDidNotDo() {
+        func claims(_ text: String, _ source: String = "Please open an email and test the links.") -> Bool {
+            PresentationAnswer(to: "Ana", replies: [.init(name: "a", text: text)]).claimsDeeds(besides: source, in: .english)
+        }
+        #expect(claims("I tested the links.") && claims("I've tested the links.") && claims("I’ve already opened it.") && claims("I have run it.") && claims("I ran it."))
+        #expect(!claims("Should I run the migration first?") && !claims("I will test the links.") && !claims("I tested the gate.", "Yesterday I tested the gate."))
     }
 
     @Test func aReplyNeverTellsWhatTheReaderDidNotDo() {

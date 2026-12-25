@@ -150,7 +150,7 @@ public final class SpeechEngine {
         let clean = text.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !clean.isEmpty else { throw AudioBriefGeneratorError.emptyInput }
         let provider = config.voiceProvider
-        guard provider != .macOSNative else { throw NeuralVoiceError.synthesisFailed("Use a leitura do Mac") }
+        guard provider != .macOSNative else { throw NeuralVoiceError.synthesisFailed(L("Use a leitura do Mac")) }
         let voice = config.resolvedVoiceID(for: language)
         let model = config.openAIModel
         let key = "\(provider.rawValue)|\(model)|\(voice)|\(clean)"
@@ -297,7 +297,7 @@ public final class SpeechEngine {
 
             let key = openAIAPIKey?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
             if provider == .openAI, key.isEmpty {
-                fail("Falta a chave da OpenAI. Nada foi lido. Escolha a voz natural em Ajustes › Voz.", generation: activeGen)
+                fail(L("Falta a chave da OpenAI. Nada foi lido. Escolha a voz natural em Ajustes › Voz."), generation: activeGen)
                 return
             }
 
@@ -327,7 +327,7 @@ public final class SpeechEngine {
                 guard let self, !Task.isCancelled, self.generation == activeGen else { return }
                 guard let mp3Data = audio else {
                     let reason = Self.plainReason(failure)
-                    self.fail("A voz \(friendlyName) (\(provider.shortBadge)) não respondeu: \(reason). Nada foi lido com outra voz. Tente de novo ou troque em Ajustes › Voz.", generation: activeGen)
+                    self.fail(L("A voz \(friendlyName) (\(provider.shortBadge)) não respondeu: \(reason). Nada foi lido com outra voz. Tente de novo ou troque em Ajustes › Voz."), generation: activeGen)
                     return
                 }
                 let savedURL = AudioBriefStorage.saveAudioData(mp3Data, languageCode: language, ext: "mp3")
@@ -348,12 +348,12 @@ public final class SpeechEngine {
     /// The reason of a neural failure, in plain Portuguese.
     nonisolated static func plainReason(_ error: Error?) -> String {
         switch error as? NeuralVoiceError {
-        case .edgeTTSUnavailable: return "o programa edge-tts não está neste Mac (instale com brew install uv)"
-        case .missingOpenAIAPIKey: return "falta a chave da OpenAI"
-        case .emptyAudio: return "o áudio veio vazio"
-        case .synthesisFailed(let detail): return "erro \(detail)"
-        case .cancelled: return "a leitura foi cancelada"
-        case .none: return error.map { $0.localizedDescription } ?? "sem resposta"
+        case .edgeTTSUnavailable: return L("o programa edge-tts não está neste Mac (instale com brew install uv)")
+        case .missingOpenAIAPIKey: return L("falta a chave da OpenAI")
+        case .emptyAudio: return L("o áudio veio vazio")
+        case .synthesisFailed(let detail): return L("erro \(detail)")
+        case .cancelled: return L("a leitura foi cancelada")
+        case .none: return error.map { $0.localizedDescription } ?? L("sem resposta")
         }
     }
 
@@ -570,10 +570,10 @@ public final class SpeechEngine {
                 startProgressTimer()
             } else {
                 audioPlayerDelegate.unregister(player: player)
-                fail("O som do Mac não começou a tocar. Nada foi lido com outra voz. Tente de novo.", generation: activeGen)
+                fail(L("O som do Mac não começou a tocar. Nada foi lido com outra voz. Tente de novo."), generation: activeGen)
             }
         } catch {
-            fail("O áudio da voz \(activeVoiceName) veio corrompido. Nada foi lido com outra voz. Tente de novo.", generation: activeGen)
+            fail(L("O áudio da voz \(activeVoiceName) veio corrompido. Nada foi lido com outra voz. Tente de novo."), generation: activeGen)
         }
     }
 

@@ -246,7 +246,7 @@ package final class PresentationStageModel {
         status = .empty
     }
 
-    func showEmpty(_ reason: String = "Marque um texto, ou escolha abaixo de onde ler.") {
+    func showEmpty(_ reason: String = L("Marque um texto, ou escolha abaixo de onde ler.")) {
         beginCapture()
         emptyReason = reason
         status = .empty
@@ -399,7 +399,7 @@ package final class PresentationStageModel {
                 self.partStatus = ""
                 if wasInParts, self.deck.themes.isEmpty {
                     self.show(PresentationDeck())
-                    self.status = .local("Leitura incompleta. Tente de novo ou abra o original.")
+                    self.status = .local(L("Leitura incompleta. Tente de novo ou abra o original."))
                 } else if self.preferences.form == .folha, self.deck.themes.isEmpty, source.lines.count == 1,
                    source.image == nil, case MiniBoxAIRunnerError.emptyResponse = error {
                     self.status = .empty
@@ -433,23 +433,23 @@ package final class PresentationStageModel {
         guard !isOnline, let reviewProfile, preferences.reviewsReadings, preferences.form == .folha, !source.lines.isEmpty else { return }
         guard !source.needsParts || deck.evidenceLines != nil else { return }
         let reviewer = PresentationReview(profile: reviewProfile, source: source, style: readingStyle, evidence: deck.evidenceLines)
-        reviewStatus = deck.evidenceLines == nil ? "Conferindo o original…" : "Conferindo os trechos…"
+        reviewStatus = deck.evidenceLines == nil ? L("Conferindo o original…") : L("Conferindo os trechos…")
         reviewWork = Task { [weak self, work] in
             do {
                 let study = try await reviewer.study()
                 guard self?.request == request, !Task.isCancelled else { return }
-                if study.dependeDeRegistro { self?.reviewStatus = "Pesquisando no MiniBox…" }
+                if study.dependeDeRegistro { self?.reviewStatus = L("Pesquisando no MiniBox…") }
                 let hits = study.dependeDeRegistro ? await PresentationReview.evidence(study.busca) : []
                 await work?.value
                 guard let self, self.request == request, !Task.isCancelled, self.status == .ready else { return }
-                self.reviewStatus = "Comparando as leituras…"
+                self.reviewStatus = L("Comparando as leituras…")
                 let result = try await reviewer.resolve(study, first: self.initialSummary, evidence: hits)
                 guard self.request == request, !Task.isCancelled else { return }
                 self.review = result
-                self.reviewStatus = result.conclusion.isEmpty ? "Leitura revisada" : "Síntese revisada"
+                self.reviewStatus = result.conclusion.isEmpty ? L("Leitura revisada") : L("Síntese revisada")
             } catch {
                 guard self?.request == request, !Task.isCancelled else { return }
-                self?.reviewStatus = "Primeira leitura · revisão indisponível"
+                self?.reviewStatus = L("Primeira leitura · revisão indisponível")
             }
         }
     }
@@ -640,13 +640,13 @@ package final class PresentationStageModel {
     }
 
     static func reason(_ error: Error) -> String {
-        guard let error = error as? MiniBoxAIRunnerError else { return "A IA não respondeu." }
+        guard let error = error as? MiniBoxAIRunnerError else { return L("A IA não respondeu.") }
         return switch error {
-        case .serverUnreachable, .blockedByATS: "Nenhuma das suas IAs respondeu agora. Veja a ordem em Ajustes."
+        case .serverUnreachable, .blockedByATS: L("Nenhuma das suas IAs respondeu agora. Veja a ordem em Ajustes.")
         case .localFailed(let words): words
-        case .emptyResponse: "A IA respondeu, mas sem separar os assuntos."
-        case .httpError(let code, _): "A IA respondeu com o erro \(code)."
-        default: "A IA não respondeu."
+        case .emptyResponse: L("A IA respondeu, mas sem separar os assuntos.")
+        case .httpError(let code, _): L("A IA respondeu com o erro \(code).")
+        default: L("A IA não respondeu.")
         }
     }
 
@@ -726,12 +726,12 @@ package final class PresentationStageModel {
     var copyText: String { reply?.text ?? (isWriting ? "" : deck.list.text) }
 
     var copyTitle: String {
-        if !copyText.isEmpty, copied == copyText { return "Copiado" }
-        if wantsCopy { return "Copio já" }
-        if reply != nil || isWriting { return "Copiar resposta" }
-        return deck.list.isTasks ? "Copiar tarefas" : "Copiar resumo"
+        if !copyText.isEmpty, copied == copyText { return L("Copiado") }
+        if wantsCopy { return L("Copio já") }
+        if reply != nil || isWriting { return L("Copiar resposta") }
+        return deck.list.isTasks ? L("Copiar tarefas") : L("Copiar resumo")
     }
-    static let copyTitles = ["Copiar resposta", "Copiar tarefas", "Copiar resumo", "Copiado", "Copio já"]
+    static let copyTitles = [L("Copiar resposta"), L("Copiar tarefas"), L("Copiar resumo"), L("Copiado"), L("Copio já")]
 
     func finish() {
         guard canFinish, !isAtEnd else { return }
@@ -1072,34 +1072,34 @@ package final class PresentationStageModel {
     var essence: String {
         if !deck.essence.isEmpty { return deck.essence }
         return switch status {
-        case .capturing: "Olhando para você…"
-        case .thinking: "Lendo para você…"
-        case .empty: "Nada para mostrar ainda"
-        case .ready, .local: deck.themes.first?.title ?? "Não achei um assunto neste texto"
+        case .capturing: L("Olhando para você…")
+        case .thinking: L("Lendo para você…")
+        case .empty: L("Nada para mostrar ainda")
+        case .ready, .local: deck.themes.first?.title ?? L("Não achei um assunto neste texto")
         }
     }
 
-    private var cut: String { source?.wasTruncated == true ? " O texto é muito longo: li só a primeira parte." : "" }
+    private var cut: String { source?.wasTruncated == true ? L(" O texto é muito longo: li só a primeira parte.") : "" }
 
     /// What the reader must know about the page itself. Empty when all is well.
     var note: String {
         if case .local(let reason) = status {
             if deck.themes.isEmpty { return reason }
-            return "\(reason) Esta é a divisão do próprio texto, sem interpretação." + cut
+            return L("\(reason) Esta é a divisão do próprio texto, sem interpretação.") + cut
         }
         return cut.trimmingCharacters(in: .whitespaces)
     }
 
     var under: String {
         let count = source?.lines.count ?? 0
-        let what = [count == 0 ? nil : count == 1 ? "1 linha" : "\(count) linhas", source?.image == nil ? nil : "1 imagem"].compactMap { $0 }.joined(separator: " e ")
+        let what = [count == 0 ? nil : count == 1 ? L("1 linha") : L("\(count) linhas"), source?.image == nil ? nil : L("1 imagem")].compactMap { $0 }.joined(separator: L(" e "))
         switch status {
         case .capturing: return ""
         case .thinking:
-            if !partStatus.isEmpty { return "Prévia · " + partStatus }
-            return "\(what) de \(source?.name ?? "").  " + (isOnline ? "Online, com o Claude." : "Você não precisa ler nada agora.")
+            if !partStatus.isEmpty { return L("Prévia · ") + partStatus }
+            return L("\(what) de \(source?.name ?? "").  ") + (isOnline ? L("Online, com o Claude.") : L("Você não precisa ler nada agora."))
         case .empty: return emptyReason
-        case .ready: return "\(what) em \(deck.themes.count == 1 ? "1 assunto" : "\(deck.themes.count) assuntos")." + cut
+        case .ready: return L("\(what) em \(deck.themes.count == 1 ? L("1 assunto") : L("\(deck.themes.count) assuntos")).") + cut
         case .local: return note
         }
     }

@@ -5,13 +5,13 @@ import SwiftUI
 extension PresentationPreferences {
     /// Where the presentation is. It is separate from how the subjects come: every form works in every place.
     package enum Place: String, CaseIterable { case full, window, side, spread
-        package var title: String { switch self { case .full: "Tela cheia"; case .window: "Janela"; case .side: "Ao lado"; case .spread: "Espalhadas" } }
+        package var title: String { switch self { case .full: L("Tela cheia"); case .window: L("Janela"); case .side: L("Ao lado"); case .spread: L("Espalhadas") } }
         package var summary: String {
             switch self {
-            case .full: "Cobre a tela inteira."
-            case .window: "Uma janela. Arraste e mude o tamanho: ela abre do mesmo jeito na próxima vez."
-            case .side: "Uma coluna na borda. O que você estava fazendo continua à vista."
-            case .spread: "Cada assunto na sua própria janela. Elas abrem sozinhas, uma por vez."
+            case .full: L("Cobre a tela inteira.")
+            case .window: L("Uma janela. Arraste e mude o tamanho: ela abre do mesmo jeito na próxima vez.")
+            case .side: L("Uma coluna na borda. O que você estava fazendo continua à vista.")
+            case .spread: L("Cada assunto na sua própria janela. Elas abrem sozinhas, uma por vez.")
             }
         }
         var symbol: String {
@@ -185,8 +185,8 @@ struct PresentationCardView: View {
                 .frame(width: size * 1.6, height: size * 1.6).background(ink, in: Circle()).accessibilityHidden(true)
             Text(card.window.theme.title).font(style.font(size, .semibold)).lineLimit(1).truncationMode(.tail).foregroundStyle(ink).accessibilityAddTraits(.isHeader)
             Spacer(minLength: 4)
-            icon("arrow.up.left.and.arrow.down.right", "Abrir este assunto, com o texto de onde veio", size, ink) { model.openCard(card) }
-            icon("xmark", "Fechar esta janela", size, ink, action: onClose)
+            icon("arrow.up.left.and.arrow.down.right", L("Abrir este assunto, com o texto de onde veio"), size, ink) { model.openCard(card) }
+            icon("xmark", L("Fechar esta janela"), size, ink, action: onClose)
         }
         .padding(.leading, 14).padding(.trailing, 8).padding(.top, 4).frame(height: size * 2.6)
     }

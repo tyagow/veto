@@ -223,11 +223,11 @@ public enum MiniBoxAIEffort: String, CaseIterable, Identifiable, Codable, Sendab
     /// User-facing PT-BR label. Persistence and provider APIs use `rawValue`, never this.
     public var label: String {
         switch self {
-        case .off: return "Direto"
-        case .low: return "Baixo"
-        case .medium: return "Médio"
-        case .high: return "Alto"
-        case .xhigh: return "Máximo"
+        case .off: return L("Direto")
+        case .low: return L("Baixo")
+        case .medium: return L("Médio")
+        case .high: return L("Alto")
+        case .xhigh: return L("Máximo", use: "effort")
         }
     }
 }
@@ -343,7 +343,7 @@ public struct MiniBoxAIProfile: Codable, Equatable, Hashable, Sendable, Identifi
 
     public var badgeLabel: String {
         if isLocalDeepPiAgent {
-            return "Pi Agêntico · \(effort.label)"
+            return L("Pi Agêntico · \(effort.label)")
         }
         if let tier = MiniBoxSplashTier.from(profile: self) {
             return "\(tier.shortBadge) · \(effort.label)"
@@ -396,7 +396,7 @@ public final class MiniBoxAIFallbackStore {
     public nonisolated static let enabledKey = "minibox.ai.fallback.enabled"
     public nonisolated static let profileKey = "minibox.ai.fallback.profile"
     /// The name of the switch in Ajustes. The message of a local AI that failed says the same words.
-    public nonisolated static let title = "Usar a nuvem se a IA local falhar"
+    public nonisolated static let title = L("Usar a nuvem se a IA local falhar")
 
     public var isEnabled: Bool {
         didSet { defaults.set(isEnabled, forKey: Self.enabledKey) }
@@ -450,8 +450,8 @@ public final class MiniBoxAIFallbackStore {
 
     /// What the person reads when a local AI failed and nobody took its place. `canChange`: the switch would help here.
     public nonisolated static func localFailure(_ cause: String, allowsCloud: Bool, canChange: Bool) -> String {
-        "A IA local não respondeu: \(cause.hasSuffix(".") ? cause : cause + ".")"
-            + (allowsCloud ? "" : " O texto não foi para a nuvem." + (canChange ? " Para permitir, ligue “\(title)” em Ajustes › IA." : ""))
+        L("A IA local não respondeu: \(cause.hasSuffix(".") ? cause : cause + ".")")
+            + (allowsCloud ? "" : L(" O texto não foi para a nuvem.") + (canChange ? L(" Para permitir, ligue “\(title)” em Ajustes › IA.") : ""))
     }
 
     /// Respect the configured destination and the cloud switch, including accounts with no API key.
@@ -577,10 +577,10 @@ public enum MiniBoxPrivateEndpoint {
         from profile: MiniBoxAIProfile, to local: MiniBoxAIProfile, after failure: MiniBoxAIRunnerError?
     ) async -> String {
         // An ATS block is a MiniBox packaging fault. Never report it as an offline server.
-        let state = if case .blockedByATS? = failure { "bloqueado pelo macOS (ATS -1022)" } else { "indisponível" }
+        let state = if case .blockedByATS? = failure { L("bloqueado pelo macOS (ATS -1022)") } else { L("indisponível") }
         let from = MiniBoxAIOrder.name(of: profile), to = MiniBoxAIOrder.name(of: local)
         // Two servers of the same Mac: the model tells them apart.
-        return "\(from == to ? MiniBoxAIProfile.shortName(profile.model) : from) \(state) → usando \(to)"
+        return L("\(from == to ? MiniBoxAIProfile.shortName(profile.model) : from) \(state) → usando \(to)")
     }
 
     /// Cloud candidate after both private servers failed. Respects the user's global fallback switch.
@@ -680,14 +680,14 @@ public enum MiniBoxAIRunnerError: Error, LocalizedError, Sendable {
     package static func checkAnthropicEvent(_ event: [String: Any]) throws {
         let type = event["type"] as? String
         if type == "error" {
-            throw Self.incompleteResponse("A API do Claude interrompeu a transmissão.")
+            throw Self.incompleteResponse(L("A API do Claude interrompeu a transmissão."))
         }
         guard type == "message_delta", let delta = event["delta"] as? [String: Any] else { return }
         switch delta["stop_reason"] as? String {
         case "max_tokens", "model_context_window_exceeded":
-            throw Self.incompleteResponse("O Claude atingiu o limite de saída. Peça uma resposta mais curta ou divida o pedido.")
+            throw Self.incompleteResponse(L("O Claude atingiu o limite de saída. Peça uma resposta mais curta ou divida o pedido."))
         case "refusal":
-            throw Self.incompleteResponse("O Claude recusou o pedido.")
+            throw Self.incompleteResponse(L("O Claude recusou o pedido."))
         default: break
         }
     }
@@ -707,7 +707,7 @@ public enum MiniBoxAIRunnerError: Error, LocalizedError, Sendable {
         case .processFailed(let code, let stderr):
             return "Harness exited with code \(code): \(stderr.prefix(240))"
         case .incompleteResponse(let reason):
-            return "Resposta incompleta. \(reason)"
+            return L("Resposta incompleta. \(reason)")
         case .localFailed(let message):
             return message
         case .emptyResponse:
@@ -921,7 +921,7 @@ public actor MiniBoxAIRunner {
     ) async throws -> MiniBoxAIChatResult {
         if !allowCloudFallback {
             for candidate in [profile, privateFallback].compactMap({ $0 }) where !MiniBoxPrivateEndpoint.isPrivate(candidate) {
-                throw MiniBoxAIRunnerError.serverUnreachable("\(candidate.backend.shortName) (somente servidores privados)")
+                throw MiniBoxAIRunnerError.serverUnreachable(L("\(candidate.backend.shortName) (somente servidores privados)"))
             }
         }
         do {
@@ -1048,7 +1048,7 @@ public actor MiniBoxAIRunner {
             }
         }
         if !splash, MiniBoxPrivateEndpoint.isPrivate(effective), acceptsSplashModel?(effective.model) == false {
-            throw MiniBoxAIRunnerError.serverUnreachable("\(effective.resolvedEndpointURL) (modelo não aceito)")
+            throw MiniBoxAIRunnerError.serverUnreachable(L("\(effective.resolvedEndpointURL) (modelo não aceito)"))
         }
 
         let startTime = ContinuousClock.now
@@ -1094,7 +1094,7 @@ public actor MiniBoxAIRunner {
             )
 
         case .codexCLI, .claudeCLI, .geminiCLI, .cursorCLI, .antigravityCLI, .piCLI:
-            onStatus?("Usando \(effective.backend.shortName) via CLI…")
+            onStatus?(L("Usando \(effective.backend.shortName) via CLI…"))
             (raw, ttftMs) = try await MiniBoxCLI.complete(effective, system: systemPrompt, prompt: userPrompt,
                                                            onPartial: MiniBoxTokenMeter.watching(onPartial, report: MiniBoxTokenPulse.sender))
 
@@ -1397,7 +1397,7 @@ public actor MiniBoxAIRunner {
 
         let result = try await CLIProcess("/bin/zsh").run(["-lc", command], input: prompt,
                                                              timeout: profile.timeoutSeconds, environment: env)
-        guard result.code == 0 else { throw MiniBoxAIRunnerError.processFailed(result.code, "Comando personalizado") }
+        guard result.code == 0 else { throw MiniBoxAIRunnerError.processFailed(result.code, L("Comando personalizado")) }
         onPartial?(Self.stripThinkBlocks(result.text))
         return (result.text, Self.elapsedMs(since: startTime))
     }

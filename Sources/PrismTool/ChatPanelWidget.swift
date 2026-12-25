@@ -46,9 +46,9 @@ public final class ChatPanelWidget: MiniBoxPanelWidget {
     public func content() -> MiniBoxPanelContent {
         let chat = chat
         if let outside, !outside.isThere() {
-            return MiniBoxPanelContent(number: "–", phrase: "O Chat está no Veto.", note: "Instale o Veto neste Mac para conversar.", lines: [])
+            return MiniBoxPanelContent(number: "–", phrase: L("O Chat está no Veto."), note: L("Instale o Veto neste Mac para conversar."), lines: [])
         }
-        guard chat != nil || outside != nil else { return MiniBoxPanelContent(number: "–", phrase: "O Chat está desligado.", note: "Liga em Ajustes.", lines: []) }
+        guard chat != nil || outside != nil else { return MiniBoxPanelContent(number: "–", phrase: L("O Chat está desligado."), note: L("Liga em Ajustes."), lines: []) }
         let store = PrismSessionStore.shared
         let recent = store.index.filter { $0.turnCount > 0 && $0.id != asked }.sorted { $0.updatedAt > $1.updatedAt }
         let talks = recent.prefix(5).map { summary in
@@ -77,19 +77,19 @@ public final class ChatPanelWidget: MiniBoxPanelWidget {
                         open: @escaping @MainActor (UUID) -> Void = { _ in }) -> MiniBoxPanelContent {
         let isWriting = current.last?.isRunning == true
         let first = MiniBoxPanelLine(
-            id: "nova", title: current.isEmpty ? "Nova pergunta" : PanelText.oneLine(current[current.count - 1].question),
-            detail: current.isEmpty ? (answersHere ? "Fale ou escreva" : "Fale ou escreva. A resposta abre no Veto") : isWriting ? "Respondendo…" : "Resposta pronta",
-            reading: current.isEmpty ? "Segura a pinça para falar, ou escreve aqui embaixo. Antes de enviar, o painel mostra o que ouviu." : text(of: current),
-            move: MiniBoxPanelMove(title: "Falar", symbol: "mic.fill", kind: .write(hint: "Escreva a pergunta e aperte Enter", send: ask))
+            id: "nova", title: current.isEmpty ? L("Nova pergunta") : PanelText.oneLine(current[current.count - 1].question),
+            detail: current.isEmpty ? (answersHere ? L("Fale ou escreva") : L("Fale ou escreva. A resposta abre no Veto")) : isWriting ? L("Respondendo…") : L("Resposta pronta"),
+            reading: current.isEmpty ? L("Segura a pinça para falar, ou escreve aqui embaixo. Antes de enviar, o painel mostra o que ouviu.") : text(of: current),
+            move: MiniBoxPanelMove(title: L("Falar"), symbol: "mic.fill", kind: .write(hint: L("Escreva a pergunta e aperte Enter"), send: ask))
         )
         return MiniBoxPanelContent(
             number: "\(today)",
-            phrase: isWriting ? "Respondendo agora." : today == 0 ? "Pergunta o que quiser." : PanelText.count(today, "conversa hoje.", "conversas hoje."),
-            note: talks.first.map { "A última: \(PanelText.oneLine($0.title, limit: 70))" } ?? "Nenhuma conversa guardada.",
+            phrase: isWriting ? L("Respondendo agora.") : today == 0 ? L("Pergunta o que quiser.") : PanelText.count(today, L("conversa hoje."), L("conversas hoje.")),
+            note: talks.first.map { L("A última: \(PanelText.oneLine($0.title, limit: 70))") } ?? L("Nenhuma conversa guardada."),
             lines: [first] + talks.map { talk in
                 MiniBoxPanelLine(id: talk.id.uuidString, title: PanelText.oneLine(talk.title), detail: PanelText.ago(talk.updatedAt, now: now),
                                  reading: text(of: talk.turns),
-                                 move: MiniBoxPanelMove(title: answersHere ? "Abrir no Chat" : "Abrir no Veto", symbol: "arrow.up.forward.app", kind: .open { open(talk.id) }))
+                                 move: MiniBoxPanelMove(title: answersHere ? L("Abrir no Chat") : L("Abrir no Veto"), symbol: "arrow.up.forward.app", kind: .open { open(talk.id) }))
             }
         )
     }
@@ -97,7 +97,7 @@ public final class ChatPanelWidget: MiniBoxPanelWidget {
     /// The last answer first: it is the one to read. The older ones come below.
     private static func text(of turns: [PrismPanelTurn]) -> String {
         turns.reversed().map { turn in
-            let answer = turn.problem.map { "Não respondeu: \($0)" } ?? (turn.answer.isEmpty && turn.isRunning ? "…" : turn.answer)
+            let answer = turn.problem.map { L("Não respondeu: \($0)") } ?? (turn.answer.isEmpty && turn.isRunning ? "…" : turn.answer)
             return turn.question.isEmpty ? answer : "**\(PanelText.oneLine(turn.question, limit: 400))**\n\n\(answer)"
         }.joined(separator: "\n\n---\n\n")
     }

@@ -72,14 +72,14 @@ public struct MiniBoxReading: Codable, Equatable, Sendable {
     /// Builds the private-filter system prompt including any active user or learned filter rules.
     /// Open decisions waiting for the user are never hidden by any rule.
     public static func instructions(with rules: [MiniBoxFilterRule]) -> String {
-        guard !rules.isEmpty else { return instructions }
+        guard !rules.isEmpty else { return instructions + InterfaceLanguage.current.answerRule }
         let lines = rules.prefix(20).map { rule -> String in
             let prefix = rule.kind == .show
                 ? "SEMPRE MOSTRAR (veredito \"saber\" ou \"precisa\")"
                 : "FILTRAR COMO RUÍDO (veredito \"ruido\", salvo se houver pergunta aberta ou falha grave)"
             return "- \(prefix): \(rule.text)"
         }.joined(separator: "\n")
-        return instructions + "\n\nREGRAS PESSOAIS DO USUÁRIO (respeite sempre; nunca esconda uma pergunta aberta esperando resposta dele):\n" + lines
+        return instructions + "\n\nREGRAS PESSOAIS DO USUÁRIO (respeite sempre; nunca esconda uma pergunta aberta esperando resposta dele):\n" + lines + InterfaceLanguage.current.answerRule
     }
 
     /// Returns nil for anything that is not a complete, usable answer. The caller then shows the original.
@@ -110,11 +110,15 @@ public struct MiniBoxReading: Codable, Equatable, Sendable {
                      facts: facts, quote: quote, presentation: presentation, isPartial: isPartial)
     }
 
+    private static let englishOwn = ["his decision", "her decision", "their decision", "your decision", "his approval", "their approval", "your approval",
+                                     "his preference", "their preference", "your preference", "the user"]
+
     /// A small model sometimes lists the user's own decision as a missing fact. Only the user can give that, so nobody must ask for it.
     static func isHisOwn(_ gap: String) -> Bool {
         let plain = gap.folding(options: [.diacriticInsensitive, .caseInsensitive], locale: nil).lowercased()
         return ["decisao", "preferencia", "aprovacao", "autorizacao", "confirmacao de que", "validacao de que", "se ele ", "se voce ", "que ele ",
                 "do usuario", "o usuario"].contains(where: plain.contains)
+            || InterfaceLanguage.current == .english && englishOwn.contains(where: plain.contains)
     }
 
     private static func text(_ value: Any?) -> String {
@@ -163,7 +167,7 @@ public struct MiniBoxFilterRule: Identifiable, Codable, Equatable, Sendable {
         self.createdAt = createdAt
     }
 
-    public var kindLabel: String { kind == .show ? "Sempre mostrar" : "Filtrar" }
+    public var kindLabel: String { kind == .show ? L("Sempre mostrar") : L("Filtrar") }
 }
 
 /// Measures the north-star quality metric locally: how many of every 10 shown items were actually used.
@@ -203,13 +207,13 @@ public struct MiniBoxFilterStats: Codable, Equatable, Sendable {
 
     public var summarySentence: String {
         if let score = usedOutOfTen {
-            let formatted = String(format: "%.1f", score).replacingOccurrences(of: ".", with: ",")
-            let filtered = filteredCount == 1 ? "1 ruído cortado" : "\(filteredCount) ruídos cortados"
-            return "\(formatted) de cada 10 mostrados foram usados · \(filtered) · meta 7/10"
+            let formatted = String(format: "%.1f", score).replacingOccurrences(of: ".", with: InterfaceLanguage.current == .english ? "." : ",")
+            let filtered = filteredCount == 1 ? L("1 ruído cortado") : L("\(filteredCount) ruídos cortados")
+            return L("\(formatted) de cada 10 mostrados foram usados · \(filtered) · meta 7/10")
         }
         let evaluated = shownIDs.count + filteredCount
-        if evaluated == 0 { return "Ainda medindo com o uso. Meta: 7 de cada 10 mostrados usados." }
-        let countLabel = evaluated == 1 ? "1 mensagem avaliada" : "\(evaluated) mensagens avaliadas"
-        return "Medindo (\(countLabel) até agora). Meta: 7 de cada 10."
+        if evaluated == 0 { return L("Ainda medindo com o uso. Meta: 7 de cada 10 mostrados usados.") }
+        let countLabel = evaluated == 1 ? L("1 mensagem avaliada") : L("\(evaluated) mensagens avaliadas")
+        return L("Medindo (\(countLabel) até agora). Meta: 7 de cada 10.")
     }
 }

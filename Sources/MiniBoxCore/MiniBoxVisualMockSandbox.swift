@@ -317,6 +317,10 @@ public struct MiniBoxVisualMockReviewView: View {
     private var canvasColor: Color { isGlass ? MiniBoxTheme.GlassShell.tintSRGB.color.opacity(0.22) : Color(red: 11/255, green: 13/255, blue: 18/255) }
     private var muted: Color { isGlass ? Color.white.opacity(0.84) : Color(red: 163/255, green: 172/255, blue: 188/255) }
     private nonisolated static let categories = ["Layout", "Texto", "Fluxo", "Visual"]
+    /// The word on the screen. The one in `categories` is saved in the comment and goes to the agent.
+    private nonisolated static func title(_ category: String) -> String {
+        switch category { case "Texto": L("Texto"); case "Fluxo": L("Fluxo"); default: category }
+    }
 
     public init(mock: MiniBoxVisualMock, selectedVariantID: Binding<String>, pins: Binding<[MiniBoxVisualPin]>,
                 isStageMode: Bool = false, onToggleTheater: (() -> Void)? = nil, allowsViewer: Bool = true) {
@@ -503,7 +507,7 @@ public struct MiniBoxVisualMockReviewView: View {
                     }
                     .contentShape(Capsule())
                 }
-                .accessibilityLabel("\(key) \(label), \(count) comentários")
+                .accessibilityLabel(L("\(key) \(label), \(count) comentários"))
                 .accessibilityAddTraits(active ? .isSelected : [])
                 .help("\(key) · \(label)")
             }
@@ -522,7 +526,7 @@ public struct MiniBoxVisualMockReviewView: View {
                         showAll = !active
                     }
                 } label: {
-                    Label(comparison.map { "Comparar \(letter(selected.id)) × \(letter($0.id))" } ?? "Comparar", systemImage: "rectangle.split.2x1")
+                    Label(comparison.map { L("Comparar \(letter(selected.id)) × \(letter($0.id))") } ?? L("Comparar"), systemImage: "rectangle.split.2x1")
                         .padding(.horizontal, 10).frame(minHeight: scale.controlHeight(30))
                         .foregroundStyle(active ? selectedInk : neutral.foregroundColor)
                         .background(active ? selection : inset, in: Capsule())
@@ -532,8 +536,8 @@ public struct MiniBoxVisualMockReviewView: View {
             }
             if mock.allowPins {
                 HStack(spacing: 0) {
-                    tool("Comentar", "bubble.left.and.text.bubble.right", active: commenting) { commenting = true }
-                    tool("Rolar", "hand.raised", active: !commenting) { commenting = false }
+                    tool(L("Comentar"), "bubble.left.and.text.bubble.right", active: commenting) { commenting = true }
+                    tool(L("Rolar"), "hand.raised", active: !commenting) { commenting = false }
                 }
                 .background(canvasColor, in: Capsule())
             }
@@ -541,7 +545,7 @@ public struct MiniBoxVisualMockReviewView: View {
                 zoomControls(zoom)
             } else {
                 HStack(spacing: 0) {
-                    tool("Ajustar", "arrow.down.right.and.arrow.up.left", active: fit) { fit = true }
+                    tool(L("Ajustar"), "arrow.down.right.and.arrow.up.left", active: fit) { fit = true }
                     Button("100%") { fit = false }
                         .padding(.horizontal, 7).frame(minHeight: scale.controlHeight(30))
                         .foregroundStyle(fit ? neutral.foregroundColor : selectedInk)
@@ -551,10 +555,10 @@ public struct MiniBoxVisualMockReviewView: View {
                 .background(canvasColor, in: Capsule())
             }
             if let onCloseViewer {
-                tool("Fechar", "xmark", shortcut: "Esc", action: onCloseViewer)
+                tool(L("Fechar"), "xmark", shortcut: "Esc", action: onCloseViewer)
             }
             if let onToggleTheater {
-                tool("Alternar tela cheia", "arrow.up.left.and.arrow.down.right", action: onToggleTheater)
+                tool(L("Alternar tela cheia"), "arrow.up.left.and.arrow.down.right", action: onToggleTheater)
             }
         }
         .font(scale.font(11.5, weight: .semibold)).fixedSize()
@@ -580,17 +584,17 @@ public struct MiniBoxVisualMockReviewView: View {
     private func zoomControls(_ zoom: MiniBoxVisualZoomModel) -> some View {
         let motion = self.motion
         return HStack(spacing: 0) {
-            tool("Diminuir", "minus.magnifyingglass", shortcut: "⌘−", disabled: !zoom.canZoomOut) { withAnimation(motion) { zoom.zoomOut() } }
+            tool(L("Diminuir"), "minus.magnifyingglass", shortcut: "⌘−", disabled: !zoom.canZoomOut) { withAnimation(motion) { zoom.zoomOut() } }
             Button { withAnimation(motion) { zoom.set(1) } } label: {
                 Text(zoom.percentLabel).monospacedDigit()
                     .frame(minWidth: scale.controlHeight(52), minHeight: scale.controlHeight(30))
                     .contentShape(Capsule())
             }
             .buttonStyle(.plain)
-            .miniBoxIconLabel(name: "Tamanho real (100%)", shortcut: "duplo clique", side: .bottom)
+            .miniBoxIconLabel(name: L("Tamanho real (100%)"), shortcut: L("duplo clique"), side: .bottom)
             .accessibilityLabel("Zoom \(zoom.percentLabel)")
-            tool("Aumentar", "plus.magnifyingglass", shortcut: "⌘+", disabled: !zoom.canZoomIn) { withAnimation(motion) { zoom.zoomIn() } }
-            tool("Ajustar à tela", "arrow.down.right.and.arrow.up.left", active: zoom.isFit, shortcut: "⌘0") {
+            tool(L("Aumentar"), "plus.magnifyingglass", shortcut: "⌘+", disabled: !zoom.canZoomIn) { withAnimation(motion) { zoom.zoomIn() } }
+            tool(L("Ajustar à tela"), "arrow.down.right.and.arrow.up.left", active: zoom.isFit, shortcut: "⌘0") {
                 withAnimation(motion) { zoom.fit() }
             }
         }
@@ -669,7 +673,7 @@ public struct MiniBoxVisualMockReviewView: View {
                                 .background(active ? positive.backgroundColor : inset, in: Circle())
                         }
                         .accessibilityAddTraits(active ? .isSelected : [])
-                        .help(variant.id == selected.id ? "Trocar lados" : "Comparar com \(variant.label)")
+                        .help(variant.id == selected.id ? L("Trocar lados") : L("Comparar com \(variant.label)"))
                     }
                 }
                 .frame(maxWidth: .infinity)
@@ -900,7 +904,7 @@ public struct MiniBoxVisualMockReviewView: View {
                     .shadow(color: .black.opacity(0.32), radius: 4, y: 2)
                     .animation(reduceMotion ? nil : MiniBoxTheme.hoverAnimation, value: active)
             }
-            .miniBoxIconLabel(name: "Editar comentário \(pin.number)").accessibilityValue(pin.note)
+            .miniBoxIconLabel(name: L("Editar comentário \(pin.number)")).accessibilityValue(pin.note)
             .focused($focusedBadge, equals: pin.id)
             .onHover { hover(pin, $0) }
             .popover(isPresented: Binding(
@@ -926,14 +930,14 @@ public struct MiniBoxVisualMockReviewView: View {
 
     private var commentRail: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("Comentários · \(comments.count)").font(scale.font(.headline))
+            Text(L("Comentários · \(comments.count)")).font(scale.font(.headline))
             if canCompare {
                 HStack(spacing: 2) {
                     ForEach([false, true], id: \.self) { all in
                         Button {
                             withAnimation(motion) { showAll = all }
                         } label: {
-                            Text(all ? "Todas" : "Desta opção").font(scale.font(11, weight: .semibold))
+                            Text(all ? L("Todas") : L("Desta opção")).font(scale.font(11, weight: .semibold))
                                 .padding(.horizontal, 10).frame(minHeight: scale.controlHeight(28))
                                 .foregroundStyle(all == showAll ? neutral.foregroundColor : muted)
                                 .background(all == showAll ? neutral.backgroundColor : Color.clear, in: Capsule())
@@ -946,7 +950,7 @@ public struct MiniBoxVisualMockReviewView: View {
             if comments.isEmpty {
                 VStack(spacing: 10) {
                     Image(systemName: "plus.bubble").font(scale.font(22)).foregroundStyle(positive.foregroundColor)
-                    Text("Clique em qualquer ponto do protótipo para fixar um comentário #1")
+                    Text(L("Clique em qualquer ponto do protótipo para fixar um comentário #1"))
                         .foregroundStyle(muted).multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
                 }
                 .padding(12).frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -985,7 +989,7 @@ public struct MiniBoxVisualMockReviewView: View {
                         Text(letter(pin.variantID)).font(scale.font(11, weight: .bold)).foregroundStyle(muted)
                     }
                     if let tag = parsed.category {
-                        Text(rail ? tag : "[\(tag)]").font(scale.font(10.5, weight: .semibold)).foregroundStyle(positive.foregroundColor)
+                        Text(rail ? Self.title(tag) : "[\(Self.title(tag))]").font(scale.font(10.5, weight: .semibold)).foregroundStyle(positive.foregroundColor)
                             .padding(.horizontal, 7).padding(.vertical, 3).background(positive.backgroundColor, in: Capsule())
                     }
                 }
@@ -1011,7 +1015,7 @@ public struct MiniBoxVisualMockReviewView: View {
             Image(systemName: "trash").frame(width: 28, height: 28)
                 .foregroundStyle(coral.foregroundColor).contentShape(Rectangle())
         }
-        .miniBoxIconLabel(name: "Excluir comentário \(pin.number)")
+        .miniBoxIconLabel(name: L("Excluir comentário \(pin.number)"))
     }
 
     private func composer(_ pin: MiniBoxVisualPin) -> some View {
@@ -1033,7 +1037,7 @@ public struct MiniBoxVisualMockReviewView: View {
                         note = (active ? "" : "[\(tag)] ") + parsed.body
                         focused = true
                     } label: {
-                        Text(tag).font(scale.font(11, weight: .semibold))
+                        Text(Self.title(tag)).font(scale.font(11, weight: .semibold))
                             .padding(.horizontal, 9).frame(minHeight: scale.controlHeight(28))
                             .foregroundStyle(active ? positive.foregroundColor : neutral.foregroundColor)
                             .background(active ? positive.backgroundColor : inset, in: Capsule())
@@ -1041,16 +1045,16 @@ public struct MiniBoxVisualMockReviewView: View {
                     .accessibilityAddTraits(active ? .isSelected : [])
                 }
             }
-            TextField("O que ajustar aqui?", text: $note)
+            TextField(L("O que ajustar aqui?"), text: $note)
                 .textFieldStyle(.plain).font(scale.font(.body)).focused($focused)
                 .padding(10).background(canvasColor, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
                 .overlay { RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(focused ? positive.borderColor : neutral.borderColor) }
                 .onSubmit { save(pin) }
             HStack(spacing: 12) {
                 Spacer()
-                Button("Cancelar") { editing = nil }.keyboardShortcut(.cancelAction)
+                Button(L("Cancelar")) { editing = nil }.keyboardShortcut(.cancelAction)
                 Button { save(pin) } label: {
-                    Label("Salvar", systemImage: "return").font(scale.font(12, weight: .semibold))
+                    Label(L("Salvar"), systemImage: "return").font(scale.font(12, weight: .semibold))
                         .padding(.horizontal, 12).frame(minHeight: scale.controlHeight(30))
                         .foregroundStyle(empty ? muted : mint.foregroundColor)
                         .background(empty ? inset : mint.backgroundColor, in: Capsule())
@@ -1111,7 +1115,7 @@ private struct MockImage<Annotations: View>: View {
                     .frame(width: rendered.width, height: rendered.height)
                     .overlay { annotations(rendered) }
             } else if failed {
-                Text("Imagem indisponível")
+                Text(L("Imagem indisponível"))
             } else {
                 Color.clear
             }

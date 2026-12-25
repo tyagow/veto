@@ -287,11 +287,11 @@ public enum PrismSessionFilter: String, CaseIterable, Identifiable, Sendable {
 
     public var title: String {
         switch self {
-        case .all: return "Tudo"
-        case .chat: return "Conversa"
+        case .all: return L("Tudo")
+        case .chat: return L("Conversa")
         case .youtube: return "YouTube"
-        case .transcript: return "Transcrição"
-        case .screenshot: return "Imagem"
+        case .transcript: return L("Transcrição")
+        case .screenshot: return L("Imagem")
         }
     }
 
@@ -728,7 +728,7 @@ public struct PrismSessionRecord: Identifiable, Codable, Equatable, Sendable {
                 return line
             }
         }
-        return hasImage ? "Imagem · \(sourceAppName)" : "Nota · \(sourceAppName)"
+        return hasImage ? L("Imagem · \(sourceAppName)") : L("Nota · \(sourceAppName)")
     }
 }
 
@@ -1050,8 +1050,8 @@ public final class PrismSessionStore {
         \(details)
         """
         let turn = PrismStoredTurn(
-            prompt: "Resumir para o Radar (#\(channel) · \(ttlMinutes) min)",
-            displayPrompt: "Mandado ao Radar · #\(channel)",
+            prompt: L("Resumir para o Radar (#\(channel) · \(ttlMinutes) min)"),
+            displayPrompt: L("Mandado ao Radar · #\(channel)"),
             markdown: formattedMarkdown,
             metrics: "Radar · \(ttlMinutes) min",
             tier: .quickSummary

@@ -48,7 +48,7 @@ struct CalmCenterTab: View {
                     }
                 case .decisions(let count):
                     Image(systemName: "dot.radiowaves.left.and.right")
-                    Text(count == 1 ? "1 decisão" : "\(count) decisões")
+                    Text(count == 1 ? L("1 decisão") : L("\(count) decisões"))
                 case .asking:
                     Image(systemName: "questionmark")
                     Text(model.status?.label ?? "")
@@ -111,7 +111,7 @@ private struct RecordingClock: View {
             CalmRecordingDot().frame(width: 9 * metrics.text, height: 9 * metrics.text)
         }
         if expanded {
-            Text(paused ? "Pausada" : "Gravando")
+            Text(paused ? L("Pausada") : L("Gravando"))
             Spacer()
         }
         TimelineView(.periodic(from: .now, by: 1)) { tick in
@@ -141,14 +141,14 @@ private struct CenterWave: View {
                 }
             }
             .frame(width: compact ? 18 * metrics.text : nil, height: (compact ? 18 : 53) * metrics.text)
-            .accessibilityLabel("Nível de áudio")
+            .accessibilityLabel(L("Nível de áudio"))
         } else {
             HStack {
                 Image(systemName: "waveform")
-                if !compact { Text("Atividade da gravação").font(metrics.font(Calm.caption)) }
+                if !compact { Text(L("Atividade da gravação")).font(metrics.font(Calm.caption)) }
             }
             .foregroundStyle(Calm.secondary.color)
-            .accessibilityLabel("Atividade da gravação")
+            .accessibilityLabel(L("Atividade da gravação"))
         }
     }
 }
@@ -216,7 +216,7 @@ struct CalmCenterCard: View {
                     }
                     .buttonStyle(CenterButton())
                     .foregroundStyle(Calm.tertiary.color)
-                    .miniBoxIconLabel(name: expanded ? "Ocultar outras ações" : "Mais ações")
+                    .miniBoxIconLabel(name: expanded ? L("Ocultar outras ações") : L("Mais ações"))
                 }
             }
             .frame(maxWidth: .infinity, minHeight: Calm.rowHeight * scale)
@@ -274,7 +274,7 @@ struct CalmCenterCard: View {
 
     private func label(_ item: MiniBoxCenterAction, compactUtility: Bool = false) -> some View {
         let transcript = item.id.hasPrefix("status.") && item.key == "t"
-        let displayTitle = compactUtility && item.id == "snapshot" ? "Capturar" : item.title
+        let displayTitle = compactUtility && item.id == "snapshot" ? L("Capturar") : item.title
         return HStack(spacing: 6 * scale) {
             Image(systemName: item.symbol == "person.2.wave.2" ? "waveform" : transcript ? "doc.text" : item.symbol)
             if compactUtility {
@@ -303,7 +303,7 @@ struct CalmCenterCard: View {
                 if inside { model.hot = index }
                 else if model.hot == index { model.hot = nil }
             }
-            .miniBoxIconLabel(name: item.isWaiting ? "Pensando" : item.title, shortcut: hint)
+            .miniBoxIconLabel(name: item.isWaiting ? L("Pensando") : item.title, shortcut: hint)
             .accessibilityValue(item.badge > 0 ? "\(item.badge)" : "")
             .accessibilityHint(hint)
             .id(index)

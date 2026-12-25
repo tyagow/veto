@@ -12,7 +12,7 @@ It stays on the screen as a small dot. Select a long answer or open an email, pr
 
 ![The list of an email, with one line selected and its passage of the original marked beside it](docs/read.png)
 
-The interface is in Brazilian Portuguese. There is no English interface yet. Both pictures come from the tests of the app, with an invented text.
+The interface is in English and in Brazilian Portuguese. It follows the language of your Mac: Portuguese on a Mac in Portuguese, English on any other. To choose one, open the settings and change `Idioma / Language`. The change takes effect when you open Veto again. Present and its questions answer in the language of the interface. Explain, Listen and Refine keep the language of the text. The names of the settings below are the English ones. Both pictures show the Portuguese interface. They come from the tests of the app, with an invented text.
 
 ## What it does
 
@@ -43,6 +43,7 @@ git clone https://github.com/tyagow/veto && cd veto
 ./scripts/build.sh             # builds dist/Veto.app
 ./scripts/build.sh --install   # also copies it to /Applications and opens it
 ./scripts/test.sh              # runs the tests
+python3 scripts/check-english.py  # finds texts of the interface with no English
 ```
 
 The build is signed ad hoc unless you set `VETO_SIGN_IDENTITY`. With an ad hoc signature, macOS asks for the permissions again after each build. If you give that build to another person, macOS blocks it until they allow it in System Settings > Privacy & Security.
@@ -52,15 +53,15 @@ The build is signed ad hoc unless you set `VETO_SIGN_IDENTITY`. With an ad hoc s
 Veto has no server and no account of its own. It calls what you connect:
 
 - **On your Mac or your network:** Ollama, LM Studio, a local Splash server, or any OpenAI-compatible address. That address can also be on the internet, and it can have a key.
-- **With your API key:** Google Gemini and OpenAI. Their key fields appear in Ajustes > Voz when you choose a live voice. Anthropic, xAI Grok and OpenRouter have no key field. The Chat uses them only if their key is in the environment of the app (`ANTHROPIC_API_KEY`, `XAI_API_KEY`, `OPENROUTER_API_KEY`).
+- **With your API key:** Google Gemini and OpenAI. Their key fields appear in Settings > Voices when you choose a live voice. Anthropic, xAI Grok and OpenRouter have no key field. The Chat uses them only if their key is in the environment of the app (`ANTHROPIC_API_KEY`, `XAI_API_KEY`, `OPENROUTER_API_KEY`).
 - **Command line tools you already signed in to:** Claude Code, Codex, Gemini, Cursor, Antigravity, Pi.
 
 Splash is a local model server, with the same API as OpenAI, that this repository does not include and that you do not need.
 
 Until you choose, Present and Refine try only a Splash server on your Mac, or a server of your own network that you already set. So add an AI before you start:
 
-- **Ollama:** run `ollama pull` with the name of a model, and leave Ollama open. In Ajustes > IA, on the line "Adicionar", open "Escolher…" and pick the model under "Na sua rede".
-- **An API key:** in the same menu, pick "Outro endereço…". Give the address of the service (for example `https://openrouter.ai/api/v1`), the name of the model and the key, and use "Salvar e testar".
+- **Ollama:** run `ollama pull` with the name of a model, and leave Ollama open. In Settings > AI, on the line "Add", open "Choose…" and pick the model under "On your network".
+- **An API key:** in the same menu, pick "Another Address…". Give the address of the service (for example `https://openrouter.ai/api/v1`), the name of the model and the key, and use "Save and Test".
 
 Then use the arrows to put it first in the list.
 
@@ -70,13 +71,13 @@ Nothing goes to the author of this app. This is what goes to others:
 
 - **Text and pictures** go to the provider that answers. A cloud provider receives the text you send it.
 - **The clipboard can go with the window.** When you present a window and the text you copied last seems to be about it, that text goes to the same AI, a cloud one too. A copy that looks like a password or a key is left out, but the check can miss one, such as a password inside a sentence.
-- **Chat, Explain and Listen can fall back to the cloud, and this is off by default.** When your local model fails, Veto says so and the text does not go to the cloud. If you turn on "Usar a nuvem se a IA local falhar" (Ajustes > IA), the text goes to a cloud provider you connected, by key or by a signed-in command line tool. The same switch lets a connected provider take over when the cloud one you chose fails. Assistant and meeting conversations stay on your own machines, with the switch on or off.
-- **Your list of AIs** (Ajustes > IA) is a separate choice. Present and Refine send the text to a cloud provider when you put one in that list and it is its turn. Chat, Explain and Listen use the next cloud provider in the list only if the AI that failed was a cloud one, or if the switch is on.
+- **Chat, Explain and Listen can fall back to the cloud, and this is off by default.** When your local model fails, Veto says so and the text does not go to the cloud. If you turn on "Use the cloud if the local AI fails" (Settings > AI), the text goes to a cloud provider you connected, by key or by a signed-in command line tool. The same switch lets a connected provider take over when the cloud one you chose fails. Assistant and meeting conversations stay on your own machines, with the switch on or off.
+- **Your list of AIs** (Settings > AI) is a separate choice. Present and Refine send the text to a cloud provider when you put one in that list and it is its turn. Chat, Explain and Listen use the next cloud provider in the list only if the AI that failed was a cloud one, or if the switch is on.
 - **`Option+Shift+O` sends the window under the pointer to Claude** on purpose. If the text looks like it has a password or a key, it is not sent. Present and its questions then ask only the AIs of your Mac or your network. The check looks for common patterns, so it can miss one. Refine, Prompt and the options studio hide such a text before a cloud AI gets it. Chat, Explain and Listen do not make this check on a text.
 - **A picture that shows a password** does not go to an AI on the internet, from any part of the app. Veto reads the words of the picture on your Mac first. This check can also miss one.
 - **The menu of the dot** reads the selected text and the window in front when you open it, but only if you have set another Mac of yours. It asks that Mac, or this one if it does not answer, for 3 things to do. It does not ask the cloud, and it does not read password managers.
 - **Your name:** Present gives the full name of your Mac user only to an AI on your own machines, so that a reply is written from your side. Any AI on the internet gets the question without it.
-- **Agents in a folder:** the working folder of the Chat is read only by default. The AI gets the text of some files of it inside the question, and Veto does not open the folder to it. Codex, Gemini, Cursor and Antigravity run with their own read-only or sandbox option, which is their promise and not a check of Veto. They may still read files on your disk, and what they read goes to their provider. "Pi Agêntico", which uses only your own machines, can open and search the files, but not change them or run commands. If you turn on "Deixar a IA mudar os arquivos" (Ajustes > Chat), it can change the files of that folder and run commands with your user, and it knows the full path of the folder. For Pi, the button "Permitir editar arquivos" does the same for one conversation.
+- **Agents in a folder:** the working folder of the Chat is read only by default. The AI gets the text of some files of it inside the question, and Veto does not open the folder to it. Codex, Gemini, Cursor and Antigravity run with their own read-only or sandbox option, which is their promise and not a check of Veto. They may still read files on your disk, and what they read goes to their provider. "Agentic Pi", which uses only your own machines, can open and search the files, but not change them or run commands. If you turn on "Let the AI change the files" (Settings > Chat), it can change the files of that folder and run commands with your user, and it knows the full path of the folder. For Pi, the button "Allow Editing Files" does the same for one conversation.
 - **Speech:** the default voice sends the text it reads to Microsoft through `edge-tts` (it needs `edge-tts` or `uv`). With `uv`, Veto downloads the current `edge-tts` from PyPI, with no fixed version, and keeps it in `~/.cache/minibox`. You can choose OpenAI, which also receives the text, or the offline macOS voice.
 - **Dictation and Brainstorm** turn your voice into text on your Mac, with Apple speech recognition. If your Mac cannot do that for your language, dictation does not start and tells you what to turn on.
 - **Live voices** in Brainstorm are optional. They send your voice to OpenAI or Google with your key, and those services charge you.
@@ -102,9 +103,9 @@ macOS asks for each one. Veto works without the ones you do not use.
 
 ## Limits
 
-- Models make mistakes. Veto checks numbers and names against the source, but it can still miss something. Read the source before a decision that matters.
+- Models make mistakes. Veto checks the numbers of an answer against the source. It checks names and words too, but only when the text and the interface are both in Portuguese. It can still miss something. Read the source before a decision that matters.
 - API keys for the text providers are saved as plain text in the preferences of the app, not in the Keychain. The Slack token is in a file that only your user can read.
-- Veto can listen on `127.0.0.1:4791` for a companion iPhone app that is not in this repository. This is off by default ("Responder ao iPhone", in Ajustes). When it is on, it has no password: any program on your Mac can use it, and so can your other devices if you publish the port with Tailscale.
+- Veto can listen on `127.0.0.1:4791` for a companion iPhone app that is not in this repository. This is off by default ("Answer the iPhone", in Settings). When it is on, it has no password: any program on your Mac can use it, and so can your other devices if you publish the port with Tailscale.
 - If you use T3 Code, Refine and Prompt read its local database (`~/.t3/userdata/statev2.sqlite`) to find the project and the last messages of the conversation in front. They only read it. What they find goes to the AI that answers.
 - If the two control programs of a Splash server are in `~/.local/bin`, Veto starts the server it needs and stops the other one, because both do not fit in memory.
 - Some buttons talk to MiniBox, a separate app that is not public. Without it, those buttons say that it is closed.

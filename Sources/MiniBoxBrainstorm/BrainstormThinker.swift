@@ -80,7 +80,7 @@ struct BrainstormThinker: Sendable {
                onPartial: @escaping @Sendable (BrainstormReply) -> Void = { _ in }) async throws -> BrainstormReply {
         let jpeg = material.last { $0.image != nil }?.image.flatMap(PresentationPlanner.jpeg)
         let last = OSAllocatedUnfairLock(initialState: BrainstormReply())
-        let raw = try await complete(Self.system, Self.prompt(ask, material: material, board: board, turns: turns, drawer: drawer, folders: folders), jpeg) { partial in
+        let raw = try await complete(Self.system + InterfaceLanguage.current.answerRule, Self.prompt(ask, material: material, board: board, turns: turns, drawer: drawer, folders: folders), jpeg) { partial in
             let reply = BrainstormReply.parse(partial)
             let isNew = last.withLock { seen in defer { seen = reply }; return seen != reply }
             if isNew { onPartial(reply) }

@@ -22,7 +22,7 @@ struct MiniBoxCenterTraceMenu: View {
 
     private static let width: CGFloat = 740, header: CGFloat = 64, footer: CGFloat = 46
     private static let big: CGFloat = 104, tile: CGFloat = 60, title: CGFloat = 38, gap: CGFloat = 8, edge: CGFloat = 16
-    private static let doing = "Agora"
+    private static let doing = L("Agora")
 
     static func ordered(_ actions: [MiniBoxCenterAction], status: [MiniBoxCenterAction]) -> [MiniBoxCenterAction] {
         let now = status.map { action in
@@ -136,7 +136,7 @@ struct MiniBoxCenterTraceMenu: View {
                     VetoText(title, role: .secondary, id: action.id, weight: .medium, source: action.title)
                     if assistant {
                         VetoReserved(3, selected: model.traceClosed ? 2 : waiting > 0 ? 1 : 0) { variant in
-                            VetoText(variant == 2 ? "MiniBox fechado" : variant == 1 ? "Precisa de você: \(waiting)" : keys(action), role: .caption,
+                            VetoText(variant == 2 ? L("MiniBox fechado") : variant == 1 ? L("Precisa de você: \(waiting)") : keys(action), role: .caption,
                                      id: "assistant.key.\(variant)", weight: variant == 1 ? .semibold : nil)
                                 .foregroundStyle(variant == 1 ? palette.focus.color : palette.quiet.color).monospacedDigit()
                         }
@@ -156,7 +156,7 @@ struct MiniBoxCenterTraceMenu: View {
         HStack(spacing: 12) {
             if model.traceSearch != nil {
                 Image(systemName: "magnifyingglass").vetoIcon(18, weight: .medium)
-                TextField("Buscar uma ação", text: Binding(get: { model.traceSearch ?? "" }, set: {
+                TextField(L("Buscar uma ação"), text: Binding(get: { model.traceSearch ?? "" }, set: {
                     model.traceSearch = $0
                     model.hot = model.traceMatches.first
                 })).textFieldStyle(.plain).vetoControlText().focused($searching).onAppear { searching = true }
@@ -164,22 +164,22 @@ struct MiniBoxCenterTraceMenu: View {
                 if let front = model.traceFront {
                     Image(nsImage: front.icon).resizable().scaledToFit().frame(width: 32 * metrics.text, height: 32 * metrics.text).accessibilityHidden(true)
                     VetoText(front.name, role: .item, id: "front", weight: .semibold).foregroundStyle(palette.ink.color).lineLimit(1)
-                    VetoText("na frente agora", role: .caption, id: "front.now").lineLimit(1).layoutPriority(-1)
+                    VetoText(L("na frente agora"), role: .caption, id: "front.now").lineLimit(1).layoutPriority(-1)
                 } else {
                     VetoMark().fill(palette.focus.color).frame(width: 26 * metrics.text, height: 26 * metrics.text)
-                    VetoText("O que você quer fazer?", role: .item, id: "front", weight: .semibold).foregroundStyle(palette.ink.color).lineLimit(1)
+                    VetoText(L("O que você quer fazer?"), role: .item, id: "front", weight: .semibold).foregroundStyle(palette.ink.color).lineLimit(1)
                 }
                 Spacer(minLength: 0)
                 Button { model.traceSearch = "" } label: {
                     HStack(spacing: 8) {
                         Image(systemName: "magnifyingglass").vetoIcon(16, weight: .medium)
-                        VetoText("Buscar", role: .caption, id: "search")
+                        VetoText(L("Buscar"), role: .caption, id: "search")
                     }.padding(.horizontal, 10).frame(minHeight: 40).contentShape(Rectangle())
-                }.buttonStyle(VetoPress()).miniBoxIconLabel(name: "Buscar uma ação", shortcut: "⌘F")
+                }.buttonStyle(VetoPress()).miniBoxIconLabel(name: L("Buscar uma ação"), shortcut: "⌘F")
             }
             Button(action: close) {
                 Image(systemName: "xmark").vetoIcon(15, weight: .medium).frame(width: 36, height: 36)
-            }.buttonStyle(VetoPress()).miniBoxIconLabel(name: model.traceSearch != nil ? "Voltar" : "Fechar", shortcut: "esc")
+            }.buttonStyle(VetoPress()).miniBoxIconLabel(name: model.traceSearch != nil ? L("Voltar") : L("Fechar"), shortcut: "esc")
         }
         .foregroundStyle(palette.quiet.color)
         .padding(.horizontal, 20).frame(height: Self.header * metrics.text)
@@ -214,7 +214,7 @@ struct MiniBoxCenterTraceMenu: View {
 
     @ViewBuilder private var found: some View {
         let matches = model.traceMatches
-        if matches.isEmpty { VetoText("Nenhuma ação encontrada", role: .item).foregroundStyle(palette.quiet.color).padding() }
+        if matches.isEmpty { VetoText(L("Nenhuma ação encontrada"), role: .item).foregroundStyle(palette.quiet.color).padding() }
         ForEach(matches, id: \.self) { if model.actions.indices.contains($0) { tile($0) } }
     }
 
@@ -235,7 +235,7 @@ struct MiniBoxCenterTraceMenu: View {
                 // What the action under the pointer does, before the click.
                 VetoText(hot.map { $0.id.hasPrefix("recent.") ? $0.title : $0.detail } ?? "", role: .caption, id: "detail." + (hot?.id ?? "")).foregroundStyle(palette.ink.color)
                 Spacer(minLength: 0)
-                VetoText("↩ abrir   esc fechar", role: .caption, id: "keys").foregroundStyle(palette.quiet.color).fixedSize()
+                VetoText(L("↩ abrir   esc fechar"), role: .caption, id: "keys").foregroundStyle(palette.quiet.color).fixedSize()
             }
             .lineLimit(1).padding(.horizontal, 28)
             .frame(maxWidth: .infinity).frame(height: Self.footer * metrics.text)

@@ -13,16 +13,16 @@ extension ChatView {
             if session.contextReference == nil, session.hasSource {
                 Button { session.showSourcePreview.toggle() } label: {
                     Label(sourceLabel, systemImage: sourceSymbol).lineLimit(1)
-                }.help("Ver o original: " + sourceLabel)
+                }.help(L("Ver o original: ") + sourceLabel)
             }
             if isAssistant, let fact = AssistantMemory.shared.proposal {
                 AssistantProposal(memory: .shared, fact: fact).transition(.opacity)
             }
             if session.isEphemeral {
                 HStack {
-                    Label("Conversa anônima · some ao fechar a janela", systemImage: "theatermasks")
+                    Label(L("Conversa anônima · some ao fechar a janela"), systemImage: "theatermasks")
                     Spacer()
-                    Button("Encerrar e apagar", action: chat.endAnonymous).buttonStyle(CalmChatButton())
+                    Button(L("Encerrar e apagar"), action: chat.endAnonymous).buttonStyle(CalmChatButton())
                 }
             }
             MiniBoxContextBar(draft: commandTextBinding, showsPicker: false)
@@ -30,16 +30,16 @@ extension ChatView {
                 HStack {
                     Text(message).foregroundStyle(Calm.warning.color)
                     Spacer()
-                    Button("Fechar") { voiceController.clearError() }.buttonStyle(CalmChatButton())
+                    Button(L("Fechar")) { voiceController.clearError() }.buttonStyle(CalmChatButton())
                 }
             }
             if listening || voiceController.state == .requestingPermission {
                 HStack {
                     PrismVoiceWaveform(level: voiceController.audioLevel, isListening: listening, calm: true)
-                    Text(listening ? "Ouvindo…" : "Aguardando permissão…")
-                    Button(voiceController.language.shortLabel) { voiceController.toggleLanguage() }.help("Trocar o idioma do ditado")
+                    Text(listening ? L("Ouvindo…") : L("Aguardando permissão…"))
+                    Button(voiceController.language.shortLabel) { voiceController.toggleLanguage() }.help(L("Trocar o idioma do ditado"))
                     Spacer()
-                    Button("Parar o ditado", action: toggleVoiceDictation).buttonStyle(CalmChatButton())
+                    Button(L("Parar o ditado"), action: toggleVoiceDictation).buttonStyle(CalmChatButton())
                 }
             }
             VStack(spacing: metrics.space(10)) {
@@ -52,7 +52,7 @@ extension ChatView {
                 TextField("", text: commandTextBinding, prompt: Text(commandPlaceholder)
                     .foregroundColor(Calm.tertiary.color), axis: .vertical)
                     .textFieldStyle(.plain).lineLimit(1...6).focused($isCommandFocused)
-                    .accessibilityLabel("Escreva uma mensagem").onSubmit { submitCommand() }
+                    .accessibilityLabel(L("Escreva uma mensagem")).onSubmit { submitCommand() }
                     .frame(minWidth: 0, maxWidth: .infinity, minHeight: metrics.controlHeight(28), alignment: .leading)
                     .font(metrics.font(Calm.body)).foregroundStyle(Calm.primary.color)
                 // One row: the model, what it does, what it reads, what comes in, then the microphone and the send button.
@@ -102,7 +102,7 @@ extension ChatView {
                     Text(reference.chipTitle).lineLimit(1)
                 }
             }
-            .disabled(!MiniBoxChatSurface.shared.canOpen(reference)).help("Abrir \(reference.chipTitle)")
+            .disabled(!MiniBoxChatSurface.shared.canOpen(reference)).help(L("Abrir \(reference.chipTitle)"))
             Button {
                 // Keep the old turns and their privacy policy together, even for a still-empty long meeting.
                 let fresh = ChatCoordinator.blank()
@@ -112,7 +112,7 @@ extension ChatView {
             } label: {
                 Image(systemName: "xmark").frame(width: metrics.controlHeight(28))
             }
-            .miniBoxIconLabel(name: "Remover contexto e iniciar nova conversa")
+            .miniBoxIconLabel(name: L("Remover contexto e iniciar nova conversa"))
         }
         .font(metrics.font(Calm.caption)).foregroundStyle(Calm.tertiary.color).buttonStyle(CalmChatButton())
         .padding(.leading, metrics.space(10)).padding(.vertical, metrics.space(2))
@@ -129,12 +129,12 @@ extension ChatView {
                         .foregroundStyle(listening ? Calm.recording.color : Calm.secondary.color)
                 }
                 .buttonStyle(MiniBoxCalmButton())
-                .miniBoxIconLabel(name: listening ? "Parar o ditado" : "Ditar", shortcut: "⌥⇧V")
+                .miniBoxIconLabel(name: listening ? L("Parar o ditado") : L("Ditar"), shortcut: "⌥⇧V")
             } else {
-                calmRoundButton("stop.fill", "Parar", isOn: true) { session.cancel() }
+                calmRoundButton("stop.fill", L("Parar"), isOn: true) { session.cancel() }
             }
             if !session.isRunning || hasText {
-                calmRoundButton("arrow.up", session.isRunning ? "Enviar na fila" : "Enviar", shortcut: "Enter",
+                calmRoundButton("arrow.up", session.isRunning ? L("Enviar na fila") : L("Enviar"), shortcut: "Enter",
                                 isOn: hasText, action: submitCommand).disabled(!hasText)
             }
         }
@@ -197,8 +197,8 @@ extension ChatView {
         // The ideal width lets the whole row fit. The whole name of the model is always in the tip.
         .frame(minWidth: 0, idealWidth: metrics.space(150), alignment: .leading)
         .layoutPriority(1)
-        .accessibilityLabel("Modelo: \(model). \(detail)")
-        .miniBoxTooltip("\(model) · \(detail)" + (isLoaded ? "" : " · ainda não carregado") + " · trocar (⌘M)", side: .top)
+        .accessibilityLabel(L("Modelo: \(model). \(detail)"))
+        .miniBoxTooltip("\(model) · \(detail)" + (isLoaded ? "" : L(" · ainda não carregado")) + L(" · trocar (⌘M)"), side: .top)
         .task(id: local && !session.isRunning) { if local && !session.isRunning { await splash.refresh() } }
     }
 
@@ -216,19 +216,19 @@ extension ChatView {
 
     static func calmModelLabel(profile: PrismProfile, tier: MiniBoxSplashTier?, isRemoteM5: Bool) -> String {
         if profile.isLocalDeepPiAgent {
-            return "Pi Agêntico"
+            return L("Pi Agêntico")
         }
         if isRemoteM5 {
-            let name = profile.model == "auto" ? "Servidor" : PrismProfile.displayShortName(profile.model)
+            let name = profile.model == "auto" ? L("Servidor") : PrismProfile.displayShortName(profile.model)
             return MiniBoxAIOrder.name(of: profile) + " · " + name
         }
         if profile.backend == .piCLI {
-            let name = profile.model == "auto" || profile.model == "default" ? "Padrão" : PrismProfile.displayShortName(profile.model)
+            let name = profile.model == "auto" || profile.model == "default" ? L("Padrão") : PrismProfile.displayShortName(profile.model)
             return "Pi · " + name
         }
         if let tier {
             let quant = PrismProfile.quantTag(tier.defaultModelID).map { " · \($0)" } ?? ""
-            return "Neste Mac · \(tier.displayName)\(quant)"
+            return L("Neste Mac · \(tier.displayName)\(quant)")
         }
         if profile.model == "auto" {
             return profile.backend.shortName
@@ -237,15 +237,15 @@ extension ChatView {
     }
 
     static func calmPrivacy(route: MiniBoxChatPrivacy.Route, mode: PrismChatMode) -> (text: String, symbol: String, detail: String) {
-        if mode == .web && route.allowsTools { return ("Web", "globe", "Pesquisa na web") }
+        if mode == .web && route.allowsTools { return ("Web", "globe", L("Pesquisa na web")) }
         if route.profile.isLocalDeepPiAgent {
-            return ("Pi Privado", "brain", MiniBoxChatPrivacy.label(route.profile))
+            return (L("Pi Privado"), "brain", MiniBoxChatPrivacy.label(route.profile))
         }
         if MiniBoxPrivateEndpoint.isRemote(route.profile) {
             return (MiniBoxAIOrder.name(of: route.profile), "desktopcomputer", MiniBoxChatPrivacy.label(route.profile))
         }
         if MiniBoxChatPrivacy.isPrivate(route.profile) {
-            return ("Neste Mac", "cpu", MiniBoxChatPrivacy.label(route.profile))
+            return (L("Neste Mac"), "cpu", MiniBoxChatPrivacy.label(route.profile))
         }
         if route.profile.backend == .piCLI {
             return ("Pi · CLI", "terminal", "Pi CLI")
@@ -254,7 +254,7 @@ extension ChatView {
             let cli = "CLI · " + route.profile.backend.shortName
             return (cli, "terminal", route.profile.backend.displayName)
         }
-        let cloud = "Nuvem · " + route.profile.backend.shortName
+        let cloud = L("Nuvem · ") + route.profile.backend.shortName
         return (cloud, "cloud", route.allowsCloud ? cloud : MiniBoxChatPrivacy.label(route.profile))
     }
 }

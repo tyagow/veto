@@ -246,24 +246,24 @@ public enum MiniBoxSlackError: Error, LocalizedError, Equatable, Sendable {
     public var errorDescription: String? {
         switch self {
         case .missingToken:
-            return "Nenhuma chave do Slack configurada. Adicione em Ajustes → Chat → Slack."
+            return L("Nenhuma chave do Slack configurada. Adicione em Ajustes → Chat → Slack.")
         case .invalidURL:
-            return "Esse link não parece uma mensagem ou thread válida do Slack."
+            return L("Esse link não parece uma mensagem ou thread válida do Slack.")
         case .invalidAuth:
-            return "A chave do Slack foi recusada ou expirou. Atualize em Ajustes → Chat → Slack."
+            return L("A chave do Slack foi recusada ou expirou. Atualize em Ajustes → Chat → Slack.")
         case .missingScope(let needed):
-            let hint = needed.isEmpty ? "" : " (falta permissão: \(needed))"
-            return "A chave do Slack não tem permissão para ler esse histórico\(hint)."
+            let hint = needed.isEmpty ? "" : L(" (falta permissão: \(needed))")
+            return L("A chave do Slack não tem permissão para ler esse histórico\(hint).")
         case .channelAccessDenied:
-            return "Sem acesso ao canal dessa mensagem (em canais privados ou DMs, use uma chave pessoal xoxp- ou convide o app)."
+            return L("Sem acesso ao canal dessa mensagem (em canais privados ou DMs, use uma chave pessoal xoxp- ou convide o app).")
         case .messageNotFound:
-            return "Não encontrei essa mensagem ou thread no Slack."
+            return L("Não encontrei essa mensagem ou thread no Slack.")
         case .rateLimited(let seconds):
-            return "O Slack pediu uma pausa (\(seconds)s) por excesso de chamadas. Tente novamente já já."
+            return L("O Slack pediu uma pausa (\(seconds)s) por excesso de chamadas. Tente novamente já já.")
         case .apiError(let code):
-            return "O Slack retornou um erro (\(code))."
+            return L("O Slack retornou um erro (\(code)).")
         case .network(let detail):
-            return "Não consegui falar com o Slack (\(detail))."
+            return L("Não consegui falar com o Slack (\(detail)).")
         }
     }
 }
@@ -279,10 +279,10 @@ public struct MiniBoxSlackAuthInfo: Equatable, Sendable {
         let lower = Set(scopes.map { $0.lowercased() })
         var parts: [String] = []
         if lower.contains("channels:history") {
-            parts.append("canais públicos")
+            parts.append(L("canais públicos"))
         }
         if lower.contains("groups:history") {
-            parts.append("privados")
+            parts.append(L("privados"))
         }
         if lower.contains("im:history") || lower.contains("mpim:history") {
             parts.append("DMs")
@@ -291,10 +291,10 @@ public struct MiniBoxSlackAuthInfo: Equatable, Sendable {
         let joined: String
         switch parts.count {
         case 1: joined = parts[0]
-        case 2: joined = "\(parts[0]) e \(parts[1])"
-        default: joined = parts.dropLast().joined(separator: ", ") + " e " + (parts.last ?? "")
+        case 2: joined = parts.joined(separator: L(" e "))
+        default: joined = parts.dropLast().joined(separator: ", ") + L(" e ") + (parts.last ?? "")
         }
-        return "lê \(joined)"
+        return L("lê \(joined)")
     }
 
     public init(teamName: String, userName: String, userID: String? = nil, tokenKind: String, scopes: [String] = []) {
@@ -703,6 +703,7 @@ public struct MiniBoxSlackThreadDisplay: Identifiable, Equatable, Sendable {
         let channelName = String(headerRaw.dropFirst("# Slack · ".count)).trimmingCharacters(in: .whitespacesAndNewlines)
         guard !channelName.isEmpty else { return nil }
         let isDirectOrGroup = channelName.hasPrefix("DM") || channelName.hasPrefix("Mensagem") || channelName.hasPrefix("Grupo")
+            || channelName.hasPrefix("Direct Message") || channelName.hasPrefix("Group (")
 
         var linkURL: URL?
         var participants: [String] = []
@@ -1034,7 +1035,7 @@ public enum MiniBoxSlackClient {
     private static let defaultTransport: Transport = { request in
         let (data, response) = try await URLSession.shared.data(for: request)
         guard let http = response as? HTTPURLResponse else {
-            throw MiniBoxSlackError.network("resposta inválida")
+            throw MiniBoxSlackError.network(L("resposta inválida"))
         }
         return (data, http)
     }
@@ -1113,7 +1114,7 @@ public enum MiniBoxSlackClient {
                 defer { session.finishTasksAndInvalidate() }
                 let (rawData, rawResponse) = try await session.data(for: request)
                 guard let http = rawResponse as? HTTPURLResponse else {
-                    throw MiniBoxSlackError.network("resposta inválida")
+                    throw MiniBoxSlackError.network(L("resposta inválida"))
                 }
                 (data, response) = (rawData, http)
             }
@@ -1141,11 +1142,11 @@ public enum MiniBoxSlackClient {
         }
 
         guard data.count <= 15_728_640 else {
-            throw MiniBoxSlackError.network("imagem grande demais (> 15 MB)")
+            throw MiniBoxSlackError.network(L("imagem grande demais (> 15 MB)"))
         }
 
         guard let normalized = normalizePNGImage(from: data) else {
-            throw MiniBoxSlackError.network("não consegui abrir essa imagem do Slack")
+            throw MiniBoxSlackError.network(L("não consegui abrir essa imagem do Slack"))
         }
 
         await cache.set(normalized, for: key)
@@ -1354,10 +1355,10 @@ public enum MiniBoxSlackClient {
         let channelDisplayName: String = {
             if channelMeta.isIM {
                 let peer = channelMeta.dmUserID.flatMap { resolvedNames[$0] } ?? channelMeta.name
-                return peer.map { "DM com \($0)" } ?? "Mensagem Direta"
+                return peer.map { L("DM com \($0)") } ?? L("Mensagem Direta")
             }
             if channelMeta.isMPIM {
-                return channelMeta.name.map { "Grupo (\($0))" } ?? "Grupo (\(link.channelID))"
+                return channelMeta.name.map { L("Grupo (\($0))") } ?? L("Grupo (\(link.channelID))")
             }
             if let name = channelMeta.name, !name.isEmpty {
                 return "#\(name)"
@@ -1391,7 +1392,7 @@ public enum MiniBoxSlackClient {
                 bodyParts.append("Reações: \(raw.reactions.joined(separator: " · "))")
             }
 
-            let combined = bodyParts.isEmpty ? "(sem texto)" : bodyParts.joined(separator: "\n")
+            let combined = bodyParts.isEmpty ? L("(sem texto)") : bodyParts.joined(separator: "\n")
             return MiniBoxSlackMessage(
                 id: raw.ts,
                 ts: raw.ts,
@@ -1510,7 +1511,7 @@ public enum MiniBoxSlackClient {
 
     private static func checkSlackAPIError(in data: Data) -> MiniBoxSlackError? {
         guard let obj = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any] else {
-            return MiniBoxSlackError.network("JSON inválido")
+            return MiniBoxSlackError.network(L("JSON inválido"))
         }
         if obj["ok"] as? Bool == true {
             return nil

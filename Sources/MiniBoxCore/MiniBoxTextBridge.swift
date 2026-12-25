@@ -46,9 +46,9 @@ public struct MiniBoxCapturedSelection: Equatable, Sendable {
 
         public var badgeLabel: String {
             switch self {
-            case .selection: return "Da seleção"
-            case .clipboard: return "Do clipboard"
-            case .empty: return "Texto livre"
+            case .selection: return L("Da seleção")
+            case .clipboard: return L("Do clipboard")
+            case .empty: return L("Texto livre")
             }
         }
     }
@@ -84,11 +84,11 @@ public struct MiniBoxCapturedSelection: Equatable, Sendable {
     public var sourceSummary: String {
         switch source {
         case .selection:
-            return sourceAppName.isEmpty ? "Da seleção" : "Da seleção · \(sourceAppName)"
+            return sourceAppName.isEmpty ? L("Da seleção") : L("Da seleção · \(sourceAppName)")
         case .clipboard:
-            return "Do clipboard"
+            return L("Do clipboard")
         case .empty:
-            return sourceAppName.isEmpty ? "Texto livre" : "Texto livre · \(sourceAppName)"
+            return sourceAppName.isEmpty ? L("Texto livre") : L("Texto livre · \(sourceAppName)")
         }
     }
 }

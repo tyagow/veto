@@ -27,17 +27,17 @@ public enum ChatDoor {
                 $0.folder = folder
             })
         }
-        bus.registerEntityAction(MiniBoxEntityAction(id: "prism.open", targetAppID: "prism", title: "Perguntar ao Chat", symbolName: "diamond.fill",
+        bus.registerEntityAction(MiniBoxEntityAction(id: "prism.open", targetAppID: "prism", title: L("Perguntar ao Chat"), symbolName: "diamond.fill",
                                                      acceptedKinds: [.text, .link]) { entity in
             let text = entity.combinedText
             if !text.isEmpty { open(MiniBoxAppMessage(.read, text).with { $0.source = entity.sourceName }) }
         })
-        bus.registerEntityAction(MiniBoxEntityAction(id: "prism.vision", targetAppID: "prism", title: "Perguntar ao Chat sobre a imagem", symbolName: "sparkles",
+        bus.registerEntityAction(MiniBoxEntityAction(id: "prism.vision", targetAppID: "prism", title: L("Perguntar ao Chat sobre a imagem"), symbolName: "sparkles",
                                                      acceptedKinds: [.image]) { entity in
             guard let png = entity.pngData, !png.isEmpty else { return }
             open(message(ImageHandoffPayload(pngData: png, pixelWidth: entity.pixelWidth ?? 0, pixelHeight: entity.pixelHeight ?? 0, sourceName: entity.sourceName)))
         })
-        bus.registerEntityAction(MiniBoxEntityAction(id: "prism.audiobrief", targetAppID: "prism", title: "Ouvir o resumo", symbolName: "waveform",
+        bus.registerEntityAction(MiniBoxEntityAction(id: "prism.audiobrief", targetAppID: "prism", title: L("Ouvir o resumo"), symbolName: "waveform",
                                                      acceptedKinds: [.text, .link]) { entity in
             let text = entity.combinedText
             if !text.isEmpty { open(MiniBoxAppMessage(.listen, text).with { $0.source = entity.sourceName }) }
@@ -126,7 +126,7 @@ public enum ChatDoor {
             return MiniBoxCommandSearch.matchScore(query: query, title: project.name, subtitle: short,
                                                    extra: "projeto project pasta folder workspace pi full power \(path)").map { score in
                 MiniBoxSearchResult(id: "prism.project.\(project.id.uuidString)", title: "Quick Chat · \(project.name)", subtitle: "\(short) · Pi Full Power",
-                                    category: .prism, symbolName: "folder.fill", accent: MiniBoxTheme.signalGreen, badge: "Projeto", score: score + 8) {
+                                    category: .prism, symbolName: "folder.fill", accent: MiniBoxTheme.signalGreen, badge: L("Projeto"), score: score + 8) {
                     open(MiniBoxAppMessage(.ask).with { $0.folder = path })
                 }
             }
@@ -142,12 +142,12 @@ public enum ChatDoor {
                                                           extra: "\(item.sourceAppName) \(item.memorySummary) \(item.preview)")
             // The words are only inside the conversation: after the titles, and the row shows the line.
             guard let score = inTitle ?? (lines.isEmpty ? nil : 52) else { return nil }
-            let id = item.id.uuidString, origin = "\(item.sourceAppName) · \(item.turnCount) \(item.turnCount == 1 ? "pergunta" : "perguntas")"
+            let id = item.id.uuidString, origin = "\(item.sourceAppName) · \(item.turnCount) \(item.turnCount == 1 ? L("pergunta") : L("perguntas"))"
             return MiniBoxSearchResult(
                 id: "prism.session.\(id)", title: item.title,
                 subtitle: inTitle == nil ? "“\(lines[0])”" : origin + (item.memorySummary.isEmpty ? "" : " · \(item.memorySummary)"), category: .prism,
                 symbolName: item.hasImage ? "photo.fill" : (item.hasVisual ? "wand.and.stars" : "bubble.left.fill"), accent: PrismMiniApp.indigoSRGB.color,
-                badge: item.isPinned ? "Fixada" : nil, score: score + (item.isPinned ? 6 : 0), date: item.updatedAt,
+                badge: item.isPinned ? L("Fixada") : nil, score: score + (item.isPinned ? 6 : 0), date: item.updatedAt,
                 preview: { MiniBoxSearchPreview(lead: item.title, points: lines.isEmpty ? [summary].filter { !$0.isEmpty } : lines, origin: origin) }
             ) { open(MiniBoxAppMessage(.conversation).with { $0.item = id }) }
         }
@@ -159,17 +159,17 @@ public enum ChatDoor {
         let short = words.count > 56 ? String(words.prefix(54)).trimmingCharacters(in: .whitespaces) + "…" : words, accent = PrismMiniApp.indigoSRGB.color
         return [
             // A question should not reopen an old conversation that contains the same words.
-            MiniBoxSearchResult(id: "prism.quickchat.ask", title: "Perguntar ao Chat: “\(short)”", subtitle: "Resposta rápida numa conversa nova", category: .action,
-                                symbolName: "bubble.left.and.text.bubble.right.fill", accent: accent, badge: "Rápido",
+            MiniBoxSearchResult(id: "prism.quickchat.ask", title: L("Perguntar ao Chat: “\(short)”"), subtitle: L("Resposta rápida numa conversa nova"), category: .action,
+                                symbolName: "bubble.left.and.text.bubble.right.fill", accent: accent, badge: L("Rápido"),
                                 score: words.hasSuffix("?") ? 120 : (words.count < 3 ? 79 : 18)) {
                 open(MiniBoxAppMessage(.ask, words).with { $0.runs = true })
             },
             // The same words in the Chat's own search, with every line that has them.
-            MiniBoxSearchResult(id: "prism.search.all", title: "Buscar “\(short)” nas conversas", subtitle: "Todas as conversas, com o trecho que achou",
+            MiniBoxSearchResult(id: "prism.search.all", title: L("Buscar “\(short)” nas conversas"), subtitle: L("Todas as conversas, com o trecho que achou"),
                                 category: .prism, symbolName: "text.magnifyingglass", accent: accent, badge: "⌘F", score: 16) {
                 open(MiniBoxAppMessage(.search, words))
             },
-            MiniBoxSearchResult(id: "prism.quickchat.web", title: "Buscar na web: “\(short)”", subtitle: "Resposta curta com os links", category: .action,
+            MiniBoxSearchResult(id: "prism.quickchat.web", title: L("Buscar na web: “\(short)”"), subtitle: L("Resposta curta com os links"), category: .action,
                                 symbolName: "globe.americas.fill", accent: MiniBoxTheme.PlaceAccent.chat.color, badge: "Web", score: 16) {
                 open(MiniBoxAppMessage(.ask, words).with { $0.runs = true; $0.isWeb = true })
             },
@@ -182,7 +182,7 @@ public enum ChatDoor {
             guard let latest = PrismSessionStore.shared.sortedIndex.first, Date().timeIntervalSince(latest.updatedAt) <= 86_400 else { return [] }
             let id = latest.id.uuidString, minutes = max(0, Int(Date().timeIntervalSince(latest.updatedAt))) / 60
             return [MiniBoxRadarSignal(id: "prism.latest.\(id)", appID: "prism",
-                                       label: "Última conversa · " + (minutes == 0 ? "agora" : minutes < 60 ? "há \(minutes)m" : "há \(minutes / 60)h"),
+                                       label: L("Última conversa · ") + (minutes == 0 ? L("agora") : minutes < 60 ? L("há \(minutes)m") : L("há \(minutes / 60)h")),
                                        detail: latest.title, symbolName: "diamond.fill", accent: PrismMiniApp.indigoSRGB.color, urgency: .calm) {
                 open(MiniBoxAppMessage(.conversation).with { $0.item = id })
             }]

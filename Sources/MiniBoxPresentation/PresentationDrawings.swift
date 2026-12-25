@@ -100,7 +100,7 @@ final class PresentationRows: PresentationDrawing {
     override func draw(_ pen: PresentationPen, _ m: PresentationMoment) {
         let rows = rows, home = m.home
         if theme.isBrief, rows.isEmpty, m.see > 0 {
-            let text = pen.letters.paragraph("Lendo os detalhes…", size: m.layout.captionSize * 0.5, least: 13, weight: .medium, box: home.size)
+            let text = pen.letters.paragraph(L("Lendo os detalhes…"), size: m.layout.captionSize * 0.5, least: 13, weight: .medium, box: home.size)
             pen.paragraph(text, at: home.origin, color: pen.ink, opacity: 0.72 * m.see)
         }
         guard m.see > 0, !rows.isEmpty else { return }
@@ -213,7 +213,7 @@ final class PresentationDots: PresentationDrawing {
             pen.paragraph(line, at: CGPoint(x: box.minX, y: floor + side / 2 - rows * side - line.height), width: box.width, align: .center, color: pen.ink, opacity: m.see)
         }
         if unit != 1 || !Self.isWhole(items) {
-            pen.label("cada ponto vale \(Self.plain(unit))", in: CGRect(x: home.midX, y: home.minY - 8 * m.u, width: home.width / 2, height: m.label),
+            pen.label(L("cada ponto vale \(Self.plain(unit))"), in: CGRect(x: home.midX, y: home.minY - 8 * m.u, width: home.width / 2, height: m.label),
                       size: m.label * 0.72, align: .trailing, opacity: m.see)
         }
     }
@@ -223,7 +223,7 @@ final class PresentationDots: PresentationDrawing {
     }
 
     static func plain(_ value: Double) -> String {
-        value.formatted(.number.precision(.fractionLength(0...4)).locale(Locale(identifier: "pt_BR")))
+        value.formatted(.number.precision(.fractionLength(0...4)).locale(InterfaceLanguage.current.locale))
     }
 }
 

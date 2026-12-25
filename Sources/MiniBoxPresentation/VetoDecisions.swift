@@ -15,18 +15,18 @@ struct VetoReplyDraft: Equatable, Sendable {
         /// What is missing, said inside the sentence.
         var label: String {
             guard options.isEmpty else {
-                let said = options.joined(separator: " ou ")
-                return said.count > 48 || said.contains("[") ? "sua escolha" : said
+                let said = options.joined(separator: L(" ou "))
+                return said.count > 48 || said.contains("[") ? L("sua escolha") : said
             }
-            if hint == "conferir" { return "confira o número" }
+            if hint == "conferir" { return L("confira o número") }
             // A question of the material says better than anything what to write: "quem revisa os 28 contratos até o dia 8".
             let said = hint.trimmingCharacters(in: CharacterSet(charactersIn: " ?.:"))
-            guard said.count <= 90, !said.contains("[") else { return "sua resposta" }
+            guard said.count <= 90, !said.contains("[") else { return L("sua resposta") }
             let first = said.prefix { !$0.isWhitespace }
             return first.dropFirst().contains(where: \.isUppercase) ? said : said.prefix(1).lowercased() + said.dropFirst()
         }
         /// What the reply shows while it is open.
-        var gap: String { options.isEmpty ? (hint == "conferir" ? "confira" : hint) : "sua escolha" }
+        var gap: String { options.isEmpty ? (hint == "conferir" ? L("confira") : hint) : L("sua escolha") }
     }
 
     enum Piece: Equatable, Sendable {
@@ -41,7 +41,7 @@ struct VetoReplyDraft: Equatable, Sendable {
     /// "1 escolha sua" with options to pick, "1 informação sua" when only a name or a date is missing.
     func missing(_ count: Int) -> String {
         let isFact = choices.allSatisfy(\.options.isEmpty)
-        return "\(count) " + (count == 1 ? (isFact ? "informação sua" : "escolha sua") : (isFact ? "informações suas" : "escolhas suas"))
+        return "\(count) " + (count == 1 ? (isFact ? L("informação sua") : L("escolha sua")) : (isFact ? L("informações suas") : L("escolhas suas")))
     }
     /// The words to send. An open place stays in brackets, so nobody mistakes it for an answer.
     var text: String {
@@ -130,7 +130,7 @@ struct VetoReplyDraft: Equatable, Sendable {
     private static func subject(_ sentence: String, hint: String, isChoice: Bool) -> String {
         var subject = sentence.trimmingCharacters(in: CharacterSet(charactersIn: " :,-–"))
             .replacing(/^(?i:sobre|quanto|em relação)\s+(?i:às|aos|ao|à|as|os|a|o)?\s*(?=\S)/, with: "")
-        if "[\(hint)]" == PresentationAnswer.gap { subject = "Confira: " + (subject.isEmpty ? "o número" : subject.split(separator: " ").suffix(5).joined(separator: " ") + " …") }
+        if "[\(hint)]" == PresentationAnswer.gap { subject = L("Confira: ") + (subject.isEmpty ? L("o número") : subject.split(separator: " ").suffix(5).joined(separator: " ") + " …") }
         else if !isChoice { subject = hint }
         else if subject.isEmpty || subject.count > 70 { subject = nameless }
         return subject.prefix(1).uppercased() + subject.dropFirst()
@@ -145,7 +145,7 @@ struct VetoReplyDraft: Equatable, Sendable {
     static func title(of choice: Choice, in deck: PresentationDeck) -> String {
         choice.subject == nameless ? theme(for: choice, in: deck)?.title ?? nameless : choice.subject
     }
-    private static let nameless = "Sua escolha"
+    private static let nameless = L("Sua escolha")
 
     private static func theme(for choice: Choice, in deck: PresentationDeck) -> PresentationTheme? {
         // The options speak in common words ("preciso", "fica"), so they only help when the question has no subject.
@@ -159,14 +159,14 @@ struct VetoReplyDraft: Equatable, Sendable {
 
 extension PresentationAnswer {
     /// "à IA", "a Helena": an assistant is a thing with an article, a person is a name.
-    var toWhom: String? { to.split(separator: " ").first.map { $0 == "IA" ? "à IA" : "a " + $0 } }
-    var forWhom: String? { to.split(separator: " ").first.map { $0 == "IA" ? "para a IA" : "para " + $0 } }
+    var toWhom: String? { to.split(separator: " ").first.map { $0 == "IA" ? L("à IA") : L("a ", use: "recipient") + $0 } }
+    var forWhom: String? { to.split(separator: " ").first.map { $0 == "IA" ? L("para a IA") : L("para ") + $0 } }
 
     /// Two ways with the same name would look like one button twice: then each says when it fits.
     var wayNames: [String] {
         replies.enumerated().map { index, reply in
             guard replies.count(where: { $0.name == reply.name }) > 1 else { return reply.name }
-            return reply.when.isEmpty ? "Opção \(index + 1)" : reply.when.prefix(1).uppercased() + reply.when.dropFirst()
+            return reply.when.isEmpty ? L("Opção \(index + 1)") : reply.when.prefix(1).uppercased() + reply.when.dropFirst()
         }
     }
 }
@@ -181,7 +181,7 @@ extension PresentationStageModel {
     var decisionNote: String {
         guard readLayer != .reply, let draft = replyDraft, !draft.choices.isEmpty else { return "" }
         let open = draft.open.count
-        return open == 0 ? "Suas escolhas estão feitas" : draft.missing(open)
+        return open == 0 ? L("Suas escolhas estão feitas") : draft.missing(open)
     }
 
     func openDecisions() {
@@ -226,7 +226,7 @@ extension PresentationStageModel {
         guard let source, let draft = replyDraft else { return }
         guard draft.open.isEmpty else { focusOpenDecision(next: true); return }
         markReplied()
-        if let onReplyDecided { onReplyDecided(draft.text, source) } else { take(draft.text, "Resposta copiada") }
+        if let onReplyDecided { onReplyDecided(draft.text, source) } else { take(draft.text, L("Resposta copiada", use: "reply")) }
     }
 
     func takeDecisionKey(_ event: NSEvent) -> Bool {

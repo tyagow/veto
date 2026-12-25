@@ -15,17 +15,17 @@ public enum MiniBoxTransparency: String, CaseIterable, Identifiable, Sendable {
 
     public var title: String {
         switch self {
-        case .glass: "Vidro"
-        case .frosted: "Fosco"
-        case .solid: "Sólido"
+        case .glass: L("Vidro")
+        case .frosted: L("Fosco")
+        case .solid: L("Sólido")
         }
     }
 
     public var detail: String {
         switch self {
-        case .glass: "O fundo da mesa aparece através das janelas, desfocado."
-        case .frosted: "Um véu escuro por baixo do vidro. O fundo quase some."
-        case .solid: "Sem transparência. Mais contraste e menos trabalho para o Mac."
+        case .glass: L("O fundo da mesa aparece através das janelas, desfocado.")
+        case .frosted: L("Um véu escuro por baixo do vidro. O fundo quase some.")
+        case .solid: L("Sem transparência. Mais contraste e menos trabalho para o Mac.")
         }
     }
 
@@ -280,8 +280,8 @@ public struct MiniBoxTransparencyPicker: View {
                 .buttonStyle(.plain)
                 .disabled(appearance.systemReducesTransparency)
                 .miniBoxIconLabel(name: appearance.systemReducesTransparency
-                    ? "\(step.title) · Reduzir transparência está ligado no Mac" : "\(step.title): \(step.detail)")
-                .accessibilityLabel("Estilo \(step.title)")
+                    ? L("\(step.title) · Reduzir transparência está ligado no Mac") : "\(step.title): \(step.detail)")
+                .accessibilityLabel(L("Estilo \(step.title)"))
                 .accessibilityAddTraits(isOn ? .isSelected : [])
             }
         }

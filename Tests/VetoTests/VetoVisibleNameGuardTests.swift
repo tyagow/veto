@@ -9,7 +9,7 @@ import Testing
 struct VetoVisibleNameGuardTests {
     /// Lines that open a string a person reads.
     static let visibleContext = try! NSRegularExpression(pattern: #"""
-    (\b(Text|Label|Button|Toggle|TextField|SecureField|Section|Picker|MenuEntry|ActionMenuItem|NSMenuItem|Failure)\(\s*(title:\s*)?"|\.(help|accessibilityLabel|accessibilityHint|navigationTitle)\(\s*"|ToastHUD\.shared\.show\(|\b(messageText|informativeText|toolTip|placeholderString|description\.name)\s*=|\b(title|subtitle|placeholder|prompt|message|detail|caption|hint|headline)\s*:\s*"|addButton\(withTitle:|InstallationError\.failures\(|modelCatalogState\s*=)
+    (\b(Text|Label|Button|Toggle|TextField|SecureField|Section|Picker|MenuEntry|ActionMenuItem|NSMenuItem|Failure)\(\s*(title:\s*)?(L\()?"|\.(help|accessibilityLabel|accessibilityHint|navigationTitle)\(\s*(L\()?"|ToastHUD\.shared\.show\(|\b(messageText|informativeText|toolTip|placeholderString|description\.name)\s*=|\b(title|subtitle|placeholder|prompt|message|detail|caption|hint|headline)\s*:\s*(L\()?"|addButton\(withTitle:|InstallationError\.failures\(|modelCatalogState\s*=)
     """#)
     /// The name as a word in the literal text (identifiers like MiniBoxTheme inside \( ) are removed first).
     static let miniBox = try! NSRegularExpression(pattern: #"MiniBox(?![A-Za-z])"#)
@@ -97,6 +97,7 @@ struct VetoVisibleNameGuardTests {
     func scannerCatchesSamples() {
         let visible = [
             #"Text("MiniBox").font(.headline)"#,
+            #"Text(L("MiniBox")).font(.headline)"#,
             #"MenuEntry(title: "Sair do MiniBox", symbol: "power")"#,
             #"subtitle: "Vale para todo o MiniBox","#,
             #".help("Abrir o MiniBox")"#,

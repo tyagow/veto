@@ -108,7 +108,7 @@ struct VetoAskAnswer {
 
     /// Only supporting material explicitly separated by the assistant starts collapsed.
     static func preview(_ parts: [VetoAskPart]) -> (parts: [VetoAskPart], more: Bool) {
-        guard let index = parts.firstIndex(where: { $0.block == .heading(2, "Detalhes") }),
+        guard let index = parts.firstIndex(where: { $0.block == .heading(2, "Detalhes") || $0.block == .heading(2, "Details") }),
               index > 0, index + 1 < parts.count else { return (parts, false) }
         return (Array(parts[..<index]), true)
     }
@@ -174,12 +174,12 @@ struct VetoAskBlockView: View {
             row(depth) {
                 Image(systemName: done ? "checkmark.circle.fill" : "circle")
                     .vetoIcon(20).foregroundStyle(palette.focus.color)
-                    .accessibilityLabel(done ? "Concluído" : "Pendente")
+                    .accessibilityLabel(done ? L("Concluído") : L("Pendente"))
             } text: { words(text).foregroundStyle(done ? palette.quiet.color : palette.ink.color) }
         case .rule: palette.rule.color.frame(height: 1).padding(.vertical, 8).accessibilityHidden(true)
         case .table(let rows): table(rows)
         case .code(let language, let code):
-            card(language ?? "Código", symbol: "chevron.left.forwardslash.chevron.right", copy: code) {
+            card(language ?? L("Código"), symbol: "chevron.left.forwardslash.chevron.right", copy: code) {
                 ScrollView(.horizontal) {
                     Text(verbatim: code).vetoPlainText(17, design: .monospaced).lineSpacing(4)
                         .fixedSize().textSelection(.enabled).padding(16)
@@ -196,7 +196,7 @@ struct VetoAskBlockView: View {
                 .environment(\.colorScheme, .dark)
         case .drawing:
             VStack(alignment: .leading, spacing: 18) {
-                VetoBusy("Desenhando…", role: .item, id: id + ".drawing")
+                VetoBusy(L("Desenhando…"), role: .item, id: id + ".drawing")
                 VetoGhostDrawing()
             }
         }
@@ -233,7 +233,7 @@ struct VetoAskBlockView: View {
     }
 
     private func table(_ rows: [[String]]) -> some View {
-        card("Tabela", symbol: "tablecells", copy: rows.map { $0.joined(separator: "\t") }.joined(separator: "\n")) {
+        card(L("Tabela"), symbol: "tablecells", copy: rows.map { $0.joined(separator: "\t") }.joined(separator: "\n")) {
             // Whole cells when they fit, then cells that wrap, then a table that moves sideways.
             ViewThatFits(in: .horizontal) {
                 grid(rows) { $0.fixedSize() }
@@ -268,10 +268,10 @@ struct VetoAskBlockView: View {
                 Image(systemName: symbol).vetoIcon(14).accessibilityHidden(true)
                 VetoText(title, role: .label, id: id + ".title")
                 Spacer(minLength: 12)
-                VetoToolButton(symbol: "arrow.up.left.and.arrow.down.right", name: "Abrir grande", action: open)
-                VetoToolButton(symbol: "doc.on.doc", name: "Copiar") {
+                VetoToolButton(symbol: "arrow.up.left.and.arrow.down.right", name: L("Abrir grande"), action: open)
+                VetoToolButton(symbol: "doc.on.doc", name: L("Copiar")) {
                     MiniBoxTextBridge.copyToClipboard(copy)
-                    ToastHUD.shared.show(title: "Copiado", symbolName: "doc.on.clipboard.fill", accent: VetoTrace.mint.color)
+                    ToastHUD.shared.show(title: L("Copiado"), symbolName: "doc.on.clipboard.fill", accent: VetoTrace.mint.color)
                 }
             }
             .foregroundStyle(palette.quiet.color).padding(.leading, 16).padding(.trailing, 6).padding(.vertical, 2)

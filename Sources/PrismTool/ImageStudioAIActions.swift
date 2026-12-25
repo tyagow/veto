@@ -22,12 +22,12 @@ public enum ImageStudioAIAction: String, CaseIterable, Identifiable, Sendable {
 
     public var title: String {
         switch self {
-        case .replace: "Trocar"
-        case .erase: "Apagar"
-        case .expand: "Expandir"
-        case .variations: "Variações"
-        case .upscale: "Melhorar resolução"
-        case .relight: "Reiluminar"
+        case .replace: L("Trocar")
+        case .erase: L("Apagar", use: "object")
+        case .expand: L("Expandir")
+        case .variations: L("Variações")
+        case .upscale: L("Melhorar resolução")
+        case .relight: L("Reiluminar")
         }
     }
 
@@ -45,12 +45,12 @@ public enum ImageStudioAIAction: String, CaseIterable, Identifiable, Sendable {
     /// One line under the title.
     public var detail: String {
         switch self {
-        case .replace: "A área selecionada vira o que você escrever"
-        case .erase: "Tira o objeto selecionado e completa o fundo"
-        case .expand: "Aumenta a cena para outra proporção"
-        case .variations: "Uma nova versão com o mesmo assunto"
-        case .upscale: "Mais pixels e detalhe, mesma imagem"
-        case .relight: "Muda a luz da cena inteira"
+        case .replace: L("A área selecionada vira o que você escrever")
+        case .erase: L("Tira o objeto selecionado e completa o fundo")
+        case .expand: L("Aumenta a cena para outra proporção")
+        case .variations: L("Uma nova versão com o mesmo assunto")
+        case .upscale: L("Mais pixels e detalhe, mesma imagem")
+        case .relight: L("Muda a luz da cena inteira")
         }
     }
 
@@ -142,10 +142,10 @@ public enum ImageStudioAIRouter {
     /// What a run costs, in words. No price is invented: the bill is the provider's.
     public static func costNote(_ provider: MiniBoxImageProvider, usesHiggsfieldMCP: Bool) -> String {
         switch provider {
-        case .antigravity: "Sem custo extra · sua conta Antigravity"
-        case .higgsfield: usesHiggsfieldMCP ? "Créditos da sua conta Higgsfield" : "Cobrado na sua chave Higgsfield"
-        case .gemini: "Cobrado na sua chave Gemini"
-        case .openAI: "Cobrado na sua chave OpenAI"
+        case .antigravity: L("Sem custo extra · sua conta Antigravity")
+        case .higgsfield: usesHiggsfieldMCP ? L("Créditos da sua conta Higgsfield") : L("Cobrado na sua chave Higgsfield")
+        case .gemini: L("Cobrado na sua chave Gemini")
+        case .openAI: L("Cobrado na sua chave OpenAI")
         }
     }
 

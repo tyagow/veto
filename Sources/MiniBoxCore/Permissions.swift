@@ -47,17 +47,17 @@ public enum Permissions {
     public static func showScreenRecordingAlert() {
         let alert = NSAlert()
         alert.alertStyle = .informational
-        alert.messageText = "Falta a permissão para gravar a tela"
-        alert.informativeText = """
+        alert.messageText = L("Falta a permissão para gravar a tela")
+        alert.informativeText = L("""
         O \(MiniBoxHost.name) precisa dela para capturar a tela.
 
         1. Clique em “Abrir os Ajustes do Sistema”
         2. Ligue o \(MiniBoxHost.name) em Gravação da Tela e do Áudio do Sistema
         3. Se ele já estava ligado e não funciona, desligue e ligue de novo
         4. Reabra o \(MiniBoxHost.name) se o macOS pedir
-        """
-        alert.addButton(withTitle: "Abrir os Ajustes do Sistema")
-        alert.addButton(withTitle: "Depois")
+        """)
+        alert.addButton(withTitle: L("Abrir os Ajustes do Sistema"))
+        alert.addButton(withTitle: L("Depois"))
         alert.window.showHere()
 
         let response = alert.runModal()

@@ -23,7 +23,7 @@ struct VetoAskStart: View {
         Array(groups.flatMap { group in
             group.rows.filter { !hidden.contains($0.id) }.map { row in
                 let when = row.context == nil ? row.detail.components(separatedBy: " · ")[0] : row.detail
-                return Recent(id: row.id, title: whole(row.title), when: group.title == "Ontem" && !row.isDraft && row.context == nil ? "ontem, " + when : when)
+                return Recent(id: row.id, title: whole(row.title), when: group.title == L("Ontem") && !row.isDraft && row.context == nil ? L("ontem, ") + when : when)
             }
         }.prefix(limit))
     }
@@ -46,11 +46,11 @@ struct VetoAskStart: View {
         VStack(alignment: .leading, spacing: 10) {
             // The clipboard is read on the click, never before it.
             FlowWrapRow(spacing: 10, alignment: .leading) {
-                action("Resumir o que copiei", "text.append", perform: owner.summarizeClipboard)
-                action("Perguntar sobre o que copiei", "doc.on.clipboard", perform: owner.useClipboard)
+                action(L("Resumir o que copiei"), "text.append", perform: owner.summarizeClipboard)
+                action(L("Perguntar sobre o que copiei"), "doc.on.clipboard", perform: owner.useClipboard)
             }
             if !recent.isEmpty {
-                VetoText("Continue de onde parou", role: .caption, id: "recent").foregroundStyle(palette.quiet.color).padding(.top, 18)
+                VetoText(L("Continue de onde parou"), role: .caption, id: "recent").foregroundStyle(palette.quiet.color).padding(.top, 18)
                 VStack(alignment: .leading, spacing: 0) {
                     ForEach(recent) { item in
                         Button { _ = owner.chat.open(item.id, in: window) } label: {
@@ -90,6 +90,6 @@ extension ChatView {
             return useClipboard()
         }
         session.updateIngestedSource(clip)
-        session.run(tier: .quickSummary, instruction: nil, displayPrompt: "Resuma o que copiei", includeVault: true, queueIfBusy: true)
+        session.run(tier: .quickSummary, instruction: nil, displayPrompt: L("Resuma o que copiei"), includeVault: true, queueIfBusy: true)
     }
 }

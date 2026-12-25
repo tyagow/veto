@@ -10,14 +10,14 @@ enum PrismSlashCommand: String, CaseIterable, Identifiable {
     var id: String { "/" + rawValue }
     var info: (icon: String, detail: String) {
         switch self {
-        case .diagrama: ("point.3.connected.trianglepath.dotted", "Desenhar um diagrama")
-        case .tabela: ("tablecells", "Comparar opções em uma tabela")
-        case .agent: ("magnifyingglass.circle", "Consultar com Pi · só leitura")
-        case .deep: ("brain", "Analisar com calma")
-        case .fast: ("bolt", "Responder rápido")
-        case .web: ("globe", "Pesquisar na web ao vivo")
-        case .ticker: ("dot.radiowaves.left.and.right", "Mandar o resumo ao Radar")
-        case .audio: ("waveform", "Ouvir a resposta em português")
+        case .diagrama: ("point.3.connected.trianglepath.dotted", L("Desenhar um diagrama"))
+        case .tabela: ("tablecells", L("Comparar opções em uma tabela"))
+        case .agent: ("magnifyingglass.circle", L("Consultar com Pi · só leitura"))
+        case .deep: ("brain", L("Analisar com calma"))
+        case .fast: ("bolt", L("Responder rápido"))
+        case .web: ("globe", L("Pesquisar na web ao vivo"))
+        case .ticker: ("dot.radiowaves.left.and.right", L("Mandar o resumo ao Radar"))
+        case .audio: ("waveform", L("Ouvir a resposta em português"))
         }
     }
 
@@ -39,13 +39,13 @@ extension ChatView {
     }
 
     var commandPlaceholder: String {
-        if voiceController.state.isListening { return "Pode falar…" }
+        if voiceController.state.isListening { return L("Pode falar…") }
         if let mode = PrismChatMode.allCases.first(where: { "mode." + $0.rawValue == window.hoveredTool }) { return mode.promise }
-        if session.isEphemeral, session.turns.isEmpty { return "Pergunte. Nada desta conversa fica salvo neste Mac." }
+        if session.isEphemeral, session.turns.isEmpty { return L("Pergunte. Nada desta conversa fica salvo neste Mac.") }
         guard session.chatMode == .fast else { return session.chatMode.promise }
-        if isAssistant { return "Pergunte, ou conte algo sobre você…" }
-        if let folder = session.workspaceDisplayName { return "Pergunte sobre \(folder)…" }
-        return !session.hasSource ? PrismChatMode.fast.promise : (session.ingested.hasImage ? "Pergunte sobre a imagem…" : "Pergunte sobre o texto…")
+        if isAssistant { return L("Pergunte, ou conte algo sobre você…") }
+        if let folder = session.workspaceDisplayName { return L("Pergunte sobre \(folder)…") }
+        return !session.hasSource ? PrismChatMode.fast.promise : (session.ingested.hasImage ? L("Pergunte sobre a imagem…") : L("Pergunte sobre o texto…"))
     }
 
     @ViewBuilder
@@ -55,7 +55,7 @@ extension ChatView {
             HStack(spacing: metrics.space(9)) {
                 ProgressView().controlSize(.small)
                 TimelineView(.periodic(from: start, by: 1)) { clock in
-                    Text("Carregando \(tier.tierName) · \(max(0, Int(clock.date.timeIntervalSince(start)))) de ~15 s")
+                    Text(L("Carregando \(tier.tierName) · \(max(0, Int(clock.date.timeIntervalSince(start)))) de ~15 s"))
                         .monospacedDigit()
                 }
             }
@@ -82,11 +82,11 @@ extension ChatView {
     @ViewBuilder
     var splashActions: some View {
         ForEach(MiniBoxSplashTier.allCases) { tier in
-            Button("Ligar \(tier.tierName)") { session.switchSplash(to: tier) }
+            Button(L("Ligar \(tier.tierName)")) { session.switchSplash(to: tier) }
                 .disabled(!splash.installedTiers.contains(tier) || splash.switchingTo != nil)
-                .help(splash.installedTiers.contains(tier) ? tier.summary : "Não instalado")
+                .help(splash.installedTiers.contains(tier) ? tier.summary : L("Não instalado"))
         }
-        Button("Trocar modelo (⌘M)") { window.showModelSwitcherPopover = true }
+        Button(L("Trocar modelo (⌘M)")) { window.showModelSwitcherPopover = true }
     }
 
     var modelPill: some View {
@@ -140,14 +140,14 @@ extension ChatView {
         HStack(spacing: metrics.space(6)) {
             if listening {
                 PrismVoiceWaveform(level: voiceController.audioLevel, isListening: true)
-                chip(voiceController.language.shortLabel, "Trocar o idioma do ditado") { voiceController.toggleLanguage() }
+                chip(voiceController.language.shortLabel, L("Trocar o idioma do ditado")) { voiceController.toggleLanguage() }
             }
             if session.isRunning {
-                roundButton("stop.fill", "Parar", foreground: ChatStyle.ink, fill: MiniBoxTheme.Obsidian.ink) { session.cancel() }
+                roundButton("stop.fill", L("Parar"), foreground: ChatStyle.ink, fill: MiniBoxTheme.Obsidian.ink) { session.cancel() }
                 if hasText {
                     roundButton(
                         "arrow.up",
-                        "Enviar na fila", shortcut: "Enter",
+                        L("Enviar na fila"), shortcut: "Enter",
                         foreground: ChatStyle.ink,
                         fill: session.chatMode.color,
                         action: submitCommand
@@ -157,11 +157,11 @@ extension ChatView {
                 ComposerMicButton(isListening: listening, action: toggleVoiceDictation)
                 roundButton(
                     "arrow.up",
-                    "Enviar", shortcut: "Enter",
+                    L("Enviar"), shortcut: "Enter",
                     foreground: hasText || isGlassShell ? ChatStyle.ink : MiniBoxTheme.Obsidian.faint,
                     fill: hasText ? session.chatMode.color : isGlassShell ? MiniBoxTheme.GlassShell.sendIdle : ChatStyle.raised,
                     border: hasText ? .clear : ChatStyle.hairline,
-                    disabledReason: hasText ? nil : "escreva uma mensagem",
+                    disabledReason: hasText ? nil : L("escreva uma mensagem"),
                     action: submitCommand
                 )
             }
@@ -226,7 +226,7 @@ extension ChatView {
                 HStack {
                     Text(voiceError).foregroundStyle(MiniBoxTheme.signalAmber).lineLimit(2)
                     Spacer(minLength: 4)
-                    Button("Fechar") { voiceController.clearError() }.buttonStyle(.plain)
+                    Button(L("Fechar")) { voiceController.clearError() }.buttonStyle(.plain)
                 }.font(metrics.font(.caption)).padding(.bottom, metrics.space(8))
             }
 
@@ -377,11 +377,11 @@ extension ChatView {
         let matches = slashMatches
         return VStack(spacing: 0) {
             HStack {
-                Text("Comandos")
+                Text(L("Comandos"))
                 Spacer()
                 Text("↑ ↓ ↵")
-                    .miniBoxTooltip("Use as setas para escolher e Enter para confirmar")
-                    .accessibilityLabel("Use as setas para escolher e Enter para confirmar")
+                    .miniBoxTooltip(L("Use as setas para escolher e Enter para confirmar"))
+                    .accessibilityLabel(L("Use as setas para escolher e Enter para confirmar"))
             }
             .font(calm ? metrics.font(Calm.caption) : metrics.font(10, weight: .medium, design: .monospaced)).foregroundStyle(calm ? Calm.tertiary.color : Color.secondary)
             .padding(metrics.space(12))
@@ -403,7 +403,7 @@ extension ChatView {
                                     Spacer(minLength: 0)
                                     if selected {
                                         Image(systemName: "return").imageScale(.small)
-                                            .miniBoxTooltip("Enter para escolher o comando").accessibilityLabel("Enter para escolher o comando")
+                                            .miniBoxTooltip(L("Enter para escolher o comando")).accessibilityLabel(L("Enter para escolher o comando"))
                                     }
                                 }
                                 .padding(.horizontal, metrics.space(12)).padding(.vertical, metrics.space(8))
@@ -533,7 +533,7 @@ extension ChatView {
         // AudioBrief snapshots the language synchronously before starting generation.
         let audio = AudioBriefConfigStore.shared
         let previous = audio.languageMode
-        audio.languageMode = .portugueseBR
+        audio.languageMode = InterfaceLanguage.current == .english ? .englishUS : .portugueseBR
         defer { audio.languageMode = previous }
         triggerAudioBrief(text: text)
     }
@@ -576,7 +576,7 @@ extension ChatView {
                     session.switchSplash(to: tier)
                 } else {
                     session.commandText = command.id + " "
-                    ToastHUD.shared.show(title: "Controle local indisponível", symbolName: "externaldrive", accent: prismAccent)
+                    ToastHUD.shared.show(title: L("Controle local indisponível"), symbolName: "externaldrive", accent: prismAccent)
                 }
             } else {
                 let profile = PrismProfile(backend: .splashLocal, model: tier.defaultModelID, effort: active.effort,
@@ -589,7 +589,7 @@ extension ChatView {
             else { session.run(tier: .quickSummary, instruction: argument, useWebSearch: true, includeVault: true) }
         case .ticker, .audio:
             guard let answer else {
-                ToastHUD.shared.show(title: "Ainda não há uma resposta", symbolName: "text.bubble", accent: prismAccent)
+                ToastHUD.shared.show(title: L("Ainda não há uma resposta"), symbolName: "text.bubble", accent: prismAccent)
                 return
             }
             if command == .ticker { sendTakeaway(answer) }
@@ -637,8 +637,8 @@ extension ChatView {
                 session.updateIngestedSource(clip)
             } else {
                 ToastHUD.shared.show(
-                    title: "Nada copiado",
-                    subtitle: "Copie um texto antes de usar /clip",
+                    title: L("Nada copiado"),
+                    subtitle: L("Copie um texto antes de usar /clip"),
                     symbolName: "doc.on.clipboard",
                     accent: MiniBoxTheme.signalAmber
                 )
@@ -688,7 +688,7 @@ extension ChatView {
 
         let resolvedDisplay: String? = parsed.displayPrompt
             ?? normalizedDisplay
-            ?? (effectiveMode == .web ? "Na web: \(prompt)" : nil)
+            ?? (effectiveMode == .web ? L("Na web: \(prompt)") : nil)
 
         session.run(
             tier: effectiveMode.routingTier,
@@ -729,7 +729,7 @@ struct ComposerMicButton: View {
     @State private var isHovering = false
 
     var body: some View {
-        let help = isListening ? "Parar o ditado" : "Ditar"
+        let help = isListening ? L("Parar o ditado") : L("Ditar")
         let primaryToken = MiniBoxTheme.actionToken(for: .primary)
         Button(action: action) {
             Image(systemName: isListening ? "stop.fill" : "mic.fill")

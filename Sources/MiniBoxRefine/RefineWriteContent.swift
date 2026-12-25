@@ -23,12 +23,12 @@ extension VetoWriteContent {
         case nil:
             if light {
                 if let error = panel.errorText { state = .failed(error) }
-                else { state = panel.isRunning ? .reading("Só o português") : .ready }
+                else { state = panel.isRunning ? .reading(L("Só o português")) : .ready }
             } else {
                 switch run?.status {
-                case .working: state = .reading(run?.step ?? "Lendo a janela")
+                case .working: state = .reading(run?.step ?? L("Lendo a janela"))
                 case .failed(let error): state = .failed(error)
-                case .stopped: state = .failed("A leitura foi interrompida.")
+                case .stopped: state = .failed(L("A leitura foi interrompida."))
                 default: state = .ready
                 }
             }
@@ -40,11 +40,11 @@ extension VetoWriteContent {
         isLight = light
         isPlan = panel.fromPlan
         unknownProject = !light && run?.place?.isKnown == false
-        project = light ? "Só o português" : run?.place?.project ?? (unknownProject ? "Não achei pela janela" : "")
+        project = light ? L("Só o português") : run?.place?.project ?? (unknownProject ? L("Não achei pela janela") : "")
         self.formats = formats.map { .init(id: $0.id, title: $0.name) }
         projects = choices.map { .init(id: $0.folder.path, title: $0.name) }
         let facts = light ? [] : run?.facts ?? []
-        missing = light ? [] : (run?.missing ?? []).filter { !$0.hasPrefix("Não descobri o projeto desta janela") }
+        missing = light ? [] : (run?.missing ?? []).filter { !$0.hasPrefix(L("Não descobri o projeto desta janela")) }
         unproven = light ? [] : run?.unproven ?? []
         proofs = facts.map { .init(id: $0.id, title: $0.text, quote: $0.quote, origin: $0.place) }
         let output = light ? panel.outputText : run?.text ?? ""

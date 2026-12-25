@@ -6,6 +6,7 @@
 // 2. No window ever becomes key/main or activates the test process (so typing in another app is never stolen).
 // 3. No audio/TTS (`AVSpeechSynthesizer`, `NSSound`) ever speaks out loud during tests.
 // 4. The general pasteboard is isolated to a private per-process pasteboard.
+// 5. The interface is in Portuguese, as the tests expect, on a Mac in any language. Nothing is saved.
 
 static void replace(Class owner, SEL name, id block) {
     if (!owner) return;
@@ -14,6 +15,8 @@ static void replace(Class owner, SEL name, id block) {
 }
 
 __attribute__((constructor)) static void quietTestDesk(void) {
+    [NSUserDefaults.standardUserDefaults registerDefaults:@{@"veto.interfaceLanguage": @"pt-BR"}];
+
     // Alpha zero and ignoresMouseEvents alone still let a nonactivating NSPanel
     // take WindowServer key focus during synthetic mouse events. Never order it in.
     for (Class type in @[NSWindow.class, NSPanel.class]) {

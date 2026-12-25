@@ -69,7 +69,7 @@ public struct RefineContextEngine: Sendable {
         let projects = finder.projects()
         guard !projects.isEmpty else { return place }
         let looking = ContinuousClock.now
-        onProgress(.step("Olhando a foto da janela"))
+        onProgress(.step(L("Olhando a foto da janela")))
         let answer = try? await complete(Self.photoRules, "PROJETOS: " + projects.map(\.name).joined(separator: "; "), image, nil)
         times.photo = Self.milliseconds(since: looking)
         // The AI only points at a name of the list. A name that is not in it counts as no answer.
@@ -230,7 +230,7 @@ public struct RefineContextEngine: Sendable {
                     photo: @Sendable () async -> MiniBoxCapturedScreenContext?, onProgress: @escaping @Sendable (Progress) -> Void = { _ in }) async throws -> RefineContextResult {
         let draft = draft.trimmingCharacters(in: .whitespacesAndNewlines)
         var times = RefineContextTimes()
-        onProgress(.step("Lendo a janela"))
+        onProgress(.step(L("Lendo a janela")))
         // With the conversation at hand, the photo has the same words and costs time.
         let isClear = chosen != nil || window.map { finder.find($0) }.map { $0.isKnown && !$0.messages.isEmpty } == true
         let shooting = ContinuousClock.now
@@ -253,7 +253,7 @@ public struct RefineContextEngine: Sendable {
             agent.rounds = Self.rounds
             let box = MiniBoxReadOnlyBox(folders: agent.folders, files: agent.files, own: URL(filePath: "/dev/null"), programs: [])
             let known = place.folder.flatMap { memory?.recall(for: draft, in: $0, allows: box.allows) } ?? []
-            onProgress(.step(known.isEmpty ? "Escolhendo o que ler" : known.count == 1 ? "Lembrei 1 fato deste projeto" : "Lembrei \(known.count) fatos deste projeto"))
+            onProgress(.step(known.isEmpty ? L("Escolhendo o que ler") : known.count == 1 ? L("Lembrei 1 fato deste projeto") : L("Lembrei \(known.count) fatos deste projeto")))
             if !conversation.isEmpty { agent.notes["conversa.md"] = String(conversation.suffix(400_000)) }
             let raw = try await search(agent, Self.question(draft: draft, place: place, screen: screen, leads: hints, said: Self.said(for: draft, in: place.messages.dropLast(10)), known: known, git: git), Self.searchRules) { onProgress(.step($0)) }
             let found = MiniBoxFacts.parse(raw)
@@ -263,12 +263,12 @@ public struct RefineContextEngine: Sendable {
             missing += found.missing
             if let folder = place.folder { memory?.learn(facts, in: folder) }
         }
-        if !place.isKnown { missing.insert("Não descobri o projeto desta janela, então não li nenhum arquivo.", at: 0) }
+        if !place.isKnown { missing.insert(L("Não descobri o projeto desta janela, então não li nenhum arquivo."), at: 0) }
         times.search = Self.milliseconds(since: searching)
         try Task.checkCancellation()
         onProgress(.facts(facts, missing: missing))
 
-        onProgress(.step("Escrevendo com o que achei"))
+        onProgress(.step(L("Escrevendo com o que achei")))
         let writing = ContinuousClock.now
         let (text, unproven) = try await write(draft: draft, facts: facts, missing: missing, style: style, onProgress: onProgress)
         times.write = Self.milliseconds(since: writing)
@@ -281,11 +281,11 @@ public struct RefineContextEngine: Sendable {
         let user = Self.material(draft: draft, facts: facts, missing: missing), rules = Self.writeRules(limit: limit, style: style)
         let sources = draft + "\n" + facts.map { "\($0.text)\n\($0.quote)\n\($0.source)" }.joined(separator: "\n") + "\n" + missing.joined(separator: "\n")
         var text = RefineEngine.sanitizeOutput(try await complete(rules, user, nil) { onProgress(.text(RefineEngine.sanitizeOutput($0))) })
-        guard !text.isEmpty else { throw MiniBoxPi.Failure("A IA devolveu um texto vazio. Tente de novo.") }
+        guard !text.isEmpty else { throw MiniBoxPi.Failure(L("A IA devolveu um texto vazio. Tente de novo.")) }
         var unproven = MiniBoxFacts.unproven(in: text, sources: sources)
         let isEcho = !facts.isEmpty && Self.isEcho(text, of: draft)
         if text.count > limit || !unproven.isEmpty || isEcho {
-            onProgress(.step("Conferindo o texto"))
+            onProgress(.step(L("Conferindo o texto")))
             var fix = text.count > limit ? ["O texto tem \(text.count) letras. Corte para no máximo \(limit), sem perder nenhum pedido da pessoa."] : []
             if isEcho { fix.append("Você devolveu o rascunho quase igual. Organize os pedidos em linhas e use os FATOS que mudam o pedido, com o arquivo.") }
             if !unproven.isEmpty { fix.append("Isto não está no rascunho nem nos fatos. Tire do texto: " + unproven.joined(separator: "; ")) }

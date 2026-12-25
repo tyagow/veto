@@ -29,17 +29,17 @@ public enum SpatialCameraStatus: Equatable, Sendable {
     public var fallbackHintPTBR: String? {
         switch self {
         case .permissionDenied:
-            "Câmera bloqueada nos Ajustes · usando teclado e mouse"
+            L("Câmera bloqueada nos Ajustes · usando teclado e mouse")
         case .permissionNotDetermined:
-            "Libere a câmera para olhar ou usar gestos"
+            L("Libere a câmera para olhar ou usar gestos")
         case .cameraBusy:
-            "Câmera ocupada em outro app · usando teclado e mouse"
+            L("Câmera ocupada em outro app · usando teclado e mouse")
         case .noCamera:
-            "Nenhuma câmera disponível · usando teclado e mouse"
+            L("Nenhuma câmera disponível · usando teclado e mouse")
         case .lowLight:
-            "Pouca luz para rastrear bem · use mouse ou teclado"
+            L("Pouca luz para rastrear bem · use mouse ou teclado")
         case .stalledNoFrames:
-            "Câmera sem sinal · reinicie o MiniBox ou verifique Câmera nos Ajustes"
+            L("Câmera sem sinal · reinicie o MiniBox ou verifique Câmera nos Ajustes")
         case .idle, .warming, .active:
             nil
         }

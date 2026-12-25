@@ -8,7 +8,7 @@ import SwiftUI
 /// that opens the large viewer (`MiniBoxVisualViewer`). A double click on the visual opens it too.
 public struct MiniBoxExpandButton: View {
     /// The name on hover. Tests read it to count the controls of a visual.
-    public static let tooltip = "Expandir · tela cheia"
+    public static let tooltip = L("Expandir · tela cheia")
     public static let symbol = "arrow.up.backward.and.arrow.down.forward"
     @Environment(\.miniboxScale) private var scale
     private let action: () -> Void
@@ -29,8 +29,8 @@ public struct MiniBoxExpandButton: View {
                 .contentShape(Circle())
         }
         .buttonStyle(.plain)
-        .miniBoxIconLabel(name: Self.tooltip, shortcut: "duplo clique", side: .bottom)
-        .accessibilityLabel("Expandir o visual em tela cheia")
+        .miniBoxIconLabel(name: Self.tooltip, shortcut: L("duplo clique"), side: .bottom)
+        .accessibilityLabel(L("Expandir o visual em tela cheia"))
     }
 }
 
@@ -184,11 +184,11 @@ public struct MiniBoxViewerItem: Identifiable {
         let pixels = pixelSize(of: image)
         let content = CGSize(width: max(1, pixels.width / 2), height: max(1, pixels.height / 2))
         return MiniBoxViewerItem(
-            id: id, kind: .image, title: title, badge: "Imagem", pointer: .zoomAndPan,
-            actions: [MiniBoxViewerAction(id: "copy-image", symbol: "doc.on.doc", title: "Copiar a imagem") {
+            id: id, kind: .image, title: title, badge: L("Imagem"), pointer: .zoomAndPan,
+            actions: [MiniBoxViewerAction(id: "copy-image", symbol: "doc.on.doc", title: L("Copiar a imagem")) {
                 NSPasteboard.general.clearContents()
                 NSPasteboard.general.writeObjects([image])
-                ToastHUD.shared.show(title: "Imagem copiada", symbolName: "photo", accent: accent)
+                ToastHUD.shared.show(title: L("Imagem copiada"), symbolName: "photo", accent: accent)
             }],
             question: question,
             makeZoom: {
@@ -229,7 +229,7 @@ struct MiniBoxViewerImageCanvas: View {
                 Image(nsImage: image).resizable().interpolation(scale > 2 ? .none : .high)
                     .frame(width: size.width, height: size.height)
                     .offset(x: origin.x, y: origin.y)
-                    .accessibilityLabel("Imagem")
+                    .accessibilityLabel(L("Imagem"))
             }
             .frame(width: available.width, height: available.height, alignment: .topLeading)
             .clipped()
@@ -344,15 +344,15 @@ struct MiniBoxViewerPage: View {
             Spacer(minLength: scale.space(8))
             if session.items.count > 1 {
                 HStack(spacing: 0) {
-                    tool("Anterior", "chevron.left", shortcut: "←", disabled: session.index == 0) { withAnimation(motion) { _ = session.step(-1) } }
-                    Text("\(session.index + 1) de \(session.items.count)").font(scale.font(.caption)).monospacedDigit()
+                    tool(L("Anterior"), "chevron.left", shortcut: "←", disabled: session.index == 0) { withAnimation(motion) { _ = session.step(-1) } }
+                    Text(L("\(session.index + 1) de \(session.items.count)")).font(scale.font(.caption)).monospacedDigit()
                         .foregroundStyle(MiniBoxTheme.Obsidian.muted).fixedSize().padding(.horizontal, scale.space(4))
-                    tool("Próximo", "chevron.right", shortcut: "→", disabled: session.index + 1 == session.items.count) { withAnimation(motion) { _ = session.step(1) } }
+                    tool(L("Próximo"), "chevron.right", shortcut: "→", disabled: session.index + 1 == session.items.count) { withAnimation(motion) { _ = session.step(1) } }
                 }
             }
             zoomControls(session.zoom)
             if let item = session.item { itemTools(item) }
-            tool("Fechar", "xmark", shortcut: "Esc", action: onClose)
+            tool(L("Fechar"), "xmark", shortcut: "Esc", action: onClose)
         }
         .font(scale.font(11.5, weight: .semibold))
         .padding(.horizontal, scale.space(10)).padding(.vertical, scale.space(8))
@@ -373,26 +373,26 @@ struct MiniBoxViewerPage: View {
         }
     }
 
-    static let showCodeTitle = "Ver código"
-    static let hideCodeTitle = "Ver o desenho"
+    static let showCodeTitle = L("Ver código")
+    static let hideCodeTitle = L("Ver o desenho")
     static let codeSymbol = "chevron.left.forwardslash.chevron.right"
-    static let askTitle = "Perguntar sobre isto"
+    static let askTitle = L("Perguntar sobre isto")
     static let askSymbol = "bubble.left.and.text.bubble.right"
 
     private func zoomControls(_ zoom: any MiniBoxViewerZoomControl) -> some View {
         let motion = self.motion
         return HStack(spacing: 0) {
-            tool("Diminuir", "minus.magnifyingglass", shortcut: "⌘−", disabled: !zoom.canZoomOut) { withAnimation(motion) { zoom.stepOut() } }
+            tool(L("Diminuir"), "minus.magnifyingglass", shortcut: "⌘−", disabled: !zoom.canZoomOut) { withAnimation(motion) { zoom.stepOut() } }
             Button { withAnimation(motion) { zoom.actualSize() } } label: {
                 Text(zoom.percentLabel).monospacedDigit()
                     .frame(minWidth: scale.controlHeight(52), minHeight: scale.controlHeight(30))
                     .contentShape(Capsule())
             }
             .buttonStyle(.plain)
-            .miniBoxIconLabel(name: "Tamanho real (100%)", shortcut: "duplo clique", side: .bottom)
+            .miniBoxIconLabel(name: L("Tamanho real (100%)"), shortcut: L("duplo clique"), side: .bottom)
             .accessibilityLabel("Zoom \(zoom.percentLabel)")
-            tool("Aumentar", "plus.magnifyingglass", shortcut: "⌘+", disabled: !zoom.canZoomIn) { withAnimation(motion) { zoom.stepIn() } }
-            tool("Ajustar à tela", "arrow.down.right.and.arrow.up.left", active: zoom.isFit, shortcut: "⌘0") {
+            tool(L("Aumentar"), "plus.magnifyingglass", shortcut: "⌘+", disabled: !zoom.canZoomIn) { withAnimation(motion) { zoom.stepIn() } }
+            tool(L("Ajustar à tela"), "arrow.down.right.and.arrow.up.left", active: zoom.isFit, shortcut: "⌘0") {
                 withAnimation(motion) { zoom.fitToScreen() }
             }
         }
@@ -423,7 +423,7 @@ struct MiniBoxViewerCode: View {
     var body: some View {
         ScrollView([.horizontal, .vertical]) { text }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-            .accessibilityLabel("Código do visual")
+            .accessibilityLabel(L("Código do visual"))
     }
 
     private var text: some View {

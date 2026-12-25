@@ -87,8 +87,8 @@ struct VetoReplyCard: View {
                     .accessibilityAddTraits(.isHeader)
                 Spacer(minLength: 0)
                 Button(action: model.openDecisions) {
-                    VetoText("Ver e mudar", role: .secondary, id: "reply.open").frame(minHeight: 44).contentShape(Rectangle())
-                }.buttonStyle(VetoPress()).foregroundStyle(palette.focus.color).miniBoxIconLabel(name: "Ver a resposta inteira e mudar")
+                    VetoText(L("Ver e mudar"), role: .secondary, id: "reply.open").frame(minHeight: 44).contentShape(Rectangle())
+                }.buttonStyle(VetoPress()).foregroundStyle(palette.focus.color).miniBoxIconLabel(name: L("Ver a resposta inteira e mudar"))
             }.frame(height: 24 * metrics.text)
             if !picks.isEmpty {
                 let chosen = question.map { q in q.options.firstIndex { $0 == q.value } } ?? model.chosen
@@ -121,9 +121,9 @@ struct VetoReplyCard: View {
     private func title(_ draft: VetoReplyDraft) -> String {
         let to = model.answer.toWhom.map { " " + $0 } ?? ""
         switch draft.open.count {
-        case 0: return "Resposta pronta" + (model.answer.forWhom.map { " " + $0 } ?? "")
-        case 1: return "Para responder" + to + ", falta " + draft.missing(1)
-        default: return "Para responder" + to + ", faltam " + draft.missing(draft.open.count)
+        case 0: return L("Resposta pronta") + (model.answer.forWhom.map { " " + $0 } ?? "")
+        case 1: return L("Para responder") + to + L(", falta ") + draft.missing(1)
+        default: return L("Para responder") + to + L(", faltam ") + draft.missing(draft.open.count)
         }
     }
 
@@ -146,12 +146,12 @@ struct VetoReplyCard: View {
     private func place(_ target: String) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: 12) {
             VetoReserved(2, selected: model.refusesReply ? 1 : 0) { index in
-                VetoText(index == 0 ? "Ao fechar, ela fica no \(target), sem enviar." : "Ela não vai para o \(target).",
+                VetoText(index == 0 ? L("Ao fechar, ela fica no \(target), sem enviar.") : L("Ela não vai para o \(target)."),
                          role: .secondary, id: "reply.place.\(index)").foregroundStyle(palette.quiet.color)
             }
             Button { model.refusesReply.toggle() } label: {
                 VetoReserved(2, selected: model.refusesReply ? 1 : 0) { index in
-                    VetoText(index == 0 ? "Não deixar" : "Deixar", role: .secondary, id: "reply.refuse.\(index)")
+                    VetoText(index == 0 ? L("Não deixar") : L("Deixar"), role: .secondary, id: "reply.refuse.\(index)")
                 }.frame(minHeight: 44).contentShape(Rectangle())
             }.buttonStyle(VetoPress()).foregroundStyle(palette.focus.color)
         }.frame(height: 24 * metrics.text)

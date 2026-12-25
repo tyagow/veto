@@ -11,7 +11,7 @@ struct PresentationClosing: View {
 
     static func writeTitle(_ model: PresentationStageModel) -> String? {
         guard let target = model.target, model.reply != nil else { return nil }
-        return target.isEmpty || target.count > 18 ? "Escrever no app" : "Escrever no \(target)"
+        return target.isEmpty || target.count > 18 ? L("Escrever no app") : L("Escrever no \(target)")
     }
 
     /// The places of the slide, with the widest words each button can have.
@@ -35,11 +35,11 @@ struct PresentationClosing: View {
                 .overlay(RoundedRectangle(cornerRadius: MiniBoxTheme.Radius.card).strokeBorder(style.palette.hairline.color, lineWidth: 1.5))
                 .place(frames.sheet).accessibilityHidden(true)
             sheet.place(frames.text)
-            PresentationAction(title: model.copyTitle, symbol: model.copyTitle == "Copiado" ? "checkmark" : nil, isMain: frames.write == nil, size: Self.size(layout)) { model.copy() }
+            PresentationAction(title: model.copyTitle, symbol: model.copyTitle == L("Copiado") ? "checkmark" : nil, isMain: frames.write == nil, size: Self.size(layout)) { model.copy() }
                 .disabled(model.copyText.isEmpty && !model.isWriting).place(frames.copy)
             if let write = frames.write, let title = Self.writeTitle(model) {
                 PresentationAction(title: title, isMain: true, size: Self.size(layout)) { model.write() }.place(write)
-                    .accessibilityHint("Coloca o texto no campo e não envia.")
+                    .accessibilityHint(L("Coloca o texto no campo e não envia."))
             }
         }
         .foregroundStyle(cover.ink.color)
@@ -116,10 +116,10 @@ struct PresentationClosing: View {
                 }
                 .frame(maxHeight: .infinity)
                 if !isList, !model.isWriting {
-                    Text(gaps.isEmpty ? "O \(PresentationHost.name) nunca envia. Você confere e envia." : "Complete o que está entre colchetes antes de enviar.")
+                    Text(gaps.isEmpty ? L("O \(PresentationHost.name) nunca envia. Você confere e envia.") : L("Complete o que está entre colchetes antes de enviar."))
                         .font(style.font(size * 0.66, gaps.isEmpty ? .medium : .bold)).fixedSize(horizontal: false, vertical: true)
                 } else if isList, model.writing == .failed {
-                    Text("O modelo privado não escreveu uma resposta agora.").font(style.font(size * 0.66, .medium)).fixedSize(horizontal: false, vertical: true)
+                    Text(L("O modelo privado não escreveu uma resposta agora.")).font(style.font(size * 0.66, .medium)).fixedSize(horizontal: false, vertical: true)
                 }
             }
         }
@@ -128,9 +128,9 @@ struct PresentationClosing: View {
     }
 
     private var title: String {
-        if model.copyText.isEmpty { return "Escrevendo…" }
-        if model.reply != nil { return model.answer.forWhom.map { "Resposta " + $0 } ?? "Resposta pronta" }
-        return model.deck.list.isTasks ? "O que fazer" : "Resumo"
+        if model.copyText.isEmpty { return L("Escrevendo…") }
+        if model.reply != nil { return model.answer.forWhom.map { L("Resposta ") + $0 } ?? L("Resposta pronta") }
+        return model.deck.list.isTasks ? L("O que fazer") : L("Resumo")
     }
 
     /// What is left to fill is marked with the one color of the page.
@@ -159,7 +159,7 @@ struct PresentationClosing: View {
                 .frame(height: height)
             }
         }
-        .accessibilityElement().accessibilityLabel("Escrevendo")
+        .accessibilityElement().accessibilityLabel(L("Escrevendo"))
     }
 }
 

@@ -42,30 +42,30 @@ struct VetoHistoryLines: View {
 
     private var header: VetoContextHeader {
         let query = model.query
-        let category = model.category?.rawValue
-        let label = model.reading != nil ? "Entendi" : query.isEmpty ? "Mostrando" : "Procurando"
-        let title = model.reading.map(model.name) ?? (query.isEmpty ? category ?? "Tudo, do mais novo ao mais antigo" : "“\(query)”")
+        let category = model.category?.title
+        let label = model.reading != nil ? L("Entendi", use: "reading") : query.isEmpty ? L("Mostrando") : L("Procurando")
+        let title = model.reading.map(model.name) ?? (query.isEmpty ? category ?? L("Tudo, do mais novo ao mais antigo") : "“\(query)”")
         let n = model.results.count
-        return VetoContextHeader("Buscar", context: [(label, title), ("Achei", n == 1 ? "1 item" : n == 0 ? "Nada" : "\(n) itens")], back: model.showsMoreHistory) {
+        return VetoContextHeader(L("Buscar"), context: [(label, title), (L("Achei"), n == 1 ? L("1 item") : n == 0 ? L("Nada") : L("\(n) itens"))], back: model.showsMoreHistory) {
             if model.showsMoreHistory { model.showsMoreHistory = false } else { close() }
         }
     }
 
     private func footer(slots: Int) -> VetoFooter {
         let extra = model.results.count - slots
-        let more = extra > 0 ? VetoAction(extra == 1 ? "Mais 1 linha" : "Mais \(extra) linhas") { model.showsMoreHistory.toggle() } : nil
-        let open = model.selected.map { _ in VetoAction("Abrir de novo") { model.openSelection(onRun) } }
+        let more = extra > 0 ? VetoAction(extra == 1 ? L("Mais 1 linha") : L("Mais \(extra) linhas")) { model.showsMoreHistory.toggle() } : nil
+        let open = model.selected.map { _ in VetoAction(L("Abrir de novo")) { model.openSelection(onRun) } }
         var other = [VetoAction]()
         if let ask = model.askAction(onAsk) { other.append(ask) }
         if let offer = model.offer {
-            other.append(VetoAction("Usar " + model.name(of: offer)) { model.use(offer) })
+            other.append(VetoAction(L("Usar ") + model.name(of: offer)) { model.use(offer) })
         }
         if let selected = model.selected, selected.remove != nil {
-            other.append(VetoAction("Apagar") { model.remove(selected) })
+            other.append(VetoAction(L("Apagar")) { model.remove(selected) })
         }
-        return VetoFooter(open ?? VetoAction(model.isFiltered ? "Limpar busca" : "Pronto") {
+        return VetoFooter(open ?? VetoAction(model.isFiltered ? L("Limpar busca") : L("Pronto")) {
             if !model.goBack() { close() }
-        }, secondary: other, note: voice.state.errorMessage ?? "Fica só neste Mac", more: more)
+        }, secondary: other, note: voice.state.errorMessage ?? L("Fica só neste Mac"), more: more)
     }
 
     private func firstSlot(_ count: Int) -> Int {
@@ -79,10 +79,10 @@ struct VetoHistoryLines: View {
         let first = firstSlot(count)
         let color = VetoTrace.palette(scheme)
         VStack(alignment: .leading, spacing: 12) {
-            VetoField("O que você procura?", text: $model.historyQuery, voice: voice, focus: focus)
+            VetoField(L("O que você procura?"), text: $model.historyQuery, voice: voice, focus: focus)
             if all.isEmpty {
                 VetoLine(model.emptyTitle,
-                         support: model.isFiltered ? model.coverage : "Também o que você escrever, pensar e perguntar.",
+                         support: model.isFiltered ? model.coverage : L("Também o que você escrever, pensar e perguntar."),
                          id: "empty", state: .on) {}
             } else {
                 let rowHeight = max(44, (layout.left.height - 60 * metrics.text - CGFloat(count) * 12) / CGFloat(count))
@@ -92,7 +92,7 @@ struct VetoHistoryLines: View {
                         let item = all[i]
                         let active = model.selectedID == item.id
                         let day = item.date.map { MiniBoxMoment.group($0) }
-                        let label = [day, item.category.rawValue, item.subtitle].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " · ")
+                        let label = [day, item.category.title, item.subtitle].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " · ")
                         Button {
                             model.showsMoreHistory = false
                             model.selectedID = item.id
@@ -109,14 +109,14 @@ struct VetoHistoryLines: View {
                                 }
                                 ViewThatFits(in: .horizontal) {
                                     VetoText(label, role: .caption, id: item.id + ".detail").fixedSize()
-                                    VetoText([day, item.category.rawValue].compactMap { $0 }.joined(separator: " · "),
+                                    VetoText([day, item.category.title].compactMap { $0 }.joined(separator: " · "),
                                              role: .caption, id: item.id + ".category")
                                 }.foregroundStyle(color.quiet.color)
                             }.frame(maxWidth: .infinity, minHeight: rowHeight, maxHeight: rowHeight, alignment: .leading)
                             .contentShape(Rectangle())
                         }.buttonStyle(.plain)
                         .accessibilityAddTraits(active ? .isSelected : [])
-                        .miniBoxIconLabel(name: "Ver a prévia de " + item.title)
+                        .miniBoxIconLabel(name: L("Ver a prévia de ") + item.title)
                     } else { Color.clear.frame(height: rowHeight) }
                 }
             }
@@ -133,11 +133,11 @@ struct VetoHistoryLines: View {
             }
             if let source = value?.origin, !source.isEmpty { VetoText(source, role: .caption, id: row.id + ".origin") }
         } else if model.isFiltered {
-            VetoText("Nenhum resultado", role: .title, id: "none")
+            VetoText(L("Nenhum resultado"), role: .title, id: "none")
             VetoText(model.coverage, role: .body, id: "coverage")
         } else {
-            VetoText("O que entra no histórico", role: .title, id: "empty.title")
-            VetoText("Leituras, textos, ideias e perguntas ficam neste Mac.", role: .body, id: "empty.body")
+            VetoText(L("O que entra no histórico"), role: .title, id: "empty.title")
+            VetoText(L("Leituras, textos, ideias e perguntas ficam neste Mac."), role: .body, id: "empty.body")
         }
     }
 
@@ -159,7 +159,7 @@ struct VetoHistoryLines: View {
                                 } label: {
                                     VetoText(item.title, role: .item, id: "more." + item.id)
                                         .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
-                                }.buttonStyle(.plain).miniBoxIconLabel(name: "Ver a prévia de " + item.title)
+                                }.buttonStyle(.plain).miniBoxIconLabel(name: L("Ver a prévia de ") + item.title)
                             }
                         }
                     } else { preview }

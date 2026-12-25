@@ -41,8 +41,8 @@ final class ChatRouter {
                                                      modelLabel: lastTurn.speedLabel, onOpenConversation: open)
             return
         }
-        ToastHUD.shared.show(title: "Resposta pronta", subtitle: String(session.title.prefix(56)), symbolName: "bubble.left.fill",
-                             accent: prismAccent, actionTitle: "Abrir", onAction: open)
+        ToastHUD.shared.show(title: L("Resposta pronta"), subtitle: String(session.title.prefix(56)), symbolName: "bubble.left.fill",
+                             accent: prismAccent, actionTitle: L("Abrir"), onAction: open)
     }
 
     // MARK: - What opens here

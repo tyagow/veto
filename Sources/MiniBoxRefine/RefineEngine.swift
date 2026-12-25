@@ -13,7 +13,7 @@ public enum RefineEngine {
     static func readers(_ preference: RefineEnginePreference, order: [MiniBoxAIReader] = MiniBoxAIOrder.readers()) -> [MiniBoxAIReader] {
         guard preference == .fastLocal else { return order }
         let here = order.filter { $0.isPrivate && !MiniBoxPrivateEndpoint.isRemote($0.profile) }
-        let own = here.isEmpty ? [MiniBoxAIReader(id: "here", name: "Este Mac", profile: MiniBoxAIProfile(backend: .splashLocal, model: MiniBoxSplashTier.fast.defaultModelID))] : here
+        let own = here.isEmpty ? [MiniBoxAIReader(id: "here", name: L("Este Mac"), profile: MiniBoxAIProfile(backend: .splashLocal, model: MiniBoxSplashTier.fast.defaultModelID))] : here
         // Another machine of the person still helps when this one does not answer.
         return own + order.filter { reader in reader.isPrivate && !own.contains { $0.id == reader.id } }
     }
@@ -105,7 +105,7 @@ public enum RefineEngine {
     ) async throws -> RefineResult {
         let trimmedInput = input.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmedInput.isEmpty else {
-            throw Failure("Nenhum texto para refinar. Selecione, copie ou dite sua ideia primeiro.")
+            throw Failure(L("Nenhum texto para refinar. Selecione, copie ou dite sua ideia primeiro."))
         }
 
         let preference = engineOverride ?? template?.enginePreference ?? .auto
@@ -127,7 +127,7 @@ public enum RefineEngine {
         let elapsedMs = max(1, Int(parts.seconds * 1000 + parts.attoseconds / 1_000_000_000_000_000))
         let cleaned = sanitizeOutput(response.text)
         guard !cleaned.isEmpty else {
-            throw Failure("O modelo retornou uma resposta vazia. Tente novamente.")
+            throw Failure(L("O modelo retornou uma resposta vazia. Tente novamente."))
         }
 
         return RefineResult(

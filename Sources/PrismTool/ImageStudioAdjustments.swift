@@ -1,6 +1,7 @@
 import CoreGraphics
 import CoreImage
 import Foundation
+import MiniBoxCore
 
 /// The pro adjustments, all on the Mac with Core Image. Zero is "as it was" for every one.
 public struct ImageStudioAdjustments: Equatable, Sendable {
@@ -38,12 +39,12 @@ public struct ImageStudioAdjustments: Equatable, Sendable {
 
         public var title: String {
             switch self {
-            case .exposure: "Exposição"
-            case .contrast: "Contraste"
-            case .saturation: "Saturação"
-            case .temperature: "Temperatura"
-            case .sharpen: "Nitidez"
-            case .vignette: "Vinheta"
+            case .exposure: L("Exposição")
+            case .contrast: L("Contraste")
+            case .saturation: L("Saturação")
+            case .temperature: L("Temperatura")
+            case .sharpen: L("Nitidez")
+            case .vignette: L("Vinheta")
             }
         }
 
@@ -85,7 +86,7 @@ public struct ImageStudioAdjustments: Equatable, Sendable {
             let value = self[keyPath: control.keyPath]
             return value == 0 ? nil : "\(control.title.lowercased()) \(control.label(value))"
         }
-        return parts.isEmpty ? "Ajustes" : "Ajustes: " + parts.joined(separator: ", ")
+        return parts.isEmpty ? L("Ajustes", use: "image") : L("Ajustes: ") + parts.joined(separator: ", ")
     }
 
     /// The picture with every adjustment applied, the same size. Nil when Core Image cannot draw it.

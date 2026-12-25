@@ -85,7 +85,7 @@ package struct VetoWriteSheet: View {
     private var needDraft: Bool { content.original.isEmpty && content.sentences.isEmpty && !waiting }
 
     private var header: VetoContextHeader {
-        VetoContextHeader("Escrever", context: [("De onde", content.origin), ("Projeto", content.project)],
+        VetoContextHeader(L("Escrever"), context: [(L("De onde"), content.origin), (L("Projeto"), content.project)],
                           back: page != .base && !placing) {
             if page == .base || placing { action(.close) } else { page = .base }
         }
@@ -94,21 +94,21 @@ package struct VetoWriteSheet: View {
     private var footer: VetoFooter {
         switch content.state {
         case .placed:
-            return VetoFooter(VetoAction("Pronto") { action(.close) }, secondary: [VetoAction("Desfazer, ⌘Z") { action(.undo) }])
+            return VetoFooter(VetoAction(L("Pronto")) { action(.close) }, secondary: [VetoAction(L("Desfazer, ⌘Z")) { action(.undo) }])
         case .copied:
-            return VetoFooter(VetoAction("Pronto") { action(.close) })
+            return VetoFooter(VetoAction(L("Pronto")) { action(.close) })
         case .failed:
-            return VetoFooter(VetoAction("Tentar de novo") { action(.retry) }, secondary: [VetoAction("Usar sem ler") { action(.light) }])
+            return VetoFooter(VetoAction(L("Tentar de novo")) { action(.retry) }, secondary: [VetoAction(L("Usar sem ler")) { action(.light) }])
         case .reading:
-            return VetoFooter(VetoAction("Parar") { action(.stop) }, secondary: [VetoAction("Usar sem ler") { action(.light) }])
+            return VetoFooter(VetoAction(L("Parar")) { action(.stop) }, secondary: [VetoAction(L("Usar sem ler")) { action(.light) }])
         case .ready:
-            if needDraft { return VetoFooter(VetoAction("Ler com contexto") { submit() }) }
-            if case .missing = page { return VetoFooter(VetoAction("Completar") { submit() }) }
-            let format = VetoAction(["Formato", "Ver as origens"], index: page == .format ? 1 : 0) { page = page == .format ? .base : .format }
-            let primary = VetoAction(content.origin == "Mail" ? "Colocar no e-mail" : "Colocar") { action(.deliver) }
-            var others = [format, VetoAction("Copiar") { action(.copy) }]
-            if content.isLight { others.insert(VetoAction("Com os fatos") { action(.contextual) }, at: 0) }
-            if content.isPlan { others.insert(VetoAction("Voltar ao plano") { action(.backToPlan) }, at: 0) }
+            if needDraft { return VetoFooter(VetoAction(L("Ler com contexto")) { submit() }) }
+            if case .missing = page { return VetoFooter(VetoAction(L("Completar")) { submit() }) }
+            let format = VetoAction([L("Formato"), L("Ver as origens")], index: page == .format ? 1 : 0) { page = page == .format ? .base : .format }
+            let primary = VetoAction(content.origin == "Mail" ? L("Colocar no e-mail") : L("Colocar")) { action(.deliver) }
+            var others = [format, VetoAction(L("Copiar")) { action(.copy) }]
+            if content.isLight { others.insert(VetoAction(L("Com os fatos")) { action(.contextual) }, at: 0) }
+            if content.isPlan { others.insert(VetoAction(L("Voltar ao plano")) { action(.backToPlan) }, at: 0) }
             return VetoFooter(primary, secondary: others)
         }
     }
@@ -151,7 +151,7 @@ package struct VetoWriteSheet: View {
             VStack(alignment: .leading, spacing: 24) {
                 if needDraft {
                     if let error = voice.state.errorMessage { VetoText(error, role: .support, id: "microphone.error") }
-                    VetoField("Escreva ou dite", text: $field, voice: voice).onSubmit(submit)
+                    VetoField(L("Escreva ou dite"), text: $field, voice: voice).onSubmit(submit)
                 } else {
                     if waiting && content.sentences.isEmpty { VetoGhostLines(4) }
                     ForEach(content.sentences) { sentence($0) }
@@ -185,14 +185,14 @@ package struct VetoWriteSheet: View {
     @ViewBuilder private var base: some View {
         switch content.state {
         case .placed:
-            VetoText("Colocado. Nada foi enviado", role: .title, id: "placed")
-            VetoText("Confira e envie por lá.", role: .body, id: "review")
-            if !content.previous.isEmpty { VetoQuote(content.previous, origin: "Rascunho anterior") }
+            VetoText(L("Colocado. Nada foi enviado"), role: .title, id: "placed")
+            VetoText(L("Confira e envie por lá."), role: .body, id: "review")
+            if !content.previous.isEmpty { VetoQuote(content.previous, origin: L("Rascunho anterior")) }
         case .copied:
-            VetoText("Não deu para colocar. Está copiado", role: .title, id: "copied")
-            VetoText("Cole com ⌘V no campo certo.", role: .body, id: "paste")
+            VetoText(L("Não deu para colocar. Está copiado"), role: .title, id: "copied")
+            VetoText(L("Cole com ⌘V no campo certo."), role: .body, id: "paste")
         case .failed(let reason):
-            VetoText("Não terminei de escrever", role: .title, id: "failure")
+            VetoText(L("Não terminei de escrever"), role: .title, id: "failure")
             VetoText(reason, role: .body, id: "reason")
         case .reading(let step):
             VetoBusy(step, role: .title, id: "progress", speed: VetoSpeedLabel())
@@ -201,22 +201,22 @@ package struct VetoWriteSheet: View {
             }
         case .ready:
             if needDraft {
-                VetoText("O que você quer escrever?", role: .title, id: "empty")
+                VetoText(L("O que você quer escrever?"), role: .title, id: "empty")
             } else {
                 if !content.unproven.isEmpty {
-                    VetoText("Confira", role: .title, id: "unproven")
+                    VetoText(L("Confira"), role: .title, id: "unproven")
                     VetoText(content.unproven.joined(separator: " · "), role: .body, id: "verify")
                 }
                 if content.unknownProject {
                     Button { page = .projects } label: {
-                        let label = Text(verbatim: "Escolher projeto").underline()
+                        let label = Text(verbatim: L("Escolher projeto")).underline()
                         VetoText(label, role: .item, id: "choose").frame(minHeight: 44)
                     }.buttonStyle(VetoPress())
                 }
                 if content.proofs.isEmpty {
-                    VetoQuote(content.original, origin: content.isPlan ? "Seu plano" : "Seu rascunho")
+                    VetoQuote(content.original, origin: content.isPlan ? L("Seu plano") : L("Seu rascunho"))
                 } else {
-                    VetoText("De onde veio", role: .title, id: "sources")
+                    VetoText(L("De onde veio"), role: .title, id: "sources")
                     ForEach(content.proofs.indices, id: \.self) { index in
                         let proof = content.proofs[index]
                         Button { page = .proof(index) } label: {
@@ -253,17 +253,17 @@ package struct VetoWriteSheet: View {
             VetoProofPlace(count: 3 + content.proofs.count, selected: selected) { index in
                 switch index {
                 case 0:
-                    VetoText("Em que formato?", role: .title)
+                    VetoText(L("Em que formato?"), role: .title)
                     list(content.formats) { action(.format($0)) }
                 case 1:
-                    VetoText("De que projeto é este texto?", role: .title)
-                    if content.projects.isEmpty { VetoText("Não encontrei projetos neste Mac.", role: .body) }
+                    VetoText(L("De que projeto é este texto?"), role: .title)
+                    if content.projects.isEmpty { VetoText(L("Não encontrei projetos neste Mac."), role: .body) }
                     list(content.projects) { action(.project($0)) }
                 case 2:
                     if case .missing(let i) = page, content.missing.indices.contains(i) {
                         VetoText(content.missing[i], role: .title)
                         if let error = voice.state.errorMessage { VetoText(error, role: .support, id: "microphone.error") }
-                        VetoField("Responda", text: $field, voice: voice).onSubmit(submit)
+                        VetoField(L("Responda"), text: $field, voice: voice).onSubmit(submit)
                     }
                 case .some(let i):
                     let proof = content.proofs[i - 3]

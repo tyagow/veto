@@ -75,7 +75,7 @@ package struct VetoContextHeader: View {
                         let title = Text(Image(systemName: i == 1 ? "chevron.left" : "xmark")) + Text("  esc")
                         VetoText(title, role: .caption, id: "close.\(i)").frame(minHeight: 44)
                     }
-                }.buttonStyle(.plain).accessibilityLabel(back ? "Voltar" : "Fechar").keyboardShortcut(.cancelAction).fixedSize()
+                }.buttonStyle(.plain).accessibilityLabel(back ? L("Voltar") : L("Fechar")).keyboardShortcut(.cancelAction).fixedSize()
             }
             if stacked && !context.isEmpty { details }
         }

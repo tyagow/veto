@@ -37,9 +37,9 @@ struct PrismGrounding {
 
     func answer(_ selection: String) -> String? {
         let raw = selection.trimmingCharacters(in: .whitespacesAndNewlines)
-        let scope = filtered ? "nos trechos consultados" : "no texto"
-        if lines.isEmpty { return "Não consegui extrair trechos completos do texto para conferir." }
-        if raw == "0" { return "Não encontrei confirmação \(scope)." }
+        let scope = filtered ? L("nos trechos consultados") : L("no texto")
+        if lines.isEmpty { return L("Não consegui extrair trechos completos do texto para conferir.") }
+        if raw == "0" { return L("Não encontrei confirmação \(scope).") }
         let fields = raw.components(separatedBy: ",")
         let ids = fields.compactMap { Int($0.trimmingCharacters(in: .whitespaces)) }
         guard ids.count == fields.count, ids.count <= 5, ids == Set(ids).sorted(),
@@ -48,7 +48,7 @@ struct PrismGrounding {
         let pending = cited.allSatisfy {
             $0.range(of: #"(?i)\b(aguarda aprovação|sem confirmação|não foi confirmado|a confirmar|não foi decidido)\b"#, options: .regularExpression) != nil
         }
-        let title = pending ? "Não encontrei confirmação \(scope)." : "Encontrei \(scope)"
+        let title = pending ? L("Não encontrei confirmação \(scope).") : L("Encontrei \(scope)")
         return title + "\n\n" + cited.map { "> " + $0 }.joined(separator: "\n\n")
     }
 }
@@ -72,7 +72,7 @@ struct PrismSecondOpinion {
 
     struct Unavailable: LocalizedError {
         var errorDescription: String? {
-            "Segunda opinião indisponível. Use /segunda logo após uma pergunta de texto em um modelo privado, com os dois Macs disponíveis. Sua resposta anterior foi mantida."
+            L("Segunda opinião indisponível. Use /segunda logo após uma pergunta de texto em um modelo privado, com os dois Macs disponíveis. Sua resposta anterior foi mantida.")
         }
     }
 }
@@ -110,11 +110,11 @@ extension PrismGrounding {
         }
         let answer: String
         if let check {
-            answer = check.answer(output) ?? "Não consegui validar a referência no texto."
+            answer = check.answer(output) ?? L("Não consegui validar a referência no texto.")
         } else {
             answer = output
         }
-        let label = review.map { $0.wasRemote ? "**Segunda opinião · Qwen4 local**\n\n" : "**Segunda opinião · Flash no outro Mac**\n\n" } ?? ""
+        let label = review.map { $0.wasRemote ? L("**Segunda opinião · Qwen4 local**\n\n") : L("**Segunda opinião · Flash no outro Mac**\n\n") } ?? ""
         let elapsed = PrismHarnessRunner.elapsedMs(since: start)
         return PrismExecutionResult(rawOutput: label + answer, cleanedMarkdown: label + answer, visualArtifact: nil,
                                     ttftMs: elapsed, totalMs: elapsed, profile: profile, tier: tier)

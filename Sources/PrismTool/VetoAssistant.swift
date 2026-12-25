@@ -14,7 +14,7 @@ struct VetoAssistant {
 
     init(lines: [MiniBoxKnowledgeLine], items: [MiniBoxKnowledgeItem], open: @escaping @MainActor (String) -> Bool) {
         self.open = open
-        note = lines.first?.text ?? "Nenhum pedido espera resposta."
+        note = lines.first?.text ?? L("Nenhum pedido espera resposta.")
         requests = lines.compactMap { line -> Request? in
             guard let id = line.itemID, line.text.hasPrefix("Espera resposta desde ") else { return nil }
             let item = items.first { $0.itemID == id }
@@ -42,27 +42,27 @@ struct VetoAssistantSheet: View {
     var body: some View {
         let items = assistant?.requests ?? []
         let selected = items.indices.contains(choice) ? choice : 0
-        let unavailable = assistant?.note.hasPrefix("O MiniBox") == true
-        let lead = assistant == nil ? "Lendo os pedidos…" : unavailable ? "Não sei agora" : items.isEmpty ? "Sem pedidos" : items.count == 1 ? "1 pedido" : "\(items.count) pedidos"
-        let header = VetoContextHeader("Assistente", context: [("Precisa de você", lead), ("De onde", unavailable ? "MiniBox indisponível" : "Radar do MiniBox")], close: close)
+        let unavailable = assistant?.note.hasPrefix(L("O MiniBox", use: "start")) == true
+        let lead = assistant == nil ? L("Lendo os pedidos…") : unavailable ? L("Não sei agora") : items.isEmpty ? L("Sem pedidos") : items.count == 1 ? L("1 pedido") : L("\(items.count) pedidos")
+        let header = VetoContextHeader(L("Assistente"), context: [(L("Precisa de você"), lead), (L("De onde"), unavailable ? L("MiniBox indisponível") : L("Radar do MiniBox"))], close: close)
         let primary: VetoAction = {
             if unavailable {
-                return VetoAction("Abrir o MiniBox") {
+                return VetoAction(L("Abrir o MiniBox")) {
                     if let url = MiniBoxAppLink.installed(MiniBoxAppLink.miniBox) {
                         NSWorkspace.shared.openApplication(at: url, configuration: .init())
                     }
                 }
             } else if items.isEmpty {
-                return VetoAction("Fechar", perform: close)
+                return VetoAction(L("Fechar"), perform: close)
             } else {
-                return VetoAction("Abrir") { _ = assistant?.open(items[selected].id) }
+                return VetoAction(L("Abrir")) { _ = assistant?.open(items[selected].id) }
             }
         }()
-        VetoSheet(.cheia, header: header, footer: VetoFooter(primary, secondary: [VetoAction(items.isEmpty ? "Perguntar" : "Perguntar sobre isto") { ask(items.isEmpty ? nil : items[selected]) }])) { layout in
+        VetoSheet(.cheia, header: header, footer: VetoFooter(primary, secondary: [VetoAction(items.isEmpty ? L("Perguntar") : L("Perguntar sobre isto")) { ask(items.isEmpty ? nil : items[selected]) }])) { layout in
             VetoScroll("radar") {
                 VStack(alignment: .leading, spacing: 12) {
                     if assistant == nil {
-                        VetoBusy("Lendo os pedidos", role: .phrase, id: "loading")
+                        VetoBusy(L("Lendo os pedidos"), role: .phrase, id: "loading")
                         ForEach(0..<4, id: \.self) { index in
                             VStack(alignment: .leading, spacing: 14) {
                                 VetoGhost(width: [460, 380, 500, 340][index], height: 24, order: index * 2)
@@ -88,8 +88,8 @@ struct VetoAssistantSheet: View {
                     VetoText(items[index].title, role: .title)
                     VetoQuote(items[index].body, origin: items[index].details)
                 } else {
-                    VetoText("Como funciona", role: .title)
-                    VetoText("Os pedidos do Radar ficam aqui, do mais antigo ao mais novo. Abra um pedido para responder no MiniBox.", role: .body)
+                    VetoText(L("Como funciona"), role: .title)
+                    VetoText(L("Os pedidos do Radar ficam aqui, do mais antigo ao mais novo. Abra um pedido para responder no MiniBox."), role: .body)
                 }
             }
         }

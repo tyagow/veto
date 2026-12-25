@@ -1,4 +1,5 @@
 import CoreGraphics
+import MiniBoxCore
 import SwiftUI
 
 // The presentation that plays by itself: the conclusion, up to three ideas, and the whole page at the end. The reader
@@ -49,7 +50,7 @@ struct PresentationIdea: Equatable {
         if theme.nature == .tarefa, let due = theme.items.first(where: { $0.said == text })?.value, !due.isEmpty { return due }
         let mark = PresentationTheme.mark(in: text, among: theme.items.map(\.value))
         if !mark.isEmpty, mark.count <= 22 { return mark }
-        if theme.nature == .decisao, theme.items.count > 1 { return "\(theme.items.count) opções" }
+        if theme.nature == .decisao, theme.items.count > 1 { return L("\(theme.items.count) opções") }
         // With its own name beside it a value says the same here as in the source.
         guard let last = theme.items.last(where: { !$0.value.isEmpty && !$0.label.isEmpty }), last.label.count + last.value.count <= 26 else { return "" }
         return "\(last.label) \(last.value)"

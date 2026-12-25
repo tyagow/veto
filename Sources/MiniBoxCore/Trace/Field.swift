@@ -22,7 +22,7 @@ package struct VetoField: View {
     @FocusState private var localFocus: Bool
 
     package init(_ placeholder: String, text: Binding<String>, voice: (any VetoDictation)? = nil,
-                 focus: FocusState<Bool>.Binding? = nil, sendTitle: String = "Enviar ↩", send: (() -> Void)? = nil) {
+                 focus: FocusState<Bool>.Binding? = nil, sendTitle: String = L("Enviar ↩"), send: (() -> Void)? = nil) {
         self.placeholder = placeholder
         _text = text
         self.voice = voice
@@ -58,7 +58,7 @@ package struct VetoField: View {
                         .foregroundStyle(voice.state.isListening ? VetoTrace.chrome.color : p.onAction.color)
                 }
                 .buttonStyle(.plain)
-                .miniBoxIconLabel(name: voice.state.isListening ? "Parar de ouvir" : "Ditar")
+                .miniBoxIconLabel(name: voice.state.isListening ? L("Parar de ouvir") : L("Ditar"))
             }
             TextField(placeholder, text: $text).textFieldStyle(.plain)
                 .focused(focus ?? $localFocus)

@@ -47,8 +47,8 @@ public struct PrismConversationTurn: Identifiable, Equatable, Sendable {
     var thinkingDurationMs: Int?
     var speed: MiniBoxTokenSpeed?
     /// Another model answered. The user always sees which one and why.
-    static let fallbackPrefix = "Seu modelo não respondeu. "
-    var fallbackNotice: String? { metrics.flatMap { $0.hasPrefix(Self.fallbackPrefix) ? $0 : nil } }
+    static let fallbackPrefix = L("Seu modelo não respondeu. ")
+    var fallbackNotice: String? { metrics.flatMap { line in inEachLanguage("Seu modelo não respondeu. ").contains { line.hasPrefix($0) } ? line : nil } }
     /// A saved answer keeps its speed only in the line about the model.
     var speedLabel: String? { speed?.label ?? metrics?.components(separatedBy: " · ").last.flatMap { $0.hasSuffix("tok/s") ? $0 : nil } }
 
@@ -127,10 +127,10 @@ public struct PrismConversationTurn: Identifiable, Equatable, Sendable {
         thinkingDurationMs = nil
     }
 
-    static let interruptedLabel = "Interrompido"
+    static let interruptedLabel = L("Interrompido")
 
     /// True when the request stopped before its answer finished. The question and any partial answer stay.
-    public var isInterrupted: Bool { error == Self.interruptedLabel || metrics == Self.interruptedLabel }
+    public var isInterrupted: Bool { inEachLanguage("Interrompido").contains { error == $0 || metrics == $0 } }
 
     /// Ends a running or queued turn. Without an answer it becomes retryable, and a partial answer stays readable.
     mutating func interrupt() {
@@ -167,7 +167,7 @@ public struct PrismConversationTurn: Identifiable, Equatable, Sendable {
         if !PrismToolText.requests(in: stored.markdown).isEmpty, PrismToolText.visible(stored.markdown).isEmpty {
             self.markdown = ""
             self.segments = []
-            self.error = "O modelo pediu uma busca na web e parou. Agora o Chat faz a busca."
+            self.error = L("O modelo pediu uma busca na web e parou. Agora o Chat faz a busca.")
         }
         self.isRunning = false
         self.tier = stored.tier
@@ -255,7 +255,7 @@ public final class PrismCardSession {
     public let createdAt: Date
     /// An anonymous conversation lives only in memory. It never reaches the history, the search, the memory or another app.
     public let isEphemeral: Bool
-    static let ephemeralTitle = "Conversa anônima"
+    static let ephemeralTitle = L("Conversa anônima")
     public var title: String
     public var ingested: IngestedText
     public var selectedTier: PrismTier = .quickSummary
@@ -433,8 +433,8 @@ public final class PrismCardSession {
         if attachedImages.count >= 4 {
             if NSApp != nil, !Self.isRunningUnderTests {
                 ToastHUD.shared.show(
-                    title: "Limite de 4 imagens",
-                    subtitle: "Remova uma imagem antes de anexar outra",
+                    title: L("Limite de 4 imagens"),
+                    subtitle: L("Remova uma imagem antes de anexar outra"),
                     symbolName: "photo.stack",
                     accent: MiniBoxTheme.signalAmber
                 )
@@ -551,8 +551,8 @@ public final class PrismCardSession {
                     let totalMessages = threads.reduce(0) { $0 + $1.messages.count }
                     if NSApp != nil {
                         ToastHUD.shared.show(
-                            title: "Thread atualizado",
-                            subtitle: "\(first.channelName) · \(totalMessages) \(totalMessages == 1 ? "mensagem" : "mensagens")",
+                            title: L("Thread atualizado"),
+                            subtitle: "\(first.channelName) · \(totalMessages) \(totalMessages == 1 ? L("mensagem") : L("mensagens"))",
                             symbolName: "arrow.clockwise",
                             accent: MiniBoxTheme.signalGreen
                         )
@@ -561,7 +561,7 @@ public final class PrismCardSession {
             } catch {
                 if NSApp != nil, !Self.isRunningUnderTests {
                     ToastHUD.shared.show(
-                        title: "Não consegui atualizar o Slack",
+                        title: L("Não consegui atualizar o Slack"),
                         subtitle: error.localizedDescription,
                         symbolName: "exclamationmark.triangle.fill",
                         accent: MiniBoxTheme.signalAmber
@@ -680,7 +680,7 @@ public final class PrismCardSession {
         // Update title cleanly from first completed answer (or first question in pure Quick Chat)
         let isDefaultTitle = title == "New Scratchpad"
             || title == "Quick Chat"
-            || ["Nota ·", "Imagem ·", "Prism Note ·", "Vision Capture ·"].contains { title.hasPrefix($0) }
+            || ["Nota ·", "Imagem ·", "Note ·", "Image ·", "Prism Note ·", "Vision Capture ·"].contains { title.hasPrefix($0) }
         if let firstAnswerTurn = turns.first(where: { !$0.isRunning && $0.error == nil && !$0.markdown.isEmpty }) {
             let answerMarkdown = firstAnswerTurn.calmBrief?.onlyThingThatMatters
                 ?? firstAnswerTurn.deSlopReport?.formattedMarkdown ?? firstAnswerTurn.markdown
@@ -816,10 +816,10 @@ public final class PrismCardSession {
         let normalizedPrompt = ChatInputNormalizer.normalize(promptAfterLoad ?? "")
         let placeholderLabel = targetLinks.count == 1
             ? "Slack · \(firstLink.channelID)"
-            : "Slack · \(targetLinks.count) conversas"
+            : L("Slack · \(targetLinks.count) conversas")
         let placeholderStatus = targetLinks.count == 1
-            ? "Lendo thread do Slack…"
-            : "Lendo \(targetLinks.count) threads do Slack…"
+            ? L("Lendo thread do Slack…")
+            : L("Lendo \(targetLinks.count) threads do Slack…")
 
         var pendingTurn = PrismConversationTurn(
             prompt: normalizedPrompt?.promptText,
@@ -891,7 +891,7 @@ public final class PrismCardSession {
                     let targetWeb = strongSelf.chatMode.usesLiveWebSearch
                     if strongSelf.activeTask != nil {
                         strongSelf.updateTurn(id: turnID) { turn in
-                            turn.status = "Na fila…"
+                            turn.status = L("Na fila…")
                             turn.isRunning = true
                             turn.phase = .pending
                         }
@@ -1018,7 +1018,7 @@ public final class PrismCardSession {
                 PrismModelSwitcherSearch.remember(next)
             } else {
                 setProfileOverride(previous)
-                splashRecovery = state.statusMessage ?? "Splash indisponível"
+                splashRecovery = state.statusMessage ?? L("Splash indisponível")
             }
         }
     }
@@ -1061,8 +1061,8 @@ public final class PrismCardSession {
             guard announces else { persistToStore(); return }
             let folderLabel = validURL.lastPathComponent.isEmpty ? "/" : validURL.lastPathComponent
             ToastHUD.shared.show(
-                title: "Pi Full Power Ativo · \(folderLabel)",
-                subtitle: "Qwen 4 com acesso real a read/bash/edit/write nesta pasta",
+                title: L("Pi Full Power Ativo · \(folderLabel)"),
+                subtitle: L("Qwen 4 com acesso real a read/bash/edit/write nesta pasta"),
                 symbolName: "bolt.fill",
                 accent: MiniBoxTheme.signalGreen
             )
@@ -1079,8 +1079,8 @@ public final class PrismCardSession {
         guard isFullPowerWorkspaceActive else { return }
         let folderSuffix = workspaceDisplayName.map { " · \($0)" } ?? ""
         ToastHUD.shared.show(
-            title: "Edição ativa com Pi CLI\(folderSuffix)",
-            subtitle: "Agora o Pi pode editar arquivos nesta pasta",
+            title: L("Edição ativa com Pi CLI\(folderSuffix)"),
+            subtitle: L("Agora o Pi pode editar arquivos nesta pasta"),
             symbolName: "pencil",
             accent: MiniBoxTheme.signalAmber
         )
@@ -1133,7 +1133,7 @@ public final class PrismCardSession {
     private struct RequiresPrivateModel: LocalizedError {
         let kind: MiniBoxChatContext.Kind?
         var errorDescription: String? {
-            kind == .assistant ? "Escolha uma IA privada para falar com o assistente." : "Escolha uma IA privada para perguntar sobre a reunião."
+            kind == .assistant ? L("Escolha uma IA privada para falar com o assistente.") : L("Escolha uma IA privada para perguntar sobre a reunião.")
         }
     }
 
@@ -1158,7 +1158,7 @@ public final class PrismCardSession {
             ).text
         }, progress: { [weak self] done, total in
             await self?.updateTurn(id: turnID) {
-                if $0.isRunning { $0.status = "Preparando a reunião… \(done) de \(total)" }
+                if $0.isRunning { $0.status = L("Preparando a reunião… \(done) de \(total)") }
             }
         })
         try Task.checkCancellation()
@@ -1175,7 +1175,7 @@ public final class PrismCardSession {
               turn.markdown.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return }
         interruptActiveRun()
         updateTurn(id: id) {
-            $0.error = "A IA privada demorou demais para responder."
+            $0.error = L("A IA privada demorou demais para responder.")
             $0.phase = .error
         }
         persistToStore()
@@ -1204,7 +1204,7 @@ public final class PrismCardSession {
             var queuedTurn = PrismConversationTurn(
                 prompt: normalizedPrompt,
                 displayPrompt: localAgent ? "/agent " + (normalizedPrompt ?? "") : displayPrompt,
-                status: "Na fila…",
+                status: L("Na fila…"),
                 isRunning: true,
                 tier: effectiveTier
             )
@@ -1234,7 +1234,7 @@ public final class PrismCardSession {
         var newTurn = PrismConversationTurn(
             prompt: normalizedPrompt,
             displayPrompt: localAgent ? "/agent " + (normalizedPrompt ?? "") : displayPrompt,
-            status: localAgent ? "Consultando com Pi…" : useWebSearch ? "Buscando na web…" : "Chamando \(initialRoute.profile.badgeLabel)…",
+            status: localAgent ? L("Consultando com Pi…") : useWebSearch ? L("Buscando na web…") : L("Chamando \(initialRoute.profile.badgeLabel)…"),
             isRunning: true,
             tier: effectiveTier
         )
@@ -1338,7 +1338,7 @@ public final class PrismCardSession {
             guard !turn.markdown.isEmpty, turn.error == nil, !turn.isPreference,
                   !turn.localAgent || localAgent || profile.isLocalDeepPiAgent || (!useWebSearch && MiniBoxPrivateEndpoint.isPrivate(profile)) else { return nil }
             let hasSlackCard = !MiniBoxSlackThreadDisplay.splitTurnDisplay(turn.displayPrompt ?? "").threads.isEmpty
-            let resolvedQ = hasSlackCard ? (turn.prompt ?? "Sobre o thread do Slack acima") : q
+            let resolvedQ = hasSlackCard ? (turn.prompt ?? L("Sobre o thread do Slack acima")) : q
             let answer = turn.deSlopReport?.formattedMarkdown ?? turn.markdown
             return (resolvedQ, assistant ? AssistantSources.unlinked(answer) : answer)
         }
@@ -1362,7 +1362,7 @@ public final class PrismCardSession {
             turn.isRunning = true
             turn.error = nil
             turn.phase = .pending
-            turn.status = localAgent ? "Consultando com Pi…" : useWebSearch ? "Buscando na web…" : "Chamando \(profile.badgeLabel)…"
+            turn.status = localAgent ? L("Consultando com Pi…") : useWebSearch ? L("Buscando na web…") : L("Chamando \(profile.badgeLabel)…")
         }
         persistToStore()
 
@@ -1437,11 +1437,11 @@ public final class PrismCardSession {
                         webContextBlock = bundle.formattedPromptBlock()
                         strongSelf.updateTurn(id: turnID) { turn in
                             turn.webSources = bundle.sources
-                            turn.status = "Sintetizando \(bundle.sources.count) fontes (\(profile.badgeLabel))…"
+                            turn.status = L("Sintetizando \(bundle.sources.count) fontes (\(profile.badgeLabel))…")
                         }
                     } else {
                         strongSelf.updateTurn(id: turnID) {
-                            $0.status = "Sem resultados web — respondendo com \(profile.badgeLabel)…"
+                            $0.status = L("Sem resultados web — respondendo com \(profile.badgeLabel)…")
                         }
                     }
                 }
@@ -1473,7 +1473,7 @@ public final class PrismCardSession {
                     try Task.checkCancellation()
                     strongSelf.updateTurn(id: turnID) { turn in
                         turn.localAgent = true
-                        turn.beginStep(mode == .deepThink ? "Conectando Pi Agêntico…" : "Consultando com Pi")
+                        turn.beginStep(mode == .deepThink ? L("Conectando Pi Agêntico…") : L("Consultando com Pi"))
                         turn.speed = nil
                     }
                     let user = PrismPromptBuilder.userPrompt(
@@ -1514,8 +1514,8 @@ public final class PrismCardSession {
                         guard let strongSelf,
                               strongSelf.turns.first(where: { $0.id == turnID })?.isRunning == true,
                               !Task.isCancelled else { return }
-                        strongSelf.splashRecovery = fallback.map { "O modelo deste Mac não respondeu. Quem respondeu foi \($0)." }
-                            ?? "Não consegui falar com o modelo deste Mac."
+                        strongSelf.splashRecovery = fallback.map { L("O modelo deste Mac não respondeu. Quem respondeu foi \($0).") }
+                            ?? L("Não consegui falar com o modelo deste Mac.")
                     },
                     onStatus: { [weak strongSelf] status in
                         Task { @MainActor in
@@ -1549,14 +1549,14 @@ public final class PrismCardSession {
                 if canConsultPi { loop.consultPi = { try await consultPi(mode: .lookup) } }
                 let outcome: (result: PrismExecutionResult, text: String)
                 if assistant {
-                    strongSelf.updateTurn(id: turnID) { $0.beginStep("Escolhendo onde procurar") }
+                    strongSelf.updateTurn(id: turnID) { $0.beginStep(L("Escolhendo onde procurar")) }
                     let lookup = await AssistantLookup.decide(question, previous: priorContext.last?.question, profile: profile)
                     try Task.checkCancellation()
                     if !lookup.names.isEmpty {
-                        strongSelf.updateTurn(id: turnID) { $0.beginStep("Consultando " + lookup.names.sorted().joined(separator: " · ")) }
+                        strongSelf.updateTurn(id: turnID) { $0.beginStep(L("Consultando ") + lookup.names.map(AssistantLookup.shown).sorted().joined(separator: " · ")) }
                     }
                     let readings: [AssistantLookup.Reading] = lookup.failed
-                        ? [.init(name: "Seleção de fontes", items: [], warning: "indisponível")] : []
+                        ? [.init(name: L("Seleção de fontes"), items: [], warning: L("indisponível"))] : []
                     strongSelf.updateTurn(id: turnID) { $0.assistantReadings = readings }
                     let scoped = lookup.knowledge(.shared, readings: readings)
                     var reader = AssistantLoop(knowledge: scoped, memory: .shared, question: question)
@@ -1578,13 +1578,13 @@ public final class PrismCardSession {
                     if localAgent { return try await consultPi(mode: .lookup) }
                     if evidence != nil || review != nil {
                         strongSelf.updateTurn(id: turnID) {
-                            $0.beginStep(review != nil ? "Pedindo segunda opinião privada" : "Conferindo no texto")
+                            $0.beginStep(review != nil ? L("Pedindo segunda opinião privada") : L("Conferindo no texto"))
                         }
                         return try await PrismGrounding.run(check: evidence, review: review, profile: profile,
                                                             tier: effectiveTier, start: started)
                     }
                     if automatic && !automaticPrivate && profile.effort != route.profile.effort {
-                        strongSelf.updateTurn(id: turnID) { $0.beginStep("Raciocínio ampliado nesta pergunta") }
+                        strongSelf.updateTurn(id: turnID) { $0.beginStep(L("Raciocínio ampliado nesta pergunta")) }
                     }
                     let native = PrismWebTools.supports(profile) && (web.enabled || web.canConsultPi || !web.rounds.isEmpty)
                     let roundSystem: String?
@@ -1611,8 +1611,8 @@ public final class PrismCardSession {
                     turn.calmBrief = assistant ? nil : result.calmBrief
                     turn.status = ""
                     turn.metrics = result.usedFallback
-                        ? PrismConversationTurn.fallbackPrefix + (result.fallbackReason ?? "Quem respondeu foi \(result.profile.badgeLabel).")
-                        : "\(result.profile.badgeLabel) · 1ª palavra em \(result.ttftMs) ms · \(turn.speedLabel ?? "\(result.totalMs) ms")"
+                        ? PrismConversationTurn.fallbackPrefix + (result.fallbackReason ?? L("Quem respondeu foi \(result.profile.badgeLabel)."))
+                        : L("\(result.profile.badgeLabel) · 1ª palavra em \(result.ttftMs) ms · \(turn.speedLabel ?? "\(result.totalMs) ms")")
                     turn.isRunning = false
                     turn.phase = .done
                 }
@@ -1910,22 +1910,22 @@ public final class PrismCardSession {
                         switch applyStatus {
                         case .persisted:
                             ToastHUD.shared.show(
-                                title: "Memória atualizada",
-                                subtitle: "\(strongSelf.memory.notes.count) notas salvas",
+                                title: L("Memória atualizada"),
+                                subtitle: L("\(strongSelf.memory.notes.count) notas salvas"),
                                 symbolName: "sparkles",
                                 accent: prismAccent
                             )
                         case .noChange:
                             ToastHUD.shared.show(
-                                title: "Memória em dia",
-                                subtitle: "Nenhum fato novo para guardar",
+                                title: L("Memória em dia"),
+                                subtitle: L("Nenhum fato novo para guardar"),
                                 symbolName: "checkmark.circle",
                                 accent: prismAccent
                             )
                         case .writeFailed:
                             ToastHUD.shared.show(
-                                title: "Não foi possível salvar a nota",
-                                subtitle: "Falha ao gravar a conversa no disco",
+                                title: L("Não foi possível salvar a nota"),
+                                subtitle: L("Falha ao gravar a conversa no disco"),
                                 symbolName: "exclamationmark.triangle.fill",
                                 accent: MiniBoxTheme.signalAmber
                             )
@@ -1933,8 +1933,8 @@ public final class PrismCardSession {
                     }
                 } else if !silent {
                     ToastHUD.shared.show(
-                        title: "Nada novo para guardar",
-                        subtitle: "Tente de novo depois de mais uma resposta",
+                        title: L("Nada novo para guardar"),
+                        subtitle: L("Tente de novo depois de mais uma resposta"),
                         symbolName: "exclamationmark.triangle",
                         accent: MiniBoxTheme.signalAmber
                     )
@@ -1943,7 +1943,7 @@ public final class PrismCardSession {
                 guard !Task.isCancelled else { return }
                 if !silent {
                     ToastHUD.shared.show(
-                        title: "Não foi possível resumir a memória",
+                        title: L("Não foi possível resumir a memória"),
                         subtitle: error.localizedDescription,
                         symbolName: "exclamationmark.triangle.fill",
                         accent: MiniBoxTheme.signalAmber
@@ -2079,16 +2079,16 @@ extension PrismCardSession {
 
     /// One short line in the conversation for each Studio edit, so the history shows what was made and how.
     func recordImageStudioTurn(prompt: String, version: ImageStudioVersion, elapsedSeconds: Double?, note: String?) {
-        let seconds = elapsedSeconds.map { String(format: " em %.1f s", $0) } ?? ""
-        var markdown = "**\(version.label)** pronta no Estúdio de Imagem com \(version.modelDisplayName)\(seconds)."
+        let seconds = elapsedSeconds.map { String(format: L(" em %.1f s"), $0) } ?? ""
+        var markdown = L("**\(version.label)** pronta no Estúdio de Imagem com \(version.modelDisplayName)\(seconds).")
         if let note = note?.trimmingCharacters(in: .whitespacesAndNewlines), !note.isEmpty {
             markdown += "\n\n" + note
         }
         turns.append(PrismConversationTurn(
             prompt: prompt,
-            displayPrompt: "Estúdio · " + prompt,
+            displayPrompt: L("Estúdio · ") + prompt,
             markdown: markdown,
-            metrics: "Estúdio de Imagem",
+            metrics: L("Estúdio de Imagem"),
             isRunning: false,
             tier: .visualCanvas
         ))
@@ -2118,7 +2118,7 @@ extension PrismCardSession {
             ? "Mostre o conteúdo abaixo em um diagrama Mermaid claro, no mesmo idioma."
             : "Organize as informações em uma tabela Markdown com cabeçalho, separador e critérios claros."
         run(tier: diagram ? .visualCanvas : .quickSummary, instruction: instruction + "\n\n" + text,
-            displayPrompt: prompt ?? (diagram ? "Criar diagrama" : "Organizar em tabela"), includeVault: true,
+            displayPrompt: prompt ?? (diagram ? L("Criar diagrama") : L("Organizar em tabela")), includeVault: true,
             executionProfile: resolvedExecutionProfile(for: chatMode.routingTier))
     }
 }

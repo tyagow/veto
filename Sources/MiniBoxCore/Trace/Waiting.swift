@@ -139,7 +139,7 @@ package struct VetoWaitSteps: View {
             }
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(steps.indices.contains(current) ? "Passo \(current + 1) de \(steps.count): \(steps[current])" : "")
+        .accessibilityLabel(steps.indices.contains(current) ? L("Passo \(current + 1) de \(steps.count): \(steps[current])") : "")
     }
 
     @ViewBuilder private func items(_ seconds: Int, beside: Bool) -> some View {

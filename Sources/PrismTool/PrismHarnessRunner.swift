@@ -346,7 +346,7 @@ public struct PrismParsedCommand: Equatable, Sendable {
             return PrismParsedCommand(
                 prefix: .visual,
                 prompt: remainder,
-                displayPrompt: remainder.isEmpty ? nil : "✨ Diagrama · \(remainder)",
+                displayPrompt: remainder.isEmpty ? nil : L("✨ Diagrama · \(remainder)"),
                 overrideTier: .visualCanvas,
                 overrideChatMode: .visual,
                 attachClipboard: false
@@ -359,7 +359,7 @@ public struct PrismParsedCommand: Equatable, Sendable {
             return PrismParsedCommand(
                 prefix: .deepAgent,
                 prompt: remainder,
-                displayPrompt: remainder.isEmpty ? nil : "🧠 Profundo · \(remainder)",
+                displayPrompt: remainder.isEmpty ? nil : L("🧠 Profundo · \(remainder)"),
                 overrideTier: .agentAction,
                 overrideChatMode: .deep,
                 attachClipboard: false
@@ -368,7 +368,7 @@ public struct PrismParsedCommand: Equatable, Sendable {
             return PrismParsedCommand(
                 prefix: .clipboard,
                 prompt: remainder,
-                displayPrompt: remainder.isEmpty ? "📋 Resumir Clipboard" : "📋 \(remainder)",
+                displayPrompt: remainder.isEmpty ? L("📋 Resumir Clipboard") : "📋 \(remainder)",
                 overrideTier: nil,
                 overrideChatMode: nil,
                 attachClipboard: true
@@ -847,7 +847,7 @@ public actor PrismHarnessRunner {
                     let installed = await MiniBoxSplashTierState.shared.installedTiers
                     if !installed.isEmpty {
                         triedStart = true
-                        onStatus?("Iniciando Splash local (~15s)…")
+                        onStatus?(L("Iniciando Splash local (~15s)…"))
                         do {
                             try await MiniBoxSplashTierManager.shared.ensureTier(installed.contains(.fast) ? .fast : .deep)
                             continue
@@ -892,7 +892,7 @@ public actor PrismHarnessRunner {
                 throw PrismRunnerError.localFailed(MiniBoxAIFallbackStore.localFailure(
                     cause, allowsCloud: allowsCloud, canChange: allowFallback && MiniBoxSplashTier.from(profile: profile) == nil))
             }
-            let message = "\(cause)\(localFailed ? " · \(MiniBoxAIOrder.name(of: current)) indisponível" : "") → \(fallback.backend.shortName) · \(fallback.model)"
+            let message = "\(cause)\(localFailed ? L(" · \(MiniBoxAIOrder.name(of: current)) indisponível") : "") → \(fallback.backend.shortName) · \(fallback.model)"
             onStatus?(message)
             reason = message
             current = fallback
@@ -981,7 +981,7 @@ public actor PrismHarnessRunner {
         defer { if splash { Task { await MiniBoxSplashTierManager.shared.endInference() } } }
         if splash {
             effectiveProfile = try await resolveHTTPProfile(profile, onStatus: onStatus)
-            onStatus?("Conectando a \(effectiveProfile.badgeLabel)…")
+            onStatus?(L("Conectando a \(effectiveProfile.badgeLabel)…"))
         }
 
         // Keep system prompt stable across multi-turn chats on the same tier so prefix KV-cache stays hot.
@@ -1095,7 +1095,7 @@ public actor PrismHarnessRunner {
             if let workspaceURL {
                 onStatus?("Codex Full Power · \(workspaceURL.lastPathComponent)…")
             } else {
-                onStatus?(cliTier == .agentAction ? "Pesquisando com Codex CLI (\(effectiveProfile.model))…" : "Perguntando ao Codex CLI (\(effectiveProfile.model))…")
+                onStatus?(cliTier == .agentAction ? L("Pesquisando com Codex CLI (\(effectiveProfile.model))…") : L("Perguntando ao Codex CLI (\(effectiveProfile.model))…"))
             }
             (raw, ttftMs) = try await runCodexCLI(
                 tier: cliTier,
@@ -1421,7 +1421,7 @@ public actor PrismHarnessRunner {
               let firstID = list.first?["id"] as? String,
               !firstID.isEmpty else {
             modelProbeCache.removeValue(forKey: base)
-            throw PrismRunnerError.serverUnreachable("\(Self.host(base)) (sem modelo em /models)")
+            throw PrismRunnerError.serverUnreachable(L("\(Self.host(base)) (sem modelo em /models)"))
         }
         modelProbeCache[base] = CachedModel(modelID: firstID, fetchedAt: ContinuousClock.now)
         return firstID
@@ -1459,11 +1459,11 @@ public actor PrismHarnessRunner {
                     throw PrismRunnerError.httpError(http.statusCode, body)
                 }
                 guard retries < 3 else {
-                    let detail = loading ? ", modelo carregando" : ""
+                    let detail = loading ? L(", modelo carregando") : ""
                     throw PrismRunnerError.serverUnreachable("\(Self.host(base)) (HTTP \(http.statusCode)\(detail))")
                 }
                 retries += 1
-                onStatus?("Modelo aquecendo (tentativa \(retries)/3)…")
+                onStatus?(L("Modelo aquecendo (tentativa \(retries)/3)…"))
                 try await Task.sleep(for: .seconds(2 * retries))
             }
         } catch {
@@ -1490,7 +1490,7 @@ public actor PrismHarnessRunner {
         let resolvedModel = profile.model.trimmingCharacters(in: .whitespacesAndNewlines)
 
         guard !base.isEmpty, let url = URL(string: "\(base)/chat/completions") else {
-            throw PrismRunnerError.serverUnreachable("\(Self.host(base)) (URL inválida)")
+            throw PrismRunnerError.serverUnreachable(L("\(Self.host(base)) (URL inválida)"))
         }
 
         let apiKey = profile.resolvedAPIKey()
@@ -1566,7 +1566,7 @@ public actor PrismHarnessRunner {
         let base = profile.resolvedEndpointURL
         let endpoint = base.hasSuffix("/messages") ? base : "\(base)/messages"
         guard let url = URL(string: endpoint) else {
-            throw PrismRunnerError.serverUnreachable("\(Self.host(base)) (URL inválida)")
+            throw PrismRunnerError.serverUnreachable(L("\(Self.host(base)) (URL inválida)"))
         }
 
         let request = try profile.anthropicRequest(url: url, system: system, messages: messages, temperature: temperature)

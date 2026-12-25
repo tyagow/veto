@@ -11,12 +11,12 @@ public struct MiniBoxChatContext: Codable, Equatable, Sendable, Identifiable {
         /// The word before the title on the context chip: "Reunião · Planejamento".
         public var noun: String {
             switch self {
-            case .meeting: "Reunião"
+            case .meeting: L("Reunião")
             case .radarCard: "Radar"
             case .replayMoment: "Replay"
-            case .snapshot: "Captura"
-            case .assistant: "Assistente"
-            case .other: "Contexto"
+            case .snapshot: L("Captura")
+            case .assistant: L("Assistente")
+            case .other: L("Contexto")
             }
         }
 
@@ -265,9 +265,9 @@ public enum MiniBoxChatPrivacy {
 
     /// "IA privada · neste Mac", "IA privada · Outro Mac (rede privada)", or the provider when the user chose the cloud.
     public static func label(_ profile: MiniBoxAIProfile) -> String {
-        guard isPrivate(profile) else { return "Nuvem · \(profile.backend.shortName) (você escolheu)" }
-        if profile.isLocalDeepPiAgent { return "IA privada · Pi Agêntico (na sua rede ou neste Mac)" }
-        return MiniBoxPrivateEndpoint.isRemote(profile) ? "IA privada · \(MiniBoxAIOrder.name(of: profile)) (rede privada)" : "IA privada · neste Mac"
+        guard isPrivate(profile) else { return L("Nuvem · \(profile.backend.shortName) (você escolheu)") }
+        if profile.isLocalDeepPiAgent { return L("IA privada · Pi Agêntico (na sua rede ou neste Mac)") }
+        return MiniBoxPrivateEndpoint.isRemote(profile) ? L("IA privada · \(MiniBoxAIOrder.name(of: profile)) (rede privada)") : L("IA privada · neste Mac")
     }
 
     /// The pieces of a long body for a local model: whole lines, each piece at most `limit` characters.

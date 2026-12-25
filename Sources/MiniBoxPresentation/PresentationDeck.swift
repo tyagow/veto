@@ -120,16 +120,16 @@ enum PresentationNature: String, CaseIterable, Codable, Sendable, Identifiable {
 
     var title: String {
         switch self {
-        case .tarefa: "O que fazer"
-        case .decisao: "Opções"
-        case .comparacao: "Comparação"
-        case .numeros: "Números"
-        case .tempo: "Linha do tempo"
-        case .causa: "Causa e efeito"
-        case .passos: "Passos"
-        case .conceito: "Ideia"
-        case .lista: "Lista"
-        case .imagem: "Imagem"
+        case .tarefa: L("O que fazer")
+        case .decisao: L("Opções")
+        case .comparacao: L("Comparação")
+        case .numeros: L("Números")
+        case .tempo: L("Linha do tempo")
+        case .causa: L("Causa e efeito")
+        case .passos: L("Passos")
+        case .conceito: L("Ideia")
+        case .lista: L("Lista")
+        case .imagem: L("Imagem")
         }
     }
 }
@@ -141,25 +141,25 @@ enum PresentationTemplate: String, CaseIterable, Sendable, Identifiable {
 
     var title: String {
         switch self {
-        case .sentence: "Uma frase por vez"
-        case .worlds: "Dois mundos"
-        case .wheel: "Roda do tempo"
-        case .machine: "Maquininha"
-        case .reason: "Contexto e tarefa"
-        case .next: "Só a próxima"
-        case .page: "Tudo numa página"
+        case .sentence: L("Uma frase por vez")
+        case .worlds: L("Dois mundos")
+        case .wheel: L("Roda do tempo")
+        case .machine: L("Maquininha")
+        case .reason: L("Contexto e tarefa")
+        case .next: L("Só a próxima")
+        case .page: L("Tudo numa página")
         }
     }
 
     var summary: String {
         switch self {
-        case .sentence: "Uma frase grande e um desenho que muda com ela."
-        case .worlds: "As duas opções no mesmo lugar. Só muda o que é diferente."
-        case .wheel: "A data fica no centro. O tempo acende em volta."
-        case .machine: "Cada passo é uma máquina que trabalha na sua vez."
-        case .reason: "Primeiro o que aconteceu. Depois o que isso pede de você."
-        case .next: "Uma tarefa na tela. A seguinte aparece no mesmo lugar."
-        case .page: "A lista fica parada. A marca passa e abre o motivo."
+        case .sentence: L("Uma frase grande e um desenho que muda com ela.")
+        case .worlds: L("As duas opções no mesmo lugar. Só muda o que é diferente.")
+        case .wheel: L("A data fica no centro. O tempo acende em volta.")
+        case .machine: L("Cada passo é uma máquina que trabalha na sua vez.")
+        case .reason: L("Primeiro o que aconteceu. Depois o que isso pede de você.")
+        case .next: L("Uma tarefa na tela. A seguinte aparece no mesmo lugar.")
+        case .page: L("A lista fica parada. A marca passa e abre o motivo.")
         }
     }
 
@@ -283,13 +283,13 @@ struct PresentationImageReading: Codable, Equatable, Sendable {
 
     var kindTitle: String {
         switch plainKind {
-        case "grafico": "Gráfico"
-        case "tabela": "Tabela"
-        case "tela": "Tela"
-        case "diagrama": "Diagrama"
-        case "foto": "Foto"
-        case "documento": "Documento"
-        default: "Imagem"
+        case "grafico": L("Gráfico")
+        case "tabela": L("Tabela")
+        case "tela": L("Tela")
+        case "diagrama": L("Diagrama")
+        case "foto": L("Foto")
+        case "documento": L("Documento")
+        default: L("Imagem")
         }
     }
 }
@@ -320,21 +320,34 @@ package enum PresentationNumber {
         "um": 1, "uma": 1, "dois": 2, "duas": 2, "tres": 3, "quatro": 4, "cinco": 5, "seis": 6, "sete": 7, "oito": 8,
         "nove": 9, "dez": 10, "onze": 11, "doze": 12, "quinze": 15, "vinte": 20, "trinta": 30,
         "one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seven": 7, "eight": 8, "nine": 9, "ten": 10,
+        "eleven": 11, "twelve": 12, "thirteen": 13, "fourteen": 14, "fifteen": 15, "sixteen": 16, "seventeen": 17, "eighteen": 18, "nineteen": 19,
+        "twenty": 20, "thirty": 30, "forty": 40, "fifty": 50, "sixty": 60, "seventy": 70, "eighty": 80, "ninety": 90,
     ]
 
     /// Every number a text states, in digits or in words.
     package static func stated(in text: String) -> Set<String> {
         var found = Set(keys(in: text))
         let folded = text.folding(options: [.diacriticInsensitive, .caseInsensitive], locale: nil).lowercased()
-        for word in folded.split(whereSeparator: { !$0.isLetter }) {
-            if let number = words[String(word)] { found.insert("\(Double(number))") }
+        for number in spelled(in: folded) { found.insert("\(Double(number))") }
+        return found
+    }
+
+    /// The numbers in words of a folded text. "Twenty-four" is one number, not a twenty and a four.
+    private static func spelled(in folded: String) -> [Int] {
+        let tens: Set = ["twenty", "thirty", "forty", "fifty", "sixty", "seventy", "eighty", "ninety"], units: Set = ["one", "two", "three", "four", "five", "six", "seven", "eight", "nine"]
+        var found: [Int] = [], ten: Int?
+        for word in folded.split(whereSeparator: { !$0.isLetter }).map(String.init) {
+            guard let number = words[word] else { ten = nil; continue }
+            if let whole = ten, units.contains(word) { found[found.count - 1] = whole + number; ten = nil } else { found.append(number); ten = tens.contains(word) ? number : nil }
         }
         return found
     }
 
     /// "$6,800" in an English text is six thousand. In a Portuguese sentence it reads as six and eighty, so it becomes "$6.800",
     /// and "9.2 million" becomes 9,2. Only a number that is written that way in the source changes, never a version or a date.
-    static func inPortuguese(_ text: String, from source: String) -> String {
+    /// An answer in English keeps the numbers as the source has them.
+    static func inPortuguese(_ text: String, from source: String, answers: InterfaceLanguage = .current) -> String {
+        guard answers != .english else { return text }
         func same(_ number: Substring, _ written: String) -> String { source.contains(number) ? written : String(number) }
         return text.replacing(/(^|[^\d.,])([1-9]\d{0,2}(?:,\d{3})+)(?![\d,])/) { $0.output.1 + same($0.output.2, $0.output.2.replacingOccurrences(of: ",", with: ".")) }
             .replacing(/((?:\$|€|£)\s?\d+\.\d{2})(?![\d.])/) { same($0.output.1, $0.output.1.replacingOccurrences(of: ".", with: ",")) }
@@ -344,7 +357,7 @@ package enum PresentationNumber {
     /// The numbers a sentence of the model claims. Small counts in words ("as duas opções") are its own way of speaking.
     package static func claimed(in text: String) -> [String] {
         let folded = text.folding(options: [.diacriticInsensitive, .caseInsensitive], locale: nil).lowercased()
-        return keys(in: text) + folded.split(whereSeparator: { !$0.isLetter }).compactMap { words[String($0)] }.filter { $0 > 4 }.map { "\(Double($0))" }
+        return keys(in: text) + spelled(in: folded).filter { $0 > 4 }.map { "\(Double($0))" }
     }
 
     /// The single number of a value and its unit: "R$ 18,40" → (18.4, "r$"). Nil when it has none or more than one.
@@ -568,7 +581,7 @@ extension PresentationDeck {
         deck.core = deck.core.map { Array($0.prefix(3)) }
         // "A IA pergunta se pode publicar" is what is asked of the reader, and that has a place of its own.
         var asked = ask
-        if let index = deck.core?.firstIndex(where: { $0.contains(/^(?:A IA|O agente|O assistente) (?:pergunta|pede|quer saber|espera|aguarda)\b/) }), let point = deck.core?.remove(at: index), asked == nil { asked = point }
+        if let index = deck.core?.firstIndex(where: { $0.contains(/^(?:(?:A IA|O agente|O assistente) (?:pergunta|pede|quer saber|espera|aguarda)|The (?:AI|agent|assistant) (?:asks|wants to know|waits|is waiting))\b/) }), let point = deck.core?.remove(at: index), asked == nil { asked = point }
         if deck.core?.isEmpty == true { deck.core = nil }
         deck.reply = reply?.grounded(in: stated.union(PresentationNumber.stated(in: source.name)))
         if deck.reply?.claimsDeeds(besides: source.originalText) == true { deck.reply = PresentationAnswer() }
@@ -693,7 +706,10 @@ extension PresentationDeck {
     /// The same thing said again: most of its words, and all its numbers, are in the other sentence. A "não" makes it another thing.
     static func repeats(_ text: String, _ other: String) -> Bool {
         let words = PresentationSupport.stems(of: text), known = Set(PresentationSupport.stems(of: other))
-        func denies(_ text: String) -> Bool { text.lowercased().contains(/\b(?:não|nem|nunca|nenhum|ninguém)\b/) }
+        // "no" is a common word of Portuguese, so the English ones count only when the answers are in English.
+        func denies(_ text: String) -> Bool {
+            text.lowercased().contains(/\b(?:não|nem|nunca|nenhum|ninguém)\b/) || InterfaceLanguage.current == .english && text.lowercased().contains(/\b(?:not|no|never|none|nobody|cannot)\b|n['’]t\b/)
+        }
         guard words.count >= 3, denies(text) == denies(other), Set(PresentationNumber.keys(in: text)).isSubset(of: PresentationNumber.keys(in: other)) else { return text == other }
         return Double(words.filter(known.contains).count) / Double(words.count) >= 0.65
     }
@@ -783,8 +799,8 @@ extension PresentationDeck {
         if source.image != nil {
             // The words of a screen come from many places and only the model can tell them apart. The photo says it better.
             let isScreen = source.kind == .screen || source.kind == .window
-            if isScreen { deck.essence = "Esta é a foto da sua tela" }
-            deck.image = PresentationImageReading(kind: isScreen ? "foto" : "", summary: "A imagem que você tinha na tela.")
+            if isScreen { deck.essence = L("Esta é a foto da sua tela") }
+            deck.image = PresentationImageReading(kind: isScreen ? "foto" : "", summary: L("A imagem que você tinha na tela."))
         }
         return deck.withPicture(source)
     }

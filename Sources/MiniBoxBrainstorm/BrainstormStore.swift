@@ -1,4 +1,5 @@
 import Foundation
+import MiniBoxCore
 
 /// A talk as it is kept on disk: one file for each, only for this user of the Mac.
 struct BrainstormRecord: Codable, Equatable, Identifiable, Sendable {
@@ -10,7 +11,7 @@ struct BrainstormRecord: Codable, Equatable, Identifiable, Sendable {
     var turns: [BrainstormThinker.Turn] = []
 
     var isEmpty: Bool { board == BrainstormBoard() && turns.isEmpty && sources.isEmpty }
-    var title: String { board.idea.isEmpty ? turns.first { $0.isPerson }?.text ?? sources.first?.name ?? "Sem nome" : board.idea }
+    var title: String { board.idea.isEmpty ? turns.first { $0.isPerson }?.text ?? sources.first?.name ?? L("Sem nome") : board.idea }
 }
 
 struct BrainstormStore: Sendable {

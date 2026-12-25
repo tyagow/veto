@@ -62,7 +62,7 @@ enum PrismLocalAgent {
             return DeepBacking(
                 profile: remote,
                 isRemote: true,
-                stepBanner: "Pi Agêntico · \(MiniBoxAIOrder.name(of: remote)) (\(quant))",
+                stepBanner: L("Pi Agêntico · \(MiniBoxAIOrder.name(of: remote)) (\(quant))"),
                 maxTokens: 16_384,
                 mediumThinkingTarget: "high",
                 preferredEffort: preferred
@@ -73,7 +73,7 @@ enum PrismLocalAgent {
         return DeepBacking(
             profile: local,
             isRemote: false,
-            stepBanner: "Pi Agêntico · Neste Mac (A3B Q4)",
+            stepBanner: L("Pi Agêntico · Neste Mac (A3B Q4)"),
             maxTokens: 12_288,
             mediumThinkingTarget: "low",
             preferredEffort: preferred
@@ -101,9 +101,9 @@ enum PrismLocalAgent {
     static let deepSilence = 300, deepTotal = 1_800
 
     private static let steps = [
-        "ticker_list": "Consultando o Radar", "ticker_status": "Verificando o Radar",
-        "ticker_inbox": "Lendo respostas", "prism_latest": "Procurando conversas",
-        "snapshot_latest": "Localizando capturas", "disk_status": "Verificando o disco"
+        "ticker_list": L("Consultando o Radar"), "ticker_status": L("Verificando o Radar"),
+        "ticker_inbox": L("Lendo respostas"), "prism_latest": L("Procurando conversas"),
+        "snapshot_latest": L("Localizando capturas"), "disk_status": L("Verificando o disco")
     ]
 
     static func toolList(mode: Mode, hasWorkspace: Bool) -> [String] {
@@ -116,7 +116,7 @@ enum PrismLocalAgent {
     static func stepLabel(forTool rawName: String) -> String {
         let name = rawName.replacingOccurrences(of: "mcp__minibox__", with: "")
         if let mapped = steps[name] { return mapped }
-        return "Analisando arquivos"
+        return L("Analisando arquivos")
     }
 
     static func systemPrompt(
@@ -168,7 +168,7 @@ enum PrismLocalAgent {
     static func run(profile: PrismProfile, user: String, image: Data?, workspace: String?,
                     start: ContinuousClock.Instant, requireLookup: Bool, mode: Mode = .lookup,
                     onStep: @Sendable (String) -> Void, onPartial: @Sendable (String) -> Void) async throws -> PrismExecutionResult {
-        guard let pi = MiniBoxCLI.resolve("pi") else { throw Failure("Instale o Pi para usar o modo agêntico local.") }
+        guard let pi = MiniBoxCLI.resolve("pi") else { throw Failure(L("Instale o Pi para usar o modo agêntico local.")) }
 
         let deepBacking: DeepBacking?
         if mode == .deepThink || profile.isLocalDeepPiAgent {
@@ -192,7 +192,7 @@ enum PrismLocalAgent {
         }
 
         let executionProfile = deepBacking?.profile ?? profile
-        guard MiniBoxPrivateEndpoint.isPrivate(executionProfile) else { throw Failure("Selecione um modelo privado.") }
+        guard MiniBoxPrivateEndpoint.isPrivate(executionProfile) else { throw Failure(L("Selecione um modelo privado.")) }
         let local = executionProfile.backend == .splashLocal
         if local {
             try await MiniBoxSplashTierManager.shared.beginInference(for: MiniBoxSplashTier.from(profile: executionProfile))
@@ -202,7 +202,7 @@ enum PrismLocalAgent {
         let brain = try await MiniBoxPi.brain(server)
         try Task.checkCancellation()
         let effort = brain.effort(deepBacking?.preferredEffort ?? server.effort)
-        if image != nil && !brain.seesImages { throw Failure("O modelo selecionado não aceita imagens.") }
+        if image != nil && !brain.seesImages { throw Failure(L("O modelo selecionado não aceita imagens.")) }
 
         let fm = FileManager.default
         let dir = fm.temporaryDirectory.appendingPathComponent("veto-pi-" + UUID().uuidString, isDirectory: true)
@@ -268,7 +268,7 @@ enum PrismLocalAgent {
                 assistantRounds += 1
                 answer = ""
                 if mode == .deepThink && assistantRounds > 1 {
-                    onStep("Aprofundando análise (etapa \(assistantRounds))")
+                    onStep(L("Aprofundando análise (etapa \(assistantRounds))"))
                 }
             case .text(let delta):
                 guard !requireLookup || verifiedLookup else { return }
@@ -282,10 +282,10 @@ enum PrismLocalAgent {
         })
         try Task.checkCancellation()
         if requireLookup && !verifiedLookup {
-            throw Failure("O Pi não conseguiu confirmar os dados deste Mac. Confira o acesso à fonte e tente de novo.")
+            throw Failure(L("O Pi não conseguiu confirmar os dados deste Mac. Confira o acesso à fonte e tente de novo."))
         }
         guard result.code == 0, finished, !answer.isEmpty else {
-            throw Failure("O Pi não concluiu a tarefa. Confira o modelo e a conexão com o Veto.")
+            throw Failure(L("O Pi não concluiu a tarefa. Confira o modelo e a conexão com o Veto."))
         }
         let elapsed = PrismHarnessRunner.elapsedMs(since: start)
         let reportedProfile = mode == .deepThink

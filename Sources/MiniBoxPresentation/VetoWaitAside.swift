@@ -9,10 +9,10 @@ extension PresentationStageModel {
     struct AsideNews: Equatable {
         var title: String, line: String, isDone: Bool
         init(title: String, line: String, isDone: Bool) { self.title = title; self.line = line; self.isDone = isDone }
-        init(problem: String) { self.init(title: "Não terminei de ler", line: problem, isDone: false) }
+        init(problem: String) { self.init(title: L("Não terminei de ler"), line: problem, isDone: false) }
         init(_ deck: PresentationDeck, origin: String) {
             let line = deck.ask ?? deck.core?.first ?? ""
-            self.init(title: deck.headline.isEmpty ? "A leitura está pronta" : deck.headline, line: line.isEmpty ? origin : line, isDone: true)
+            self.init(title: deck.headline.isEmpty ? L("A leitura está pronta") : deck.headline, line: line.isEmpty ? origin : line, isDone: true)
         }
     }
 
@@ -22,7 +22,7 @@ extension PresentationStageModel {
         guard isAside else { return nil }
         if let readingError { return AsideNews(problem: readingError) }
         // One line that no AI understood is an end too.
-        if shortReading { return AsideNews(problem: "Não consegui interpretar este trecho.") }
+        if shortReading { return AsideNews(problem: L("Não consegui interpretar este trecho.")) }
         return isCoreWhole || status == .ready ? AsideNews(coreDeck, origin: readingOrigin) : nil
     }
 
@@ -40,7 +40,7 @@ extension PresentationStageModel {
 
     /// The other side that can read this text, when the one that was asked did not answer.
     var otherReader: VetoAction {
-        VetoAction(isOnline ? "Ler com as suas IAs" : "Ler com o Claude") { self.retry(online: !self.isOnline) }
+        VetoAction(isOnline ? L("Ler com as suas IAs") : L("Ler com o Claude")) { self.retry(online: !self.isOnline) }
     }
 }
 
@@ -88,7 +88,7 @@ struct VetoTrouble: View {
             }
             if !found.isEmpty {
                 VStack(alignment: .leading, spacing: 0) {
-                    VetoText("Enquanto isso, o que o texto diz", role: .caption, id: "trouble.facts", weight: .semibold)
+                    VetoText(L("Enquanto isso, o que o texto diz"), role: .caption, id: "trouble.facts", weight: .semibold)
                         .foregroundStyle(palette.quiet.color).padding(.bottom, 12)
                     ForEach(Array(found.enumerated()), id: \.offset) { index, sentence in
                         VetoText(Text(VetoCoreView.marked(sentence)), role: .item, id: "trouble.\(index)", weight: .regular, source: sentence)

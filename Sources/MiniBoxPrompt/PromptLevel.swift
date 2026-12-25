@@ -1,18 +1,19 @@
 import Foundation
+import MiniBoxCore
 
 /// How far the talk goes. It can change at any moment, and what was answered stays.
 enum PromptLevel: String, CaseIterable, Codable, Sendable {
     case quick, medium, deep
 
-    var name: String { switch self { case .quick: "Rápida"; case .medium: "Média"; case .deep: "Profunda" } }
+    var name: String { switch self { case .quick: L("Rápida", use: "level"); case .medium: L("Média"); case .deep: L("Profunda") } }
     var most: Int { switch self { case .quick: 2; case .medium: 5; case .deep: 12 } }
     /// A talk that was opened to go deep does not end at the first sentence that is clear.
     var least: Int { switch self { case .quick: 0; case .medium: 1; case .deep: 7 } }
     var help: String {
         switch self {
-        case .quick: "Só o essencial, até 2 perguntas"
-        case .medium: "O caminho e os limites, até 5 perguntas"
-        case .deep: "Todos os lados da ideia, até 12 perguntas"
+        case .quick: L("Só o essencial, até 2 perguntas")
+        case .medium: L("O caminho e os limites, até 5 perguntas")
+        case .deep: L("Todos os lados da ideia, até 12 perguntas")
         }
     }
     var deeper: PromptLevel { self == .quick ? .medium : .deep }

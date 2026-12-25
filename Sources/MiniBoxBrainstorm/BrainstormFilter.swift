@@ -1,4 +1,5 @@
 import Foundation
+import MiniBoxCore
 import MiniBoxPresentation
 
 /// Cuts what does not help: praise, repetition, an option that is on the table or was refused, and more than three at a
@@ -61,9 +62,10 @@ enum BrainstormFilter {
 
     /// The person talks about something that is on this Mac, or asks to search. Also said in a half sentence.
     static func asksToLook(_ said: String) -> Bool {
-        BrainstormCommand.words(said).contains { word in places.contains(word) || ["procur", "acess", "vasculh", "pesquis"].contains { word.hasPrefix($0) } }
+        BrainstormCommand.words(said).contains { word in places.contains(word) || InterfaceLanguage.current == .english && englishPlaces.contains(word) || ["procur", "acess", "vasculh", "pesquis"].contains { word.hasPrefix($0) } }
     }
 
+    private static let englishPlaces: Set<String> = ["folders", "project", "projects", "repository", "code", "document", "documents", "computer", "find", "search", "browse"]
     private static let places: Set<String> = ["pasta", "pastas", "projeto", "projetos", "repo", "repositorio", "codigo", "arquivo", "arquivos", "documento", "documentos", "readme", "mac", "computador", "finder", "workspace", "wordspace", "folder", "file", "files"]
 
     private static func numbers(_ roots: Set<String>) -> Set<String> { roots.filter { $0.contains(where: \.isNumber) } }

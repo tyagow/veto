@@ -24,8 +24,8 @@ enum ImageStudioCompareMode: String, CaseIterable, Identifiable, Sendable {
     /// The tooltip, which is also the button's accessibility label.
     var tooltip: String {
         switch self {
-        case .beforeAfter: "Antes e depois: comparar com a versão anterior"
-        case .sideBySide: "Ver A e B lado a lado"
+        case .beforeAfter: L("Antes e depois: comparar com a versão anterior")
+        case .sideBySide: L("Ver A e B lado a lado")
         }
     }
 }

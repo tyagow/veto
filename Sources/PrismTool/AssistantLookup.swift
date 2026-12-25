@@ -5,6 +5,18 @@ import MiniBoxCore
 struct AssistantLookup: Sendable {
     static let local: Set<String> = ["Radar", "Reuniões", "Agentes", "Contas IA", "Conversas"]
     var names: Set<String>
+
+    /// The name of a source for the person. The one in `local` is also what the model answers and the key of the source.
+    static func shown(_ name: String) -> String {
+        switch name {
+        case "Reuniões": L("Reuniões")
+        case "Agentes": L("Agentes")
+        case "Contas IA": L("Contas IA")
+        case "Conversas": L("Conversas")
+        default: name
+        }
+    }
+
     var failed = false
 
     static func decide(_ question: String, previous: String?, profile: MiniBoxAIProfile) async -> Self {

@@ -1,4 +1,5 @@
 import Foundation
+import MiniBoxCore
 
 /// What can be done by voice without the AI. Only a sentence that is nothing but the command counts: the same words
 /// inside a longer thought are part of the thought.
@@ -13,12 +14,12 @@ enum BrainstormCommand: Equatable {
 
     /// What the help shows, in the order a talk goes.
     static let spoken: [(String, String)] = [
-        ("“Quero a segunda”", "entra no plano"), ("“Não quero a terceira”", "sai e não volta"), ("“Abre a primeira”", "mostra mais dela"),
-        ("“Junta a primeira com a segunda”", "vira uma só"), ("“Mais opções”", "troca as que estão na mesa"), ("“Desfaz”", "volta um passo"),
-        ("“Olha a minha tela”", "a foto da janela entra na conversa"), ("“Usa o que eu copiei”", "o texto copiado entra na conversa"),
-        ("“Procura a pasta do site novo”", "acha a pasta neste Mac e mostra o que tem"), ("“O que tem nesse projeto?”", "lê os arquivos da pasta e responde"),
-        ("“Abre a pasta no Finder”", "mostra a última pasta vista"), ("“Faz um desenho disso”", "um diagrama na tela"), ("“Liga a voz”", "ele fala as respostas"),
-        ("“Mostra a conversa”", "tudo o que foi dito, escrito"), ("“Mostra o plano”", "abre o plano ao lado"), ("“Fecha o plano”", "termina, para copiar ou salvar"), ("“Arruma as janelas”", "ajusta a folha à tela"), ("“Para de ouvir”", "desliga o microfone"),
+        (L("“Quero a segunda”"), L("entra no plano")), (L("“Não quero a terceira”"), L("sai e não volta")), (L("“Abre a primeira”"), L("mostra mais dela")),
+        (L("“Junta a primeira com a segunda”"), L("vira uma só")), (L("“Mais opções”"), L("troca as que estão na mesa")), (L("“Desfaz”"), L("volta um passo")),
+        (L("“Olha a minha tela”"), L("a foto da janela entra na conversa")), (L("“Usa o que eu copiei”"), L("o texto copiado entra na conversa")),
+        (L("“Procura a pasta do site novo”"), L("acha a pasta neste Mac e mostra o que tem")), (L("“O que tem nesse projeto?”"), L("lê os arquivos da pasta e responde")),
+        (L("“Abre a pasta no Finder”"), L("mostra a última pasta vista")), (L("“Faz um desenho disso”"), L("um diagrama na tela")), (L("“Liga a voz”"), L("ele fala as respostas")),
+        (L("“Mostra a conversa”"), L("tudo o que foi dito, escrito")), (L("“Mostra o plano”"), L("abre o plano ao lado")), (L("“Fecha o plano”"), L("termina, para copiar ou salvar")), (L("“Arruma as janelas”"), L("ajusta a folha à tela")), (L("“Para de ouvir”"), L("desliga o microfone")),
     ]
 
     private static let numbers: [String: Int] = [
@@ -31,7 +32,10 @@ enum BrainstormCommand: Equatable {
 
     /// "A primeira e a terceira", inside a longer sentence. "Um" and "duas" are too common to count there.
     static func ordinals(_ text: String) -> [Int] {
-        words(text).compactMap { word in ["primeir", "segund", "terceir"].firstIndex { word.hasPrefix($0) && word.count == $0.count + 1 }.map { $0 + 1 } }
+        words(text).compactMap { word in
+            if InterfaceLanguage.current == .english, let index = ["first", "second", "third"].firstIndex(of: word) { return index + 1 }
+            return ["primeir", "segund", "terceir"].firstIndex { word.hasPrefix($0) && word.count == $0.count + 1 }.map { $0 + 1 }
+        }
     }
 
     static func words(_ text: String) -> [String] {
@@ -46,6 +50,7 @@ enum BrainstormCommand: Equatable {
             let matches = options.indices.filter { words(options[$0].title).contains(all[3]) }
             if matches.count == 1, let i = matches.first { return .refuse(.number(i + 1)) }
         }
+        if InterfaceLanguage.current == .english, let found = english(all) { return found }
         let exact = all.joined(separator: " ")
         if let found = fixed[exact] { return found }
         var words = all
@@ -72,7 +77,10 @@ enum BrainstormCommand: Equatable {
     }
 
     /// "A segunda", as an answer to "qual?".
-    static func which(_ text: String) -> Which? { which(words(text).filter { !noise.contains($0) }) }
+    static func which(_ text: String) -> Which? {
+        if InterfaceLanguage.current == .english, let found = englishWhich(words(text)) { return found }
+        return which(words(text).filter { !noise.contains($0) })
+    }
 
     private static func which(_ words: [String]) -> Which? {
         guard !words.isEmpty, words.count <= 4 else { return nil }

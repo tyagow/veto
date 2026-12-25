@@ -69,7 +69,7 @@ package struct VetoSpeedLabel: View {
         if let speed = isOwn ? speed : MiniBoxTokenPulse.shared.now {
             VetoText(speed.label, role: .label, id: "speed").monospacedDigit().lineLimit(1).fixedSize()
                 .foregroundStyle(VetoTrace.palette(scheme).quiet.color)
-                .miniBoxTooltip(speed.isMeasured ? "Velocidade da IA, medida pelo servidor" : "Velocidade da IA, estimada pelo texto que chega")
+                .miniBoxTooltip(speed.isMeasured ? L("Velocidade da IA, medida pelo servidor") : L("Velocidade da IA, estimada pelo texto que chega"))
                 .transition(.opacity)
         }
     }

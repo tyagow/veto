@@ -1,11 +1,19 @@
 import Foundation
+import MiniBoxCore
 
 /// What the live voice is told before the talk. It is only the mouth and the ears, so it must send everything to the studio.
 enum BrainstormLiveBrief {
     static func text(_ turns: [BrainstormThinker.Turn]) -> String {
         let last = turns.filter { $0.find == nil }.suffix(12).map { ($0.isPerson ? "Pessoa: " : "Estúdio: ") + $0.text.prefix(300) }
-        return rules + (last.isEmpty ? "" : "\n\nA conversa até aqui:\n" + last.joined(separator: "\n"))
+        return rules + language + (last.isEmpty ? "" : "\n\nA conversa até aqui:\n" + last.joined(separator: "\n"))
     }
+
+    private static let language = InterfaceLanguage.current == .english ? """
+
+
+    LANGUAGE: the person speaks English. Speak only English, calm and in short sentences. This replaces the rule above about Portuguese. The short orders come in English, such as "I want the first one", "more options", "undo", "open the plan" or "close". \
+    While the answer has not come, stay silent or say only "right".
+    """ : ""
 
     private static let rules = """
     Você é a voz do Estúdio, um lugar para pensar uma ideia em conversa. Fale só em português do Brasil, com calma e frases curtas.

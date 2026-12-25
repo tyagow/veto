@@ -61,7 +61,7 @@ enum ChatContextCondenser {
                 try Task.checkCancellation()
                 await progress(index, pieces.count)
                 let user = "Reunião: \(title)\nTrecho \(index + 1) de \(pieces.count):\n\n\(piece)"
-                let answer = try await complete(mapInstructions, user)
+                let answer = try await complete(mapInstructions + InterfaceLanguage.current.answerRule, user)
                 notes.append(answer.trimmingCharacters(in: .whitespacesAndNewlines))
             }
             await progress(pieces.count, pieces.count)
@@ -94,7 +94,7 @@ enum ChatContextBridge {
             return
         }
         session.originalContext = context.body
-        let instructions = [context.instructions, citeRule].compactMap { $0 }.joined(separator: "\n\n")
+        let instructions = [context.instructions, citeRule + InterfaceLanguage.current.answerRule].compactMap { $0 }.joined(separator: "\n\n")
         session.systemContext = PrismSystemContext(id: "context:" + context.id, name: context.reference.chipTitle, instructions: instructions)
         if session.turns.isEmpty { session.setExplicitTitle(context.title) }
         let current = session.ingested.text
@@ -222,17 +222,17 @@ struct CalmMeetingChat: View {
         VStack(alignment: .leading, spacing: metrics.space(16)) {
             VStack(alignment: .leading, spacing: metrics.space(8)) {
                 HStack(alignment: .top) {
-                    Text(live ? "Chat ao vivo" : "Perguntar sobre a reunião")
+                    Text(live ? L("Chat ao vivo") : L("Perguntar sobre a reunião"))
                         .font(metrics.font(Calm.title, weight: Calm.emphasis))
                         .fixedSize(horizontal: false, vertical: true).accessibilityAddTraits(.isHeader)
                     Spacer(minLength: 0)
                     Button(action: onOpenInChat) { Image(systemName: "arrow.up.forward.app").frame(width: 30) }
-                        .miniBoxIconLabel(name: "Abrir no Chat", side: .bottom).foregroundStyle(Calm.tertiary.color)
+                        .miniBoxIconLabel(name: L("Abrir no Chat"), side: .bottom).foregroundStyle(Calm.tertiary.color)
                 }
                 Label(privacy.text, systemImage: privacy.symbol).help(privacy.detail)
                     .foregroundStyle(Calm.tertiary.color)
                 if live {
-                    Label("Últimos 5 min · até " + (model.context.anchors.last?.label ?? "agora"), systemImage: "waveform")
+                    Label(L("Últimos 5 min · até ") + (model.context.anchors.last?.label ?? L("agora")), systemImage: "waveform")
                         .foregroundStyle(Calm.accentInk.color).monospacedDigit()
                 }
             }
@@ -249,7 +249,7 @@ struct CalmMeetingChat: View {
                                             .padding(.horizontal, metrics.space(10)).padding(.vertical, metrics.space(6))
                                     }
                                     .background(Calm.raised.color, in: RoundedRectangle(cornerRadius: Calm.rowRadius))
-                                    .miniBoxTooltip("Perguntar agora · " + suggestion)
+                                    .miniBoxTooltip(L("Perguntar agora · ") + suggestion)
                                     .disabled(model.isBusy)
                                 }
                             }
@@ -289,24 +289,24 @@ struct CalmMeetingChat: View {
             CalmChatByline(turn: turn)
             if let error = turn.error {
                 problem(error)
-                Button("Tentar de novo") { model.session.retryTurn(turn) }.buttonStyle(CalmChatButton()).disabled(model.isBusy)
+                Button(L("Tentar de novo")) { model.session.retryTurn(turn) }.buttonStyle(CalmChatButton()).disabled(model.isBusy)
             } else if turn.markdown.isEmpty {
-                progress(turn.status.isEmpty ? "Pensando…" : turn.status)
+                progress(turn.status.isEmpty ? L("Pensando…") : turn.status)
             } else {
                 PrismRichMarkdownView(segments: turn.segments, isRunning: turn.isRunning, calm: true)
                 HStack(spacing: metrics.space(16)) {
-                    Button("Copiar", systemImage: "doc.on.doc") {
+                    Button(L("Copiar"), systemImage: "doc.on.doc") {
                         NSPasteboard.general.clearContents()
                         NSPasteboard.general.setString(turn.markdown, forType: .string)
-                        ToastHUD.shared.show(title: "Resposta copiada", symbolName: "doc.on.doc", accent: Calm.accentInk.color)
+                        ToastHUD.shared.show(title: L("Resposta copiada"), symbolName: "doc.on.doc", accent: Calm.accentInk.color)
                     }.buttonStyle(CalmChatButton())
                     Menu {
-                        Button("Abrir no Chat", action: onOpenInChat).buttonStyle(.plain)
+                        Button(L("Abrir no Chat"), action: onOpenInChat).buttonStyle(.plain)
                         if let question = turn.displayPrompt ?? turn.prompt {
-                            Button("Perguntar de novo") { model.ask(question) }.disabled(model.isBusy).buttonStyle(.plain)
+                            Button(L("Perguntar de novo")) { model.ask(question) }.disabled(model.isBusy).buttonStyle(.plain)
                         }
                     } label: { Image(systemName: "ellipsis").frame(width: 30) }
-                    .menuStyle(.button).menuIndicator(.hidden).miniBoxIconLabel(name: "Mais opções da resposta")
+                    .menuStyle(.button).menuIndicator(.hidden).miniBoxIconLabel(name: L("Mais opções da resposta"))
                 }
                 .foregroundStyle(Calm.tertiary.color)
             }
@@ -315,7 +315,7 @@ struct CalmMeetingChat: View {
 
     private var composer: some View {
         HStack(alignment: .bottom) {
-            TextField("Pergunte sobre o que foi dito…", text: $model.draft, axis: .vertical)
+            TextField(L("Pergunte sobre o que foi dito…"), text: $model.draft, axis: .vertical)
                 .textFieldStyle(.plain).font(metrics.font(Calm.body)).lineLimit(1...4)
                 .onSubmit { model.ask(model.draft) }
                 .padding(.vertical, metrics.space(7))
@@ -328,7 +328,7 @@ struct CalmMeetingChat: View {
             }
             .buttonStyle(MiniBoxCalmButton(primary: true))
             .disabled(!model.isBusy && model.draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
-            .miniBoxIconLabel(name: model.isBusy ? "Parar" : "Perguntar", shortcut: model.isBusy ? "" : "↩")
+            .miniBoxIconLabel(name: model.isBusy ? L("Parar") : L("Perguntar"), shortcut: model.isBusy ? "" : "↩")
         }
         .padding(metrics.space(10))
         .overlay(RoundedRectangle(cornerRadius: Calm.panelRadius).strokeBorder(Calm.hairline.color))
@@ -352,10 +352,10 @@ private struct ChatContextPanelHeader: View {
         VStack(alignment: .leading, spacing: metrics.space(6)) {
             HStack(spacing: metrics.space(6)) {
                 Image(systemName: "bubble.left.and.text.bubble.right").foregroundStyle(prismAccent)
-                Text("Perguntar sobre a reunião").font(metrics.font(.callout).weight(.semibold)).foregroundStyle(MiniBoxTheme.Obsidian.ink)
+                Text(L("Perguntar sobre a reunião")).font(metrics.font(.callout).weight(.semibold)).foregroundStyle(MiniBoxTheme.Obsidian.ink)
                     .lineLimit(1)
                 Spacer(minLength: metrics.space(4))
-                ChatIconButton("arrow.up.forward.app", "Abrir no Chat", action: onOpenInChat)
+                ChatIconButton("arrow.up.forward.app", L("Abrir no Chat"), action: onOpenInChat)
             }
             privacy
         }
@@ -400,7 +400,7 @@ private struct ChatContextThread: View {
 
     private var suggestions: some View {
         VStack(alignment: .leading, spacing: metrics.space(8)) {
-            Text("Comece por aqui").font(metrics.font(.caption).weight(.semibold)).foregroundStyle(ChatStyle.Sidebar.header)
+            Text(L("Comece por aqui")).font(metrics.font(.caption).weight(.semibold)).foregroundStyle(ChatStyle.Sidebar.header)
             ForEach(model.context.suggestions, id: \.self) { suggestion in
                 Button { model.ask(suggestion) } label: {
                     Label(suggestion, systemImage: "sparkle").frame(maxWidth: .infinity, alignment: .leading)
@@ -435,12 +435,12 @@ private struct ChatContextTurnView: View {
         if let error = turn.error {
             VStack(alignment: .leading) {
                 Label(error, systemImage: "exclamationmark.triangle.fill").font(metrics.font(.caption)).foregroundStyle(MiniBoxTheme.signalAmber)
-                Button("Tentar de novo") { session.retryTurn(turn) }.buttonStyle(ChatActionButton()).disabled(session.isRunning)
+                Button(L("Tentar de novo")) { session.retryTurn(turn) }.buttonStyle(ChatActionButton()).disabled(session.isRunning)
             }
         } else if turn.markdown.isEmpty {
             HStack(spacing: metrics.space(6)) {
                 ProgressView().controlSize(.small)
-                Text(turn.status ?? "Pensando…").font(metrics.font(.caption)).foregroundStyle(MiniBoxTheme.Obsidian.muted)
+                Text(turn.status ?? L("Pensando…")).font(metrics.font(.caption)).foregroundStyle(MiniBoxTheme.Obsidian.muted)
             }
         } else {
             PrismRichMarkdownView(segments: turn.segments, isRunning: turn.isRunning)
@@ -456,17 +456,17 @@ private struct ChatContextComposer: View {
     var body: some View {
         let shape = RoundedRectangle(cornerRadius: metrics.corner(MiniBoxTheme.Radius.card), style: .continuous)
         HStack(alignment: .bottom, spacing: metrics.space(6)) {
-            TextField("Pergunte sobre o que foi dito", text: $model.draft, axis: .vertical)
+            TextField(L("Pergunte sobre o que foi dito"), text: $model.draft, axis: .vertical)
                 .textFieldStyle(.plain).font(metrics.font(.callout)).lineLimit(1...4)
                 .focused(isFieldFocused)
                 .onSubmit { model.ask(model.draft) }
                 .padding(.vertical, metrics.space(6))
             if model.isBusy {
-                ChatIconButton("stop.fill", "Parar", color: MiniBoxTheme.signalAmber, tooltipSide: .top, action: model.stop)
+                ChatIconButton("stop.fill", L("Parar"), color: MiniBoxTheme.signalAmber, tooltipSide: .top, action: model.stop)
             } else {
                 let empty = model.draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
-                ChatIconButton("arrow.up", "Perguntar", shortcut: "↩", tooltipSide: .top,
-                               disabledReason: empty ? "escreva uma pergunta" : nil) { model.ask(model.draft) }
+                ChatIconButton("arrow.up", L("Perguntar"), shortcut: "↩", tooltipSide: .top,
+                               disabledReason: empty ? L("escreva uma pergunta") : nil) { model.ask(model.draft) }
             }
         }
         .padding(.leading, metrics.space(12)).padding(.trailing, metrics.space(4)).padding(.vertical, metrics.space(4))
@@ -549,7 +549,7 @@ struct ChatContextLine: View {
                     .font(metrics.font(.caption))
             }
             if MiniBoxChatSurface.shared.canOpen(reference) {
-                ChatIconButton("arrow.uturn.backward", "Abrir a \(reference.kind.noun.lowercased())") {
+                ChatIconButton("arrow.uturn.backward", L("Abrir a \(reference.kind.noun.lowercased())")) {
                     MiniBoxChatSurface.shared.openSource(reference)
                 }
             }

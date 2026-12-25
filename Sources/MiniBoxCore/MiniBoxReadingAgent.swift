@@ -31,8 +31,8 @@ package struct MiniBoxReadingAgent: Sendable {
 
     package func ask(_ question: String, rules: String, with profile: MiniBoxAIProfile, effort: MiniBoxAIEffort = .low,
                      onStep: @escaping @Sendable (String) -> Void = { _ in }) async throws -> String {
-        guard let pi = MiniBoxCLI.resolve("pi") else { throw MiniBoxPi.Failure("Para buscar no projeto, instale o Pi neste Mac.") }
-        guard MiniBoxPrivateEndpoint.isPrivate(profile) else { throw MiniBoxPi.Failure("Selecione um modelo privado.") }
+        guard let pi = MiniBoxCLI.resolve("pi") else { throw MiniBoxPi.Failure(L("Para buscar no projeto, instale o Pi neste Mac.")) }
+        guard MiniBoxPrivateEndpoint.isPrivate(profile) else { throw MiniBoxPi.Failure(L("Selecione um modelo privado.")) }
         let isHere = profile.backend == .splashLocal
         if isHere { try await MiniBoxSplashTierManager.shared.beginInference(for: MiniBoxSplashTier.from(profile: profile)) }
         defer { if isHere { Task { await MiniBoxSplashTierManager.shared.endInference() } } }
@@ -73,7 +73,7 @@ package struct MiniBoxReadingAgent: Sendable {
                 case .toolEnded, nil: break
                 }
             })
-        guard result.code == 0, isComplete, !answer.isEmpty else { throw MiniBoxPi.Failure("A busca no projeto não terminou. Confira se a IA particular está ligada.") }
+        guard result.code == 0, isComplete, !answer.isEmpty else { throw MiniBoxPi.Failure(L("A busca no projeto não terminou. Confira se a IA particular está ligada.")) }
         return answer
     }
 
@@ -107,9 +107,9 @@ package struct MiniBoxReadingAgent: Sendable {
         let name = arguments["path"].map { URL(filePath: $0).lastPathComponent } ?? ""
         let words = (arguments["pattern"] ?? "").replacingOccurrences(of: "\\", with: "").split(separator: "|").prefix(2).joined(separator: ", ")
         switch tool {
-        case "read": return "Lendo \(name)"
-        case "grep", "find": return words.isEmpty ? "Procurando no projeto" : "Procurando \(words.prefix(40))"
-        default: return name.isEmpty || name == "." ? "Vendo as pastas do projeto" : "Vendo a pasta \(name)"
+        case "read": return L("Lendo \(name)")
+        case "grep", "find": return words.isEmpty ? L("Procurando no projeto") : L("Procurando \(words.prefix(40))")
+        default: return name.isEmpty || name == "." ? L("Vendo as pastas do projeto") : L("Vendo a pasta \(name)")
         }
     }
 }

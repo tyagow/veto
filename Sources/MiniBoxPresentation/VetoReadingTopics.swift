@@ -73,14 +73,14 @@ struct VetoReadingTopics: View {
                 if !why.isEmpty || !action.isEmpty {
                     // Side by side and always in sight: the consequence and what to do close the subject.
                     HStack(alignment: .top, spacing: 44) {
-                        if !why.isEmpty { closing("Por que importa", why) }
-                        if !action.isEmpty { closing("Próximo passo", action) }
+                        if !why.isEmpty { closing(L("Por que importa"), why) }
+                        if !action.isEmpty { closing(L("Próximo passo"), action) }
                     }.padding(.top, 20)
                 }
             }
             original
         } else if model.readSelection != nil {
-            heading("Sugestão do Veto")
+            heading(L("Sugestão do Veto"))
             explanation(model.answer.action)
             if !model.answer.why.isEmpty { explanation(model.answer.why) }
         } else if model.readingCount > 0 || (model.readingBusy && !model.readingTitle.isEmpty) {
@@ -90,7 +90,7 @@ struct VetoReadingTopics: View {
                     let theme = model.deck.themes.indices.contains(index) ? model.deck.themes[index] : nil
                     let line = model.readingLine(index)
                     Button { model.markReading(index) } label: { row(index, line, theme) }
-                        .buttonStyle(VetoPress()).miniBoxIconLabel(name: "Abrir " + line.title)
+                        .buttonStyle(VetoPress()).miniBoxIconLabel(name: L("Abrir ") + line.title)
                         .modifier(VetoProofRow(model: model, index: index))
                         .vetoArrive(index - model.enteredRows, isNew: index >= model.enteredRows)
                         .onAppear { model.enteredRows = max(model.enteredRows, index + 1) }
@@ -159,7 +159,7 @@ struct VetoReadingTopics: View {
     @ViewBuilder private var original: some View {
         if !model.readingQuote.isEmpty && !model.showsProof {
             VStack(alignment: .leading, spacing: 10) {
-                VetoText(model.currentPoint != nil && model.pointSourceLine == nil ? "No original, sobre este tema" : "No original", role: .caption, id: "original.title", weight: .semibold)
+                VetoText(model.currentPoint != nil && model.pointSourceLine == nil ? L("No original, sobre este tema") : L("No original"), role: .caption, id: "original.title", weight: .semibold)
                     .foregroundStyle(palette.quiet.color)
                 MiniBoxMarkdownView(markdown: model.readingQuote, accent: palette.focus.color,
                                     ink: palette.ink.color, muted: palette.quiet.color)

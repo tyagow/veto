@@ -59,6 +59,22 @@ struct PresentationLayersTests {
         #expect(themes.allSatisfy { !$0.isBrief } && model.status == .ready)
     }
 
+    @Test("A style of the app saved in another language is still the same style, and one of the person stays as it was")
+    func savedStyles() throws {
+        let saved = #"{"id":"deep","name":"Deep","depth":"Aprofundada","instructions":""}"#
+        #expect(try JSONDecoder().decode(ReadingStyle.self, from: Data(saved.utf8)) == .deep)
+        let own = ReadingStyle(name: "Operações", depth: .short, instructions: "Priorize entregas")
+        #expect(try JSONDecoder().decode(ReadingStyle.self, from: JSONEncoder().encode(own)) == own)
+    }
+
+    @Test("A number in English words is a claim too")
+    func englishNumbers() {
+        #expect(PresentationNumber.claimed(in: "Twelve clients left in fifteen days.") == ["12.0", "15.0"])
+        #expect(PresentationNumber.stated(in: "The contract lasts twelve months.").contains("12.0"))
+        #expect(PresentationNumber.claimed(in: "Twenty-four clients, twenty days, vinte e cinco casas.") == ["24.0", "20.0", "20.0", "5.0"])
+        #expect(PresentationNumber.stated(in: "Twenty-four clients") == ["24.0"])
+    }
+
     @Test("Changing depth reruns the same material without changing the default or reusing the wrong reading")
     func styles() async throws {
         let domain = UUID().uuidString, defaults = UserDefaults(suiteName: domain)!

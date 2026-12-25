@@ -48,7 +48,7 @@ struct PrismFluidAnswerView: View {
                         .frame(width: metrics.controlHeight(26), height: metrics.controlHeight(26))
                         .contentShape(Rectangle())
                 }
-                .miniBoxIconLabel(name: "Dispensar resposta", side: .bottom)
+                .miniBoxIconLabel(name: L("Dispensar resposta"), side: .bottom)
             }
             .miniBoxWindowDragHandle()
 
@@ -68,7 +68,7 @@ struct PrismFluidAnswerView: View {
                     HStack(spacing: metrics.space(5)) {
                         Image(systemName: "bubble.left.and.bubble.right")
                             .font(metrics.iconFont(11.5, weight: .semibold))
-                        Text("Abrir conversa")
+                        Text(L("Abrir conversa"))
                             .font(metrics.font(12, weight: .semibold))
                             .lineLimit(1)
                             .fixedSize()
@@ -84,7 +84,7 @@ struct PrismFluidAnswerView: View {
                     NSPasteboard.general.setString(preview, forType: .string)
                     copied = true
                 } label: {
-                    Label(copied ? "Copiado" : "Copiar", systemImage: copied ? "checkmark" : "doc.on.doc")
+                    Label(copied ? L("Copiado") : L("Copiar"), systemImage: copied ? "checkmark" : "doc.on.doc")
                         .font(metrics.font(12, weight: .medium))
                         .lineLimit(1)
                         .fixedSize()
@@ -200,7 +200,7 @@ final class PrismFluidAnswerPresenter {
             targetFrame: target,
             bloomFrom: anchor,
             focusPolicy: .passive,
-            accessibilityTitle: "Chat — Resposta",
+            accessibilityTitle: L("Chat — Resposta"),
             isProtected: false,
             profile: .bloom,
             content: view

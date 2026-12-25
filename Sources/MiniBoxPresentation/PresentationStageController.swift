@@ -147,7 +147,7 @@ package final class PresentationStageController {
             let isWritten = await field.write(text) { self.close() }
             field.release()
             Self.log.notice("answer written: \(isWritten)")
-            ToastHUD.shared.show(title: isWritten ? "Resposta no \(field.appName). Confira e envie." : "Resposta copiada. Clique no campo e cole com ⌘V.",
+            ToastHUD.shared.show(title: isWritten ? L("Resposta no \(field.appName). Confira e envie.") : L("Resposta copiada. Clique no campo e cole com ⌘V."),
                                  symbolName: isWritten ? "text.cursor" : "doc.on.doc", duration: 3)
         }
     }
@@ -265,7 +265,7 @@ package final class PresentationStageController {
             field.release()
             Self.log.notice("reply left in the field: \(isWritten)")
             guard isWritten else { return }
-            ToastHUD.shared.show(title: "Resposta no \(field.shortName). Confira e envie.", symbolName: "text.cursor", duration: 5, actionTitle: "Tirar") {
+            ToastHUD.shared.show(title: L("Resposta no \(field.shortName). Confira e envie."), symbolName: "text.cursor", duration: 5, actionTitle: L("Tirar", use: "take")) {
                 Task { await MiniBoxTextBridge.undoInPreviousApp(targetPID: field.pid) }
             }
         }
@@ -554,7 +554,7 @@ package final class PresentationStageController {
         MiniBoxWindowShellHost.prepare(window)
         window.hidesOnDeactivate = false
         window.isReleasedWhenClosed = false
-        window.title = "Apresentação"
+        window.title = L("Apresentação")
         window.collectionBehavior = [.moveToActiveSpace, .fullScreenAuxiliary, .ignoresCycle]
         window.layer = { .theme }
         window.onKey = { [weak model] key in
@@ -637,7 +637,7 @@ package final class PresentationStageController {
         MiniBoxWindowShellHost.prepare(panel, followSystemAppearance: model.preferences.form == .folha)
         panel.hidesOnDeactivate = false
         panel.isReleasedWhenClosed = false
-        panel.title = "Apresentação"
+        panel.title = L("Apresentação")
         panel.collectionBehavior = [.moveToActiveSpace, .fullScreenAuxiliary, .ignoresCycle]
         panel.layer = { [weak model] in model?.layer ?? .essence }
         panel.isPlaying = { [weak model] in model?.isPlaying ?? false }

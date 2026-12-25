@@ -23,15 +23,15 @@ struct VetoNewsCard: View {
                             VetoText(news.line, role: .secondary, id: "news.line").foregroundStyle(palette.quiet.color).lineLimit(2).fixedSize(horizontal: false, vertical: true)
                         }
                     }.multilineTextAlignment(.leading).frame(maxWidth: .infinity, alignment: .leading)
-                    VetoText("Abrir", role: .primary, id: "news.open").foregroundStyle(palette.onAction.color)
+                    VetoText(L("Abrir"), role: .primary, id: "news.open").foregroundStyle(palette.onAction.color)
                         .padding(.horizontal, 18).frame(minHeight: 44 * metrics.text)
                         .background(palette.action.color, in: RoundedRectangle(cornerRadius: VetoTrace.buttonRadius))
                 }.contentShape(Rectangle())
-            }.buttonStyle(VetoPress()).accessibilityLabel("Abrir a leitura: " + news.title).accessibilityHint(news.line)
+            }.buttonStyle(VetoPress()).accessibilityLabel(L("Abrir a leitura: ") + news.title).accessibilityHint(news.line)
             Button(action: close) {
                 Image(systemName: "xmark").vetoIcon(15, weight: .semibold).foregroundStyle(palette.quiet.color)
                     .frame(width: 44, height: 44).contentShape(Rectangle())
-            }.buttonStyle(VetoPress()).miniBoxIconLabel(name: "Deixar para depois")
+            }.buttonStyle(VetoPress()).miniBoxIconLabel(name: L("Deixar para depois"))
         }
         .foregroundStyle(palette.ink.color)
         .padding(.leading, 20).padding(.trailing, 8).padding(.vertical, 14)
@@ -62,7 +62,7 @@ final class VetoNewsWindow {
         MiniBoxWindowShellHost.prepare(panel, followSystemAppearance: true)
         panel.hidesOnDeactivate = false
         panel.isReleasedWhenClosed = false
-        panel.title = "Leitura pronta"
+        panel.title = L("Leitura pronta")
         panel.level = .statusBar
         panel.hasShadow = true
         panel.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .transient, .ignoresCycle]

@@ -83,7 +83,7 @@ public final class BrainstormStudio {
             let found = await readSelection()
             guard let self, self.request == mine, self.session.status == .reading else { return }
             let text = found?.text.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
-            self.session.begin(with: text.isEmpty ? nil : BrainstormSource(name: "Texto marcado · \(found?.sourceAppName ?? "")", text: text), copied: copied)
+            self.session.begin(with: text.isEmpty ? nil : BrainstormSource(name: L("Texto marcado · \(found?.sourceAppName ?? "")"), text: text), copied: copied)
             self.stage.write()
         }
     }
@@ -106,10 +106,10 @@ public final class BrainstormStudio {
             if read.map({ $0.at.duration(to: .now) > .seconds(1) }) ?? true { read = (.now, session.store.all()) }
             return (read?.talks ?? []).filter { !$0.isEmpty }.compactMap { talk in
                 let plan = talk.board.hasPlan, said = talk.turns.map(\.text)
-                return MiniBoxCommandSearch.matchScore(query: query, title: talk.title, subtitle: plan ? "com plano" : "", extra: said.joined(separator: " ")).map { score in
+                return MiniBoxCommandSearch.matchScore(query: query, title: talk.title, subtitle: plan ? L("com plano") : "", extra: said.joined(separator: " ")).map { score in
                     MiniBoxSearchResult(
-                        id: "studio.\(talk.id)", title: talk.title, subtitle: plan ? "Com plano" : "\(said.count) falas", category: .studio, symbolName: "lightbulb", score: score, date: talk.changed,
-                        preview: { MiniBoxSearchPreview(lead: talk.title, points: Array(said.suffix(5)), origin: "Estúdio · \(MiniBoxMoment.group(talk.changed)), \(MiniBoxMoment.label(talk.changed))") },
+                        id: "studio.\(talk.id)", title: talk.title, subtitle: plan ? L("Com plano") : L("\(said.count) falas"), category: .studio, symbolName: "lightbulb", score: score, date: talk.changed,
+                        preview: { MiniBoxSearchPreview(lead: talk.title, points: Array(said.suffix(5)), origin: L("Estúdio · \(MiniBoxMoment.group(talk.changed)), \(MiniBoxMoment.label(talk.changed))")) },
                         remove: { [weak self] in self?.session.store.trash(talk.id); read = nil }
                     ) { [weak self] in self?.reopen(talk.id) }
                 }
@@ -137,16 +137,16 @@ public final class BrainstormStudio {
     private static func read(_ kind: PresentationSource.Kind) async -> BrainstormSource? {
         guard let found = await PresentationLauncher.read(kind, fromDot: true) else { return nil }
         let name = switch kind {
-        case .clipboard: "O que copiei"
-        case .selection: "Texto marcado · \(found.sourceAppName)"
-        case .screen, .window: "Janela · \(found.sourceAppName)"
+        case .clipboard: L("O que copiei")
+        case .selection: L("Texto marcado · \(found.sourceAppName)")
+        case .screen, .window: L("Janela · \(found.sourceAppName)")
         }
         return BrainstormSource(name: name, text: found.text, image: found.imagePNGData)
     }
 
     private func save(_ name: String, _ text: String) {
         let panel = NSSavePanel()
-        panel.title = "Salvar o plano"
+        panel.title = L("Salvar o plano")
         panel.allowedContentTypes = [UTType(filenameExtension: "md") ?? .plainText]
         panel.nameFieldStringValue = name.replacingOccurrences(of: "/", with: "-").replacingOccurrences(of: ":", with: "-") + ".md"
         panel.level = NSWindow.Level(BrainstormStage.level.rawValue + 1)
@@ -154,8 +154,8 @@ public final class BrainstormStudio {
             guard answer == .OK, let url = panel.url else { return }
             do {
                 try text.write(to: url, atomically: true, encoding: .utf8)
-                ToastHUD.shared.show(title: "Plano salvo", subtitle: url.lastPathComponent, symbolName: "checkmark", duration: 3)
-            } catch { ToastHUD.shared.show(title: "Não consegui salvar: \(error.localizedDescription)", symbolName: "exclamationmark.triangle", duration: 5) }
+                ToastHUD.shared.show(title: L("Plano salvo"), subtitle: url.lastPathComponent, symbolName: "checkmark", duration: 3)
+            } catch { ToastHUD.shared.show(title: L("Não consegui salvar: \(error.localizedDescription)"), symbolName: "exclamationmark.triangle", duration: 5) }
         }
         panel.showHere()
     }

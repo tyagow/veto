@@ -135,6 +135,9 @@ struct VetoHomeTests {
         #expect(opened == [Int(found[1])!])
         #expect(HomeSearch.choice("a primeira") == 0 && HomeSearch.choice("abre") == 0 && HomeSearch.choice("abre a 3") == 2)
         #expect(HomeSearch.choice("segunda") == nil && HomeSearch.choice("a segunda reunião da Orbe") == nil && HomeSearch.choice("") == nil)
+        #expect(HomeSearch.choice("open the second", in: .english) == 1 && HomeSearch.choice("the first one", in: .english) == 0 && HomeSearch.choice("abre a 3", in: .english) == 2)
+        #expect(HomeSearch.choice("the second meeting", in: .english) == nil && HomeSearch.choice("open", in: .portuguese) == nil && HomeSearch.choice("open the second", in: .portuguese) == nil)
+        #expect(HomeSearch.mayChoose("open the sec", in: .english) == false && HomeSearch.mayChoose("open the", in: .english) && !HomeSearch.mayChoose("open the", in: .portuguese))
         search.clear()
         #expect(!search.isOn && search.items.isEmpty && search.hot == nil)
     }

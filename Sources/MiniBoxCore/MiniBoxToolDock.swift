@@ -124,7 +124,7 @@ public struct MiniBoxToolDock: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain).disabled(item.isDisabled).opacity(item.isDisabled ? 0.4 : 1)
-        .miniBoxIconLabel(name: item.isSuggested ? "Usar \(item.title)?" : item.title,
+        .miniBoxIconLabel(name: item.isSuggested ? L("Usar \(item.title)?") : item.title,
                           shortcut: item.hint, side: labelEdge == .top ? .top : .bottom)
         .onHover { inside in
             if inside {

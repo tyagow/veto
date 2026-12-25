@@ -8,15 +8,15 @@ public enum MiniBoxPresentationMode: String, CaseIterable, Codable, Sendable {
 
     public var title: String {
         switch self {
-        case .classic: "Clássico"
-        case .fluid: "Livre"
+        case .classic: L("Clássico")
+        case .fluid: L("Livre")
         }
     }
 
     public var toggleLabel: String {
         switch self {
-        case .classic: "Usar modo Livre"
-        case .fluid: "Usar modo Clássico"
+        case .classic: L("Usar modo Livre")
+        case .fluid: L("Usar modo Clássico")
         }
     }
 

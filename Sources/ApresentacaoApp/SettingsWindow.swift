@@ -106,13 +106,13 @@ struct SettingsView: View {
 
         var title: String {
             switch self {
-            case .reading: "Leitura"
-            case .look: "Aparência"
-            case .shortcuts: "Atalhos"
-            case .chat: "Chat"
-            case .voices: "Vozes"
-            case .ai: "IA"
-            case .general: "Geral"
+            case .reading: L("Leitura")
+            case .look: L("Aparência")
+            case .shortcuts: L("Atalhos")
+            case .chat: L("Chat")
+            case .voices: L("Vozes")
+            case .ai: L("IA")
+            case .general: L("Geral")
             }
         }
         var symbol: String {
@@ -148,7 +148,7 @@ struct SettingsView: View {
         let colors = VetoTrace.palette(scheme)
         GeometryReader { proxy in
             VStack(spacing: 0) {
-                VetoContextHeader("Ajustes", back: back() != nil, close: close)
+                VetoContextHeader(L("Ajustes"), back: back() != nil, close: close)
                     .frame(height: 64 * metrics.room)
                     .environment(\.vetoRegion, .header)
                 HStack(spacing: 0) {

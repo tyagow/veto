@@ -818,8 +818,8 @@ public final class MiniBoxUpdater {
                 state = .upToDate(current: currentVersion, checkedAt: now)
                 if userInitiated {
                     ToastHUD.shared.show(
-                        title: "Veto \(currentVersion.displayTag) está atualizado",
-                        subtitle: "Nenhuma versão mais recente no GitHub",
+                        title: L("Veto \(currentVersion.displayTag) está atualizado"),
+                        subtitle: L("Nenhuma versão mais recente no GitHub"),
                         symbolName: "checkmark.circle.fill",
                         accent: MiniBoxTheme.signalGreen
                     )
@@ -841,7 +841,7 @@ public final class MiniBoxUpdater {
                 if notifiedTagInSession != release.tagName || userInitiated {
                     notifiedTagInSession = release.tagName
                     ToastHUD.shared.show(
-                        title: "Veto \(release.version.displayTag) disponível",
+                        title: L("Veto \(release.version.displayTag) disponível"),
                         subtitle: release.shortSummary,
                         symbolName: "arrow.down.circle.fill",
                         accent: MiniBoxTheme.signalGreen,
@@ -860,8 +860,8 @@ public final class MiniBoxUpdater {
                 state = .upToDate(current: currentVersion, checkedAt: now)
                 if userInitiated {
                     ToastHUD.shared.show(
-                        title: "Veto \(currentVersion.displayTag) está atualizado",
-                        subtitle: "Versão mais recente: \(release.version.displayTag)",
+                        title: L("Veto \(currentVersion.displayTag) está atualizado"),
+                        subtitle: L("Versão mais recente: \(release.version.displayTag)"),
                         symbolName: "checkmark.circle.fill",
                         accent: MiniBoxTheme.signalGreen
                     )
@@ -1039,8 +1039,8 @@ public final class MiniBoxUpdater {
             state = .readyToRelaunch(release: release)
 
             ToastHUD.shared.show(
-                title: "Instalando Veto \(release.version.displayTag)…",
-                subtitle: "O Veto vai reabrir em instantes",
+                title: L("Instalando Veto \(release.version.displayTag)…"),
+                subtitle: L("O Veto vai reabrir em instantes"),
                 symbolName: "arrow.triangle.2.circlepath.circle.fill",
                 accent: MiniBoxTheme.signalGreen,
                 duration: 2.5

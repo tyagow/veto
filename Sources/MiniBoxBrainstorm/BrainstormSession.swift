@@ -142,7 +142,7 @@ final class BrainstormSession {
         record.sources.append(source)
         offer = Offer()
         save()
-        if isFirst { think(.start) } else { turn("Olhe isto: \(source.name)."); think(.talk) }
+        if isFirst { think(.start) } else { turn(L("Olhe isto: \(source.name).")); think(.talk) }
     }
 
     func remove(_ source: BrainstormSource) {
@@ -200,7 +200,7 @@ final class BrainstormSession {
     private func closed(_ end: MiniBoxLiveTalk.End) {
         isResting = end == .rest
         // It goes on hearing on this Mac, and answers in writing. It never opens another paid voice by itself.
-        if case .failed(let problem) = end { trouble = problem.message + " Continuo ouvindo neste Mac e respondo por escrito." }
+        if case .failed(let problem) = end { trouble = problem.message + L(" Continuo ouvindo neste Mac e respondo por escrito.") }
         if end != .failed(.microphoneDenied) || ear.state == .off { ear.start() }
     }
 
@@ -263,7 +263,7 @@ final class BrainstormSession {
         case .putAway(let which): with(which, { .putAway($0) }) { putAway($0) }
         case .open(let which): with(which, { .open($0) }) { open($0) }
         case .join(let first, let second):
-            guard let one = option(first), let two = option(second) else { return tell("Não achei essas duas na mesa.") }
+            guard let one = option(first), let two = option(second) else { return tell(L("Não achei essas duas na mesa.")) }
             think(.join(one, two))
         case .more: more()
         case .undo: undo()
@@ -274,7 +274,7 @@ final class BrainstormSession {
         case .showTalk: side = .talk; showsTranscript = true
         case .voiceOn: speak(with: voice.isOn ? voice.choice : .thalita)
         case .voiceOff: speak(with: .off)
-        case .showFolder: if let path = lastFolder?.path { onOpen(path) } else { tell("Ainda não vi nenhuma pasta. Diga o nome dela.") }
+        case .showFolder: if let path = lastFolder?.path { onOpen(path) } else { tell(L("Ainda não vi nenhuma pasta. Diga o nome dela.")) }
         case .hideDrawing: change { $0.drawing = "" }
         case .showPlan: showsTranscript = false; showsPlan = true
         case .hidePlan: showsPlan = false
@@ -299,16 +299,16 @@ final class BrainstormSession {
 
     private func with(_ which: BrainstormCommand.Which, _ again: @escaping (BrainstormCommand.Which) -> BrainstormCommand, _ act: (BrainstormBoard.Option) -> Void) {
         if let found = option(which) { return act(found) }
-        guard !board.table.isEmpty else { return tell("Não há opções na mesa.") }
+        guard !board.table.isEmpty else { return tell(L("Não há opções na mesa.")) }
         asks = again
-        tell("Qual delas: \(["1", "1 ou 2", "1, 2 ou 3"][board.table.count - 1])?")
+        tell(L("Qual delas: \(["1", L("1 ou 2"), L("1, 2 ou 3")][board.table.count - 1])?"))
     }
 
     // MARK: What a person does, by voice or by hand
 
     func choose(_ option: BrainstormBoard.Option) {
         change { $0.choose(option.id) }
-        record.turns.append(.init(isPerson: true, text: "Escolho: \(option.title)"))
+        record.turns.append(.init(isPerson: true, text: L("Escolho: \(option.title)")))
         think(.chose(option.title))
     }
 
@@ -343,14 +343,14 @@ final class BrainstormSession {
     }
 
     func finish() {
-        guard board.hasPlan else { return tell("O plano ainda está vazio. Escolha uma opção primeiro.") }
+        guard board.hasPlan else { return tell(L("O plano ainda está vazio. Escolha uma opção primeiro.")) }
         stopThinking()
         status = .ready
         // What was not chosen leaves the screen. "Desfaz" brings it back.
         let open = board.lines(.questions).count
         change {
             $0.clearTable()
-            $0.say = open == 0 ? "Plano fechado. Copie ou salve." : "Plano fechado. \(open == 1 ? "Falta decidir 1 coisa" : "Falta decidir \(open) coisas"). Copie ou salve."
+            $0.say = open == 0 ? L("Plano fechado. Copie ou salve.") : L("Plano fechado. \(open == 1 ? L("Falta decidir 1 coisa") : L("Falta decidir \(open) coisas")). Copie ou salve.")
         }
         showsPlan = true
         isFinished = true
@@ -358,13 +358,13 @@ final class BrainstormSession {
 
     func reopen() { isFinished = false }
     func copyPlan() {
-        guard board.hasPlan else { return tell("O plano ainda está vazio.") }
+        guard board.hasPlan else { return tell(L("O plano ainda está vazio.")) }
         onCopy(board.markdown)
         copied = true
     }
     func savePlan() {
-        guard board.hasPlan else { return tell("O plano ainda está vazio.") }
-        onSave(board.idea.isEmpty ? "Plano" : board.idea, board.markdown)
+        guard board.hasPlan else { return tell(L("O plano ainda está vazio.")) }
+        onSave(board.idea.isEmpty ? L("Plano") : board.idea, board.markdown)
     }
 
     func canUndoRefusal(_ item: BrainstormBoard.Option) -> Bool {
@@ -373,7 +373,7 @@ final class BrainstormSession {
 
     func undo() {
         isFinished = false
-        guard let last = past.popLast() else { return tell("Não há o que desfazer.") }
+        guard let last = past.popLast() else { return tell(L("Não há o que desfazer.")) }
         stopThinking()
         status = .ready
         future.append(board)
@@ -405,7 +405,7 @@ final class BrainstormSession {
     private func save() {
         guard !record.isEmpty else { return }
         record.changed = Date()
-        do { try store.save(record) } catch { status = .failed("Não consegui salvar no disco: \(error.localizedDescription)") }
+        do { try store.save(record) } catch { status = .failed(L("Não consegui salvar no disco: \(error.localizedDescription)")) }
     }
 
     // MARK: Thinking
@@ -447,7 +447,7 @@ final class BrainstormSession {
         trouble = ""
         spoken = ""
         if choice.live != nil { isResting = true; wake() } else if wasListening { listen() }
-        say("Pronto. Agora eu falo com você.")
+        say(L("Pronto. Agora eu falo com você."))
     }
 
     func hush() { voice.stop(); ear.isHeld = false; live.hush() }
@@ -464,7 +464,7 @@ final class BrainstormSession {
 
     /// "Uma destas": the person points at another folder with a near name.
     func look(at path: String) {
-        turn("É esta: \(URL(filePath: path).lastPathComponent)")
+        turn(L("É esta: \(URL(filePath: path).lastPathComponent)"))
         looks = 0
         look(folder: path, search: "")
     }
@@ -473,7 +473,7 @@ final class BrainstormSession {
         stopThinking()
         looks += 1
         let mine = request, last = lastFolder
-        status = .looking(folder.isEmpty ? "Lendo \(last?.title ?? "a pasta")" : "Procurando a pasta \(URL(filePath: folder).lastPathComponent)")
+        status = .looking(folder.isEmpty ? L("Lendo \(last?.title ?? L("a pasta"))") : L("Procurando a pasta \(URL(filePath: folder).lastPathComponent)"))
         work = Task { [weak self, looker, folders, lately] in
             var found: [BrainstormFind] = []
             var place = last
@@ -488,7 +488,7 @@ final class BrainstormSession {
                     if let self, self.request == mine { self.keep(find) }
                 } catch {
                     guard let self, self.request == mine, !Task.isCancelled else { return }
-                    self.keep(BrainstormFind(title: "Não consegui ler a pasta", missing: [error.localizedDescription]))
+                    self.keep(BrainstormFind(title: L("Não consegui ler a pasta"), missing: [error.localizedDescription]))
                 }
             }
             guard let self, self.request == mine, !Task.isCancelled else { return }
@@ -521,9 +521,9 @@ final class BrainstormSession {
                 guard let self, self.request == mine, !Task.isCancelled else { return }
                 self.record.board = start
                 self.opening = nil
-                let why = if case MiniBoxAIRunnerError.localFailed(let words) = error { words } else { "A IA não respondeu." }
-                self.status = .failed(why + " O que você falou está guardado.")
-                if self.live.isOn { self.say(why + " O que você falou está guardado."); self.settleLive() }
+                let why = if case MiniBoxAIRunnerError.localFailed(let words) = error { words } else { L("A IA não respondeu.") }
+                self.status = .failed(why + L(" O que você falou está guardado."))
+                if self.live.isOn { self.say(why + L(" O que você falou está guardado.")); self.settleLive() }
             }
         }
     }
@@ -555,7 +555,7 @@ final class BrainstormSession {
         change { $0 = applied(reply, ask, to: start) }
         if !reply.say.isEmpty { record.turns.append(.init(isPerson: false, text: reply.say)); save(); say(reply.say) }
         if looksNow { return look(folder: reply.folder, search: reply.search) }
-        if board == start, reply.say.isEmpty { tell("Não veio nada novo. Tente dizer de outro jeito.") }
+        if board == start, reply.say.isEmpty { tell(L("Não veio nada novo. Tente dizer de outro jeito.")) }
         settleLive()
         thinkAhead()
     }

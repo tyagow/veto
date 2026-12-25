@@ -147,13 +147,13 @@ struct VetoProofPane: View {
     }
 
     private func title(_ evidence: VetoProof.Evidence?) -> String {
-        guard let evidence else { return "O seu texto" }
-        if evidence.kind != .none, model.askedProof?.answer.outcome == .absent { return "O mais perto que ele chega" }
+        guard let evidence else { return L("O seu texto") }
+        if evidence.kind != .none, model.askedProof?.answer.outcome == .absent { return L("O mais perto que ele chega") }
         if evidence.kind == .none, let turn = model.askedProof {
-            if turn.isRunning { return "O mais perto da sua pergunta" }
-            return turn.answer.outcome == .absent ? "Não está no seu texto" : turn.answer.outcome == .unproven ? "Sem prova no seu texto" : "O seu texto"
+            if turn.isRunning { return L("O mais perto da sua pergunta") }
+            return turn.answer.outcome == .absent ? L("Não está no seu texto") : turn.answer.outcome == .unproven ? L("Sem prova no seu texto") : L("O seu texto")
         }
-        return evidence.kind == .none ? "Não está no seu texto" : evidence.kind == .cited ? "Citado, sem palavras iguais" : "O seu texto"
+        return evidence.kind == .none ? L("Não está no seu texto") : evidence.kind == .cited ? L("Citado, sem palavras iguais") : L("O seu texto")
     }
 
     /// The marks change at once. The text only moves when they are out of sight, and only after the pointer rests.
@@ -189,7 +189,7 @@ struct VetoProofPane: View {
 
     /// How much the list does not say. A press goes through these passages, one by one.
     private func left(_ count: Int, isOn: Bool) -> some View {
-        let title = count.formatted(.number.locale(Locale(identifier: "pt_BR"))) + " " + (count == 1 ? "trecho fora da lista" : "trechos fora da lista")
+        let title = count.formatted(.number.locale(InterfaceLanguage.current.locale)) + " " + (count == 1 ? L("trecho fora da lista") : L("trechos fora da lista"))
         return Button { next() } label: {
             HStack(spacing: 10) {
                 VetoProofThread(link: .unused).frame(width: 3, height: 20 * metrics.text)
@@ -197,7 +197,7 @@ struct VetoProofPane: View {
             }.frame(minHeight: 44).contentShape(Rectangle())
         }
         .buttonStyle(VetoPress()).foregroundStyle(isOn ? VetoTrace.palette(scheme).ink.color : VetoTrace.palette(scheme).quiet.color)
-        .miniBoxIconLabel(name: "Ver o que ficou fora da lista")
+        .miniBoxIconLabel(name: L("Ver o que ficou fora da lista"))
     }
 
     private func next() {
@@ -268,6 +268,6 @@ struct VetoProofLine: View {
             .padding(.vertical, 8)
             .contentShape(Rectangle())
             .accessibilityElement(children: .combine)
-            .accessibilityValue(link == .unused ? "Fora da lista" : "")
+            .accessibilityValue(link == .unused ? L("Fora da lista") : "")
     }
 }

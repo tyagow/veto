@@ -116,15 +116,15 @@ public enum SpatialLauncherMode: String, Codable, CaseIterable, Equatable, Senda
 
     public var displayName: String {
         switch self {
-        case .handSwipeMenu: return "Menu por Mão (Swipe + Pinça)"
-        case .gazeOrbit: return "Órbita por Olhar + Pinça"
+        case .handSwipeMenu: return L("Menu por Mão (Swipe + Pinça)")
+        case .gazeOrbit: return L("Órbita por Olhar + Pinça")
         }
     }
 
     public var shortLabel: String {
         switch self {
-        case .handSwipeMenu: return "Menu por Mão"
-        case .gazeOrbit: return "Órbita por Olhar"
+        case .handSwipeMenu: return L("Menu por Mão")
+        case .gazeOrbit: return L("Órbita por Olhar")
         }
     }
 }
@@ -150,21 +150,21 @@ public enum HandSwipeSensitivityPreset: Int, CaseIterable, Identifiable, Equatab
 
     public var shortLabel: String {
         switch self {
-        case .wide: return "Amplo"
-        case .firm: return "Firme"
-        case .medium: return "Médio"
-        case .agile: return "Ágil"
-        case .light: return "Sensível"
+        case .wide: return L("Amplo")
+        case .firm: return L("Firme")
+        case .medium: return L("Médio")
+        case .agile: return L("Ágil")
+        case .light: return L("Sensível")
         }
     }
 
     public var detail: String {
         switch self {
-        case .wide: return "Movimento amplo e bem preciso"
-        case .firm: return "Deslize firme e controlado"
-        case .medium: return "Deslize médio equilibrado"
-        case .agile: return "Alcance curto e ágil"
-        case .light: return "Pulso curto e super rápido"
+        case .wide: return L("Movimento amplo e bem preciso")
+        case .firm: return L("Deslize firme e controlado")
+        case .medium: return L("Deslize médio equilibrado")
+        case .agile: return L("Alcance curto e ágil")
+        case .light: return L("Pulso curto e super rápido")
         }
     }
 
@@ -1505,7 +1505,7 @@ public struct SpatialLauncherEngine: Sendable {
                         pinchProgress: 0.0,
                         pinchAperture: 1.0,
                         dismissProgress: 1.0,
-                        activeGestureLabel: "Fechando…"
+                        activeGestureLabel: L("Fechando…")
                     )
                 } else if now - startT > 0.35 || dy > 0.04 {
                     openPalmStartY = py
@@ -1537,7 +1537,7 @@ public struct SpatialLauncherEngine: Sendable {
                 }
                 let elapsed = now - (fistHoldStartAt ?? now)
                 dismissProgress = min(1.0, elapsed / 0.45)
-                activeGestureLabel = "Fechando…"
+                activeGestureLabel = L("Fechando…")
                 if elapsed >= 0.45 && fistHoldFrames >= 4 {
                     fistHoldStartAt = nil
                     fistHoldFrames = 0
@@ -1548,7 +1548,7 @@ public struct SpatialLauncherEngine: Sendable {
                         pinchProgress: 0.0,
                         pinchAperture: 1.0,
                         dismissProgress: 1.0,
-                        activeGestureLabel: "Fechando…"
+                        activeGestureLabel: L("Fechando…")
                     )
                 }
             } else {

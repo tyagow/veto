@@ -13,7 +13,7 @@ struct MiniBoxCenterTraceDot: View {
             .accessibilityLabel(model.buttonName)
             .accessibilityAddTraits(.isButton)
             .accessibilityAction { model.onPress() }
-            .accessibilityAction(named: "Mais ações") { model.onExpandAccessible() }
+            .accessibilityAction(named: L("Mais ações")) { model.onExpandAccessible() }
     }
 
     private var awake: Bool { model.isHoveringDot || model.isOpen }

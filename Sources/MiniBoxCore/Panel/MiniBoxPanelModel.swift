@@ -5,7 +5,7 @@ import Observation
 public enum MiniBoxPanelDesign: String, CaseIterable, Sendable {
     case stage, bands
 
-    public var name: String { self == .stage ? "Palco" : "Faixas" }
+    public var name: String { self == .stage ? L("Palco") : L("Faixas") }
     public var symbol: String { self == .stage ? "rectangle.portrait.on.rectangle.portrait.angled" : "rectangle.split.3x1.fill" }
     static let key = "minibox.painel.design"
 }
@@ -132,7 +132,7 @@ final class MiniBoxPanelModel {
         var choices: [MiniBoxPanelChoice] = []
         for widget in widgets {
             let place = choices.count + 1
-            choices.append(MiniBoxPanelChoice(id: "out.\(widget.id)", title: "Tirar \(widget.name)") { [weak self] in
+            choices.append(MiniBoxPanelChoice(id: "out.\(widget.id)", title: L("Tirar \(widget.name)")) { [weak self] in
                 guard let self else { return nil }
                 show(widgets.filter { $0.id != widget.id })
                 customize(at: place)
@@ -141,29 +141,29 @@ final class MiniBoxPanelModel {
         }
         for widget in out {
             let place = choices.count + 1
-            choices.append(MiniBoxPanelChoice(id: "in.\(widget.id)", title: "Pôr \(widget.name)") { [weak self] in
+            choices.append(MiniBoxPanelChoice(id: "in.\(widget.id)", title: L("Pôr \(widget.name)")) { [weak self] in
                 guard let self else { return nil }
                 show(widgets + [widget])
                 customize(at: place)
                 return nil
             })
         }
-        if widgets.count > 1 { choices.append(MiniBoxPanelChoice(id: "order", title: "Mudar a ordem") { [weak self] in self?.reorder(); return nil }) }
-        ask(MiniBoxPanelQuestion(title: "O que aparece no painel?", consequence: names.isEmpty ? "Agora não aparece nada." : "Agora, nesta ordem: \(names.joined(separator: ", ")).",
-                                 dismiss: "Pronto", choices: choices))
+        if widgets.count > 1 { choices.append(MiniBoxPanelChoice(id: "order", title: L("Mudar a ordem")) { [weak self] in self?.reorder(); return nil }) }
+        ask(MiniBoxPanelQuestion(title: L("O que aparece no painel?"), consequence: names.isEmpty ? L("Agora não aparece nada.") : L("Agora, nesta ordem: \(names.joined(separator: ", "))."),
+                                 dismiss: L("Pronto"), choices: choices))
         navigator.choice = min(light, choices.count)
     }
 
     private func reorder() {
         let choices = widgets.dropFirst().map { widget in
-            MiniBoxPanelChoice(id: "first.\(widget.id)", title: "\(widget.name) primeiro") { [weak self] in
+            MiniBoxPanelChoice(id: "first.\(widget.id)", title: L("\(widget.name) primeiro")) { [weak self] in
                 guard let self else { return nil }
                 show([widget] + widgets.filter { $0.id != widget.id })
                 reorder()
                 return nil
             }
         }
-        ask(MiniBoxPanelQuestion(title: "Qual vem primeiro?", consequence: "Agora, nesta ordem: \(widgets.map(\.name).joined(separator: ", ")).", dismiss: "Pronto", choices: choices))
+        ask(MiniBoxPanelQuestion(title: L("Qual vem primeiro?"), consequence: L("Agora, nesta ordem: \(widgets.map(\.name).joined(separator: ", "))."), dismiss: L("Pronto"), choices: choices))
     }
 
     var isWorking: Bool { widgets.contains { $0.isWorking } }
@@ -306,9 +306,9 @@ final class MiniBoxPanelModel {
     /// Spoken words are shown first. A gesture alone never sends them.
     private func askToSend() {
         let words = draft.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !words.isEmpty else { result = "Não ouvi nada. Tente de novo."; return }
-        ask(MiniBoxPanelQuestion(title: "Enviar esta pergunta?", consequence: "“\(words)”", choices: [
-            MiniBoxPanelChoice(id: "send", title: "Sim, enviar") { [weak self] in self?.sendDraft(); return nil }
+        guard !words.isEmpty else { result = L("Não ouvi nada. Tente de novo."); return }
+        ask(MiniBoxPanelQuestion(title: L("Enviar esta pergunta?"), consequence: "“\(words)”", choices: [
+            MiniBoxPanelChoice(id: "send", title: L("Sim, enviar")) { [weak self] in self?.sendDraft(); return nil }
         ]))
     }
 

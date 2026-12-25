@@ -86,7 +86,7 @@ public final class RefinePanelState {
     public var activeActionTitle: String {
         if let activeTemplate { return activeTemplate.name }
         if let adHoc = activeAdHocInstruction, !adHoc.isEmpty { return adHoc }
-        return "Refinado"
+        return L("Refinado")
     }
 
     public var activeActionSymbol: String {
@@ -257,10 +257,10 @@ public final class RefinePanelController {
             await placeReply(text, opens: false)
             // The page has closed and no panel opens, so something has to say where the words are.
             guard case .placed(let pid) = state.delivery, let field else {
-                ToastHUD.shared.show(title: "Resposta copiada. Cole com ⌘V.", symbolName: "doc.on.clipboard", duration: 4)
+                ToastHUD.shared.show(title: L("Resposta copiada. Cole com ⌘V."), symbolName: "doc.on.clipboard", duration: 4)
                 return
             }
-            ToastHUD.shared.show(title: "Resposta no \(field.shortName). Confira e envie.", symbolName: "text.cursor", duration: 5, actionTitle: "Desfazer") {
+            ToastHUD.shared.show(title: L("Resposta no \(field.shortName). Confira e envie."), symbolName: "text.cursor", duration: 5, actionTitle: L("Desfazer")) {
                 Task { await MiniBoxTextBridge.undoInPreviousApp(targetPID: pid) }
             }
         }
@@ -356,8 +356,8 @@ public final class RefinePanelController {
             guard let self else { return [] }
             if query.isEmpty { store.reload() }
             let draft = query.split(separator: " ").count < 2 ? [] : [MiniBoxSearchResult(
-                id: "refine.write", title: "Escrever com o Refinar: “\(query.count > 56 ? query.prefix(54) + "…" : query[...])”", subtitle: "Você escolhe o formato",
-                category: .action, symbolName: "square.and.pencil", badge: "Refinar", score: 15
+                id: "refine.write", title: L("Escrever com o Refinar: “\(query.count > 56 ? query.prefix(54) + "…" : query[...])”"), subtitle: L("Você escolhe o formato"),
+                category: .action, symbolName: "square.and.pencil", badge: L("Refinar"), score: 15
             ) { [weak self] in self?.present(captured: MiniBoxCapturedSelection(text: query, source: .clipboard, sourceAppName: "Busca")) }]
             return draft + store.history.compactMap { item in
                 let lines = MiniBoxPlainText.text(item.refinedText).split(whereSeparator: \.isNewline).map(String.init), text = lines.joined(separator: " · ")
@@ -417,7 +417,7 @@ public final class RefinePanelController {
         state.stopDictationIfNeeded()
         let text = state.effectiveInput
         guard !text.isEmpty else {
-            state.errorText = "Selecione, copie ou dite um texto primeiro."
+            state.errorText = L("Selecione, copie ou dite um texto primeiro.")
             state.isEditingInput = true
             return
         }
@@ -446,7 +446,7 @@ public final class RefinePanelController {
         guard !clean.isEmpty else { return }
         let text = state.effectiveInput
         guard !text.isEmpty else {
-            state.errorText = "Selecione, copie ou dite um texto primeiro."
+            state.errorText = L("Selecione, copie ou dite um texto primeiro.")
             state.isEditingInput = true
             return
         }
@@ -510,7 +510,7 @@ public final class RefinePanelController {
     public func openDeep() {
         state.stopDictationIfNeeded()
         guard !state.effectiveInput.isEmpty else {
-            state.errorText = "Selecione, copie ou dite um texto primeiro."
+            state.errorText = L("Selecione, copie ou dite um texto primeiro.")
             state.isEditingInput = true
             return
         }
@@ -550,7 +550,7 @@ public final class RefinePanelController {
             guard let self else { return }
             self.deepRuns.removeAll { $0 === run }
             if run.status == .ready {
-                self.store.recordHistory(RefineHistoryItem(templateName: title + " com contexto", templateSymbol: symbol, sourceAppName: source.isEmpty ? "Clipboard" : source,
+                self.store.recordHistory(RefineHistoryItem(templateName: title + L(" com contexto"), templateSymbol: symbol, sourceAppName: source.isEmpty ? "Clipboard" : source,
                                                            originalText: run.draft, refinedText: run.text, engineLabel: run.engineLabel, elapsedMs: run.elapsedMs))
             }
             let isHere = self.isVisible && self.state.deep === run
@@ -564,10 +564,10 @@ public final class RefinePanelController {
         let isOpen = state.deep === run
         switch run.status {
         case .ready:
-            ToastHUD.shared.show(title: "Texto com contexto pronto", subtitle: isOpen ? "⌥⇧R mostra. Nada mudou no seu texto." : "Está no histórico do Refinar.",
+            ToastHUD.shared.show(title: L("Texto com contexto pronto"), subtitle: isOpen ? L("⌥⇧R mostra. Nada mudou no seu texto.") : L("Está no histórico do Refinar."),
                                  symbolName: "checkmark.circle.fill", accent: MiniBoxTheme.Calm.accentInk.color)
         case .failed(let problem):
-            ToastHUD.shared.show(title: "Não consegui refinar com contexto", subtitle: problem, symbolName: "exclamationmark.triangle.fill", accent: MiniBoxTheme.Calm.warning.color)
+            ToastHUD.shared.show(title: L("Não consegui refinar com contexto"), subtitle: problem, symbolName: "exclamationmark.triangle.fill", accent: MiniBoxTheme.Calm.warning.color)
         case .working, .stopped: break
         }
     }
@@ -597,8 +597,8 @@ public final class RefinePanelController {
         MiniBoxTextBridge.copyToClipboard(content)
         dismiss()
         ToastHUD.shared.show(
-            title: "Copiado para o clipboard",
-            subtitle: "Aperte ⌘V onde quiser colar",
+            title: L("Copiado para o clipboard"),
+            subtitle: L("Aperte ⌘V onde quiser colar"),
             symbolName: "doc.on.doc.fill",
             accent: MiniBoxTheme.signalGreen
         )
@@ -652,7 +652,7 @@ public final class RefinePanelController {
         dismiss()
         return Task {
             if !(await undo(pid)) {
-                ToastHUD.shared.show(title: "Não consegui desfazer. Use ⌘Z no campo original.", symbolName: "arrow.uturn.backward")
+                ToastHUD.shared.show(title: L("Não consegui desfazer. Use ⌘Z no campo original."), symbolName: "arrow.uturn.backward")
             }
         }
     }
@@ -682,7 +682,7 @@ public final class RefinePanelController {
         runTask?.cancel()
         state.isRunning = true
         let enginePref = state.engineOverride ?? template?.enginePreference ?? .auto
-        state.statusText = "Refinando (\(enginePref.shortLabel))…"
+        state.statusText = L("Refinando (\(enginePref.shortLabel))…")
 
         let currentState = state
         let currentStore = store
@@ -742,8 +742,8 @@ public final class RefinePanelController {
 
         dismiss()
         ToastHUD.shared.show(
-            title: "Refinando · \(template.name)…",
-            subtitle: "Modo Turbo em andamento",
+            title: L("Refinando · \(template.name)…"),
+            subtitle: L("Modo Turbo em andamento"),
             symbolName: template.symbolName,
             accent: MiniBoxTheme.Focus.ring
         )
@@ -768,16 +768,16 @@ public final class RefinePanelController {
                 if shouldPaste {
                     let pasted = await MiniBoxTextBridge.pasteIntoPreviousApp(result.text, targetPID: targetPID) {}
                     ToastHUD.shared.show(
-                        title: pasted ? "\(template.name) colado" : "\(template.name) copiado",
-                        subtitle: pasted ? "⌘Z desfaz · \(result.engineLabel)" : "Aperte ⌘V para colar · \(result.engineLabel)",
+                        title: pasted ? L("\(template.name) colado") : L("\(template.name) copiado"),
+                        subtitle: pasted ? L("⌘Z desfaz · \(result.engineLabel)") : L("Aperte ⌘V para colar · \(result.engineLabel)"),
                         symbolName: "checkmark.circle.fill",
                         accent: MiniBoxTheme.signalGreen
                     )
                 } else {
                     MiniBoxTextBridge.copyToClipboard(result.text)
                     ToastHUD.shared.show(
-                        title: "\(template.name) copiado",
-                        subtitle: "Aperte ⌘V para colar · \(result.engineLabel)",
+                        title: L("\(template.name) copiado"),
+                        subtitle: L("Aperte ⌘V para colar · \(result.engineLabel)"),
                         symbolName: "doc.on.doc.fill",
                         accent: MiniBoxTheme.signalGreen
                     )
@@ -785,7 +785,7 @@ public final class RefinePanelController {
             } catch {
                 guard !Task.isCancelled else { return }
                 ToastHUD.shared.show(
-                    title: "Não consegui refinar",
+                    title: L("Não consegui refinar"),
                     subtitle: error.localizedDescription,
                     symbolName: "exclamationmark.triangle.fill",
                     accent: MiniBoxTheme.signalAmber

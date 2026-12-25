@@ -423,7 +423,7 @@ struct ImageStudioHeroView: View {
         }
         .frame(width: size.width, height: size.height)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Lado a lado: \(before.label) e \(after.label)")
+        .accessibilityLabel(L("Lado a lado: \(before.label) e \(after.label)"))
     }
 
     @ViewBuilder private var compareTags: some View {
@@ -495,7 +495,7 @@ struct ImageStudioStage: View {
             } else {
                 VStack(spacing: 8) {
                     Image(systemName: "photo").font(.system(size: 28, weight: .light)).foregroundStyle(StudioDusk.faint)
-                    Text("Sem imagem").font(.system(size: 12)).foregroundStyle(StudioDusk.muted)
+                    Text(L("Sem imagem")).font(.system(size: 12)).foregroundStyle(StudioDusk.muted)
                 }
             }
         }
@@ -616,7 +616,7 @@ struct ImageStudioStage: View {
                     .font(metrics.font(MiniBoxTheme.Calm.caption)).foregroundStyle(MiniBoxTheme.Calm.canvas.color)
                     .frame(width: 36, height: 36)
                     .background(MiniBoxTheme.Calm.primary.color, in: RoundedRectangle(cornerRadius: MiniBoxTheme.Calm.rowRadius))
-                    .miniBoxIconLabel(name: "Arraste para comparar o antes e o depois")
+                    .miniBoxIconLabel(name: L("Arraste para comparar o antes e o depois"))
                     .offset(x: handleX - 18, y: shown.midY - 18)
             } else {
                 Rectangle().fill(Color.white.opacity(0.95)).frame(width: 1.5, height: size.height)
@@ -627,7 +627,7 @@ struct ImageStudioStage: View {
                     .overlay(Image(systemName: "arrow.left.and.right").font(.system(size: 11, weight: .bold)).foregroundStyle(StudioDusk.ink))
                     .frame(width: 34, height: 34)
                     .shadow(color: .black.opacity(0.45), radius: 8)
-                    .miniBoxIconLabel(name: "Arraste para comparar o antes e o depois")
+                    .miniBoxIconLabel(name: L("Arraste para comparar o antes e o depois"))
                     .offset(x: handleX - 17, y: shown.midY - 17)
             }
         }
@@ -638,7 +638,7 @@ struct ImageStudioStage: View {
             state.splitPosition = ChatImageStudioState.clampSplit(value.location.x / max(1, size.width))
         })
         .accessibilityElement()
-        .accessibilityLabel("Antes e depois")
+        .accessibilityLabel(L("Antes e depois"))
         .accessibilityValue("\(Int(state.splitPosition * 100))%")
         .accessibilityAdjustableAction { direction in
             state.splitPosition += direction == .increment ? 0.05 : -0.05
@@ -736,7 +736,7 @@ struct ImageStudioCropOverlay: View {
                     }
                 }
                 .offset(x: rect.minX, y: rect.minY)
-                .accessibilityLabel("Área do recorte")
+                .accessibilityLabel(L("Área do recorte"))
             ForEach(0..<4, id: \.self) { corner in
                 let point = Self.corner(corner, of: rect)
                 Circle().fill(Color.white)
@@ -754,7 +754,7 @@ struct ImageStudioCropOverlay: View {
                     }.onEnded { _ in dragStart = nil })
                     // Inside the corner, so the rounded picture never cuts a handle in half.
                     .offset(x: point.x - 16 + (corner == 0 || corner == 3 ? 12 : -12), y: point.y - 16 + (corner < 2 ? 12 : -12))
-                    .miniBoxIconLabel(name: "Arraste para ajustar o recorte")
+                    .miniBoxIconLabel(name: L("Arraste para ajustar o recorte"))
             }
             Text(cropLabel(unit)).font(.system(size: 11, weight: .semibold)).monospacedDigit().foregroundStyle(StudioDusk.ink)
                 .padding(.horizontal, 9).frame(height: 22)
@@ -831,7 +831,7 @@ struct ImageStudioVersionStrip: View {
         .padding(.leading, 4).padding(.trailing, 14).padding(.vertical, 3)
         .studioPanel(radius: 20)
         .accessibilityElement(children: .contain)
-        .accessibilityLabel("Versões")
+        .accessibilityLabel(L("Versões"))
     }
 
     /// Two view modes of the picture: icon tools with their names on hover, never icon-and-text capsules. Each has its
@@ -882,7 +882,7 @@ private struct VersionChip: View {
         .animation(StudioDusk.spring(reduceMotion, response: 0.26), value: isHovering)
         .animation(StudioDusk.motion(reduceMotion), value: isSelected)
         .miniBoxTooltip([version.prompt, version.modelDisplayName, version.label].compactMap { $0?.trimmingCharacters(in: .whitespacesAndNewlines) }
-            .first { !$0.isEmpty } ?? "Selecionar versão")
+            .first { !$0.isEmpty } ?? L("Selecionar versão"))
         .accessibilityLabel(version.label)
         .accessibilityAddTraits(isSelected ? .isSelected : [])
     }

@@ -217,7 +217,7 @@ public struct MiniBoxDiagram: Equatable, Sendable {
     private mutating func readStates(_ lines: [String]) -> Bool {
         var stack: [String] = []
         func name(_ raw: String, isStart: Bool) -> Node {
-            raw == "[*]" ? Node(id: isStart ? "[inicio]" : "[fim]", label: isStart ? "Início" : "Fim", shape: .terminal, group: stack.last)
+            raw == "[*]" ? Node(id: isStart ? "[inicio]" : "[fim]", label: isStart ? L("Início") : L("Fim"), shape: .terminal, group: stack.last)
                 : Node(id: raw, label: raw, group: stack.last)
         }
         for line in lines {
@@ -252,9 +252,9 @@ public struct MiniBoxDiagram: Equatable, Sendable {
                 _ = stack.popLast()
             } else if let match = line.wholeMatch(of: /(loop|alt|opt|par|critical|break|rect|box)\b\s*(.*)/) {
                 let isFrame = match.1 == "rect" || match.1 == "box"
-                stack.append(isFrame ? "" : (match.1 == "loop" ? "Repete: " : "") + Self.clean(String(match.2)))
+                stack.append(isFrame ? "" : (match.1 == "loop" ? L("Repete: ") : "") + Self.clean(String(match.2)))
             } else if let match = line.wholeMatch(of: /(?:else|and|option)\b\s*(.*)/) {
-                if !stack.isEmpty { stack[stack.count - 1] = match.1.isEmpty ? "Senão" : Self.clean(String(match.1)) }
+                if !stack.isEmpty { stack[stack.count - 1] = match.1.isEmpty ? L("Senão") : Self.clean(String(match.1)) }
             } else if let match = line.wholeMatch(of: /(?i)note\s+(?:over|left of|right of)\s+([^:,]+)[^:]*:\s*(.+)/) {
                 let context = stack.filter { !$0.isEmpty }.joined(separator: " · ")
                 add(Node(id: "m\(nodes.count)", label: Self.clean(String(match.2)), shape: .data, group: person(match.1),
@@ -263,7 +263,7 @@ public struct MiniBoxDiagram: Equatable, Sendable {
                 let from = person(match.1), to = person(match.3)
                 for name in [from, to] where !groups.contains(name) { groups.append(name) }
                 let context = stack.filter { !$0.isEmpty }.joined(separator: " · ")
-                let target = from == to ? "" : "para " + to
+                let target = from == to ? "" : L("para ", use: "to") + to
                 if let last = nodes.last {
                     edges.append(Edge(from: last.id, to: "m\(nodes.count)", isDashed: match.2.hasPrefix("--")))
                 }

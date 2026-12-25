@@ -48,7 +48,7 @@ public struct MiniBoxPlaceBar<Tools: View>: View {
     private func row(showsPhrase: Bool) -> some View {
         HStack(spacing: metrics.space(10)) {
             if let onBack {
-                MiniBoxBarButton(icon: "chevron.backward", "Voltar", tooltipAlignment: .bottomLeading, action: onBack)
+                MiniBoxBarButton(icon: "chevron.backward", L("Voltar"), tooltipAlignment: .bottomLeading, action: onBack)
             }
             if !isGlass {
                 Image(systemName: symbol).font(metrics.iconFont(15, weight: .medium)).foregroundStyle(color)
@@ -66,7 +66,7 @@ public struct MiniBoxPlaceBar<Tools: View>: View {
             Spacer(minLength: metrics.space(8))
             tools.fixedSize()
             MiniBoxScaleButton()
-                .accessibilityLabel("Tamanho do texto e dos controles")
+                .accessibilityLabel(L("Tamanho do texto e dos controles"))
         }
     }
 }
@@ -208,7 +208,7 @@ public struct MiniBoxUnreadDot: View {
     public var body: some View {
         Circle().fill(color)
             .frame(width: metrics.space(6), height: metrics.space(6))
-            .accessibilityLabel("Não lida").miniBoxTooltip("Não lida")
+            .accessibilityLabel(L("Não lida")).miniBoxTooltip(L("Não lida"))
     }
 }
 

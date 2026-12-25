@@ -27,11 +27,11 @@ struct PrismChatArtifact: Identifiable {
 
     static func extract(_ turns: [PrismConversationTurn]) -> [Self] {
         turns.flatMap { turn -> [Self] in
-            let prompt = collect(turn.promptSegments, turn: turn.id, title: "Sua mensagem", inPrompt: true)
+            let prompt = collect(turn.promptSegments, turn: turn.id, title: L("Sua mensagem"), inPrompt: true)
             let title = turn.promptSegments.count == 1 && prompt.isEmpty ? (turn.displayPrompt ?? turn.prompt) : nil
             let document = !turn.isRunning && isLong(turn)
-                ? [Self(id: .document(turn.id), title: title ?? "Resposta completa", segments: turn.segments, markdown: turn.markdown)] : []
-            return prompt + document + collect(turn.segments, turn: turn.id, title: title ?? "Resposta", inPrompt: false)
+                ? [Self(id: .document(turn.id), title: title ?? L("Resposta completa"), segments: turn.segments, markdown: turn.markdown)] : []
+            return prompt + document + collect(turn.segments, turn: turn.id, title: title ?? L("Resposta"), inPrompt: false)
         }
     }
 
@@ -51,13 +51,13 @@ struct PrismChatArtifact: Identifiable {
     }
 
     var badge: String {
-        if isDocument { return "Texto" }
+        if isDocument { return L("Texto") }
         switch segments[0] {
-        case .visual(.mermaid): return "Diagrama"
+        case .visual(.mermaid): return L("Diagrama")
         case .visual(.svg): return "SVG"
-        case .visual(.html): return "Página"
-        case .table: return "Tabela"
-        default: return "Código"
+        case .visual(.html): return L("Página")
+        case .table: return L("Tabela")
+        default: return L("Código")
         }
     }
 
@@ -125,24 +125,24 @@ struct ChatArtifactPane: View {
                 .padding(.horizontal, metrics.space(9)).frame(height: metrics.controlHeight(26))
                 .background(prismAccent.opacity(0.14), in: Capsule()).fixedSize()
             if artifacts.count > 1 {
-                ChatIconButton("chevron.left", "Anterior", disabledReason: index == 0 ? "primeiro item" : nil) { select(artifacts[index - 1].id) }
-                Text("\(index + 1) de \(artifacts.count)").font(metrics.font(.caption)).monospacedDigit().foregroundStyle(.white.opacity(0.7)).fixedSize()
-                ChatIconButton("chevron.right", "Próximo", disabledReason: index + 1 == artifacts.count ? "último item" : nil) { select(artifacts[index + 1].id) }
+                ChatIconButton("chevron.left", L("Anterior"), disabledReason: index == 0 ? L("primeiro item") : nil) { select(artifacts[index - 1].id) }
+                Text(L("\(index + 1) de \(artifacts.count)")).font(metrics.font(.caption)).monospacedDigit().foregroundStyle(.white.opacity(0.7)).fixedSize()
+                ChatIconButton("chevron.right", L("Próximo"), disabledReason: index + 1 == artifacts.count ? L("último item") : nil) { select(artifacts[index + 1].id) }
             }
             Spacer(minLength: 0)
             if !item.isDocument {
-                ChatIconButton("chevron.left.forwardslash.chevron.right", sourceMode ? "Ver o desenho" : "Ver o código", isOn: sourceMode) { sourceMode.toggle() }
+                ChatIconButton("chevron.left.forwardslash.chevron.right", sourceMode ? L("Ver o desenho") : L("Ver o código"), isOn: sourceMode) { sourceMode.toggle() }
             }
-            ChatIconButton("doc.on.doc", "Copiar") {
+            ChatIconButton("doc.on.doc", L("Copiar")) {
                 NSPasteboard.general.clearContents()
                 NSPasteboard.general.setString(item.source, forType: .string)
-                ToastHUD.shared.show(title: "Copiado", symbolName: "doc.on.clipboard", accent: prismAccent)
+                ToastHUD.shared.show(title: L("Copiado"), symbolName: "doc.on.clipboard", accent: prismAccent)
             }
             if let isWide {
                 ChatIconButton(isWide.wrappedValue ? "arrow.down.right.and.arrow.up.left" : "arrow.up.left.and.arrow.down.right",
-                               isWide.wrappedValue ? "Painel menor" : "Painel maior") { isWide.wrappedValue.toggle() }
+                               isWide.wrappedValue ? L("Painel menor") : L("Painel maior")) { isWide.wrappedValue.toggle() }
             }
-            ChatIconButton("xmark", "Fechar", shortcut: "Esc") { select(nil) }
+            ChatIconButton("xmark", L("Fechar"), shortcut: "Esc") { select(nil) }
         }
         .miniBoxWindowDragHandle()
     }

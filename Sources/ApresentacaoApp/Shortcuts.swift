@@ -18,48 +18,48 @@ enum ShortcutAction: String, CaseIterable, Identifiable {
     /// One name for each action: on the start page, on the dot and in Ajustes.
     var title: String {
         switch self {
-        case .search: "Buscar no histórico"
-        case .chat: "Perguntar"
-        case .explain: "Explicar"
-        case .listen: "Ouvir"
-        case .voice: "Voz"
-        case .diagram: "Diagrama"
-        case .anonymous: "Conversa anônima"
-        case .refine: "Escrever a resposta"
-        case .prompt: "Montar uma prompt"
-        case .talk: "Brainstorm por voz"
-        case .studio: "Pensar em opções"
-        case .screen: "Ler esta janela"
-        case .clipboard: "Ler o que copiei"
-        case .online: "Ler com o Claude"
-        case .assistant: "Assistente"
-        case .window: "Abrir ou esconder o Chat"
-        case .slack: "Ler o link do Slack que copiei"
-        case .copied: "Explicar o texto copiado"
-        case .radar: "Mandar o texto marcado para o Radar"
-        case .reopen: "Voltar à última conversa"
-        case .dictate: "Ditar e melhorar o texto"
-        case .pause: "Pausar ou continuar o áudio"
+        case .search: L("Buscar no histórico")
+        case .chat: L("Perguntar")
+        case .explain: L("Explicar")
+        case .listen: L("Ouvir")
+        case .voice: L("Voz")
+        case .diagram: L("Diagrama")
+        case .anonymous: L("Conversa anônima")
+        case .refine: L("Escrever a resposta")
+        case .prompt: L("Montar uma prompt")
+        case .talk: L("Brainstorm por voz")
+        case .studio: L("Pensar em opções")
+        case .screen: L("Ler esta janela")
+        case .clipboard: L("Ler o que copiei")
+        case .online: L("Ler com o Claude")
+        case .assistant: L("Assistente")
+        case .window: L("Abrir ou esconder o Chat")
+        case .slack: L("Ler o link do Slack que copiei")
+        case .copied: L("Explicar o texto copiado")
+        case .radar: L("Mandar o texto marcado para o Radar")
+        case .reopen: L("Voltar à última conversa")
+        case .dictate: L("Ditar e melhorar o texto")
+        case .pause: L("Pausar ou continuar o áudio")
         }
     }
     /// What the person gets, in a few words. Empty when the name already says it.
     var detail: String {
         switch self {
-        case .search: "Volte ao que você já abriu"
-        case .chat: "Uma conversa nova com a IA"
-        case .explain: "Simplifica o texto marcado"
-        case .listen: "Resume e fala o texto marcado"
-        case .voice: "Fale sobre o texto ou a tela"
-        case .diagram: "Desenha o texto marcado"
-        case .anonymous: "Some quando você fecha"
-        case .refine: "Melhora o texto marcado"
-        case .prompt: "Arruma o que você escreveu"
-        case .talk: "Fale solto. Ele pergunta e escreve"
-        case .studio: "Compare caminhos e saia com um plano"
-        case .screen: "A janela sob o mouse, com a conclusão"
-        case .clipboard: "Texto, link, imagem ou arquivo"
-        case .online: "Online: a tela e a cópia saem do Mac"
-        case .assistant: "O que precisa de você"
+        case .search: L("Volte ao que você já abriu")
+        case .chat: L("Uma conversa nova com a IA")
+        case .explain: L("Simplifica o texto marcado")
+        case .listen: L("Resume e fala o texto marcado")
+        case .voice: L("Fale sobre o texto ou a tela")
+        case .diagram: L("Desenha o texto marcado")
+        case .anonymous: L("Some quando você fecha")
+        case .refine: L("Melhora o texto marcado")
+        case .prompt: L("Arruma o que você escreveu")
+        case .talk: L("Fale solto. Ele pergunta e escreve")
+        case .studio: L("Compare caminhos e saia com um plano")
+        case .screen: L("A janela sob o mouse, com a conclusão")
+        case .clipboard: L("Texto, link, imagem ou arquivo")
+        case .online: L("Online: a tela e a cópia saem do Mac")
+        case .assistant: L("O que precisa de você")
         case .window, .slack, .copied, .radar, .reopen, .dictate, .pause: ""
         }
     }

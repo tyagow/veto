@@ -9,9 +9,9 @@ import SwiftUI
 final class FloatingDot {
     private enum Key { static let x = "minibox.center.x", y = "minibox.center.y" }
     static let face = MiniBoxCenterFace(
-        name: PresentationHost.name, mark: "rectangle.3.group.fill", clickID: "screen", clickTitle: "Ler esta janela",
-        clickHint: "Clique para ler a janela da frente.", first: ["explain", "refine", "prompt", "listen", "chat"],
-        wayBack: "Abra o Veto de novo para ver as configurações", drawing: .trace)
+        name: PresentationHost.name, mark: "rectangle.3.group.fill", clickID: "screen", clickTitle: L("Ler esta janela"),
+        clickHint: L("Clique para ler a janela da frente."), first: ["explain", "refine", "prompt", "listen", "chat"],
+        wayBack: L("Abra o Veto de novo para ver as configurações"), drawing: .trace)
 
     let center: MiniBoxCenterController
     private var thinking: UUID?
@@ -30,7 +30,7 @@ final class FloatingDot {
         center = MiniBoxCenterController(defaults: defaults, activity: activity, face: Self.face, actions: actions)
         center.onMenu = { menu in
             menu.addItem(.separator())
-            menu.addItem(ClosureMenuItem(title: "Sair do \(PresentationHost.name)") { NSApp.terminate(nil) })
+            menu.addItem(ClosureMenuItem(title: L("Sair do \(PresentationHost.name)")) { NSApp.terminate(nil) })
         }
     }
 
@@ -82,19 +82,19 @@ final class FloatingDot {
         var ready: MiniBoxCenterStatus?
         switch status {
         case .capturing, .thinking:
-            let label = status == .capturing ? "Lendo a janela" : "Lendo · " + (source ?? "janela")
+            let label = status == .capturing ? L("Lendo a janela") : L("Lendo · ") + (source ?? L("janela"))
             reading = .init(kind: .transcribing, label: label, actions: [
-                Action(id: "stop", title: "Parar", key: "x", symbol: "stop", tint: .primary, perform: stop)
+                Action(id: "stop", title: L("Parar"), key: "x", symbol: "stop", tint: .primary, perform: stop)
             ])
         case .local:
-            reading = .init(kind: .asking, label: "Não terminei de ler", actions: [
-                Action(id: "retry", title: "Tentar de novo", key: "z", symbol: "arrow.clockwise", tint: .primary, perform: retry)
+            reading = .init(kind: .asking, label: L("Não terminei de ler"), actions: [
+                Action(id: "retry", title: L("Tentar de novo"), key: "z", symbol: "arrow.clockwise", tint: .primary, perform: retry)
             ])
         case .ready:
             reading = nil
             if !visible {
-                ready = .init(kind: .asking, label: "A leitura de " + (source ?? "sua janela") + " está pronta", actions: [
-                    Action(id: "reveal", title: "Abrir ↩", key: "u", symbol: "macwindow", tint: .primary, perform: reveal)
+                ready = .init(kind: .asking, label: L("A leitura de ") + (source ?? L("sua janela")) + L(" está pronta"), actions: [
+                    Action(id: "reveal", title: L("Abrir ↩"), key: "u", symbol: "macwindow", tint: .primary, perform: reveal)
                 ])
             }
         case .empty:

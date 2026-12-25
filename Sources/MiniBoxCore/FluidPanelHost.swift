@@ -165,11 +165,11 @@ struct DesktopCardSheet<Content: View>: View {
         let header = metrics.controlHeight(46)
         VStack(spacing: 0) {
             HStack {
-                MiniBoxBarButton(icon: "xmark", "Fechar", keycap: "Esc", action: close)
+                MiniBoxBarButton(icon: "xmark", L("Fechar"), keycap: "Esc", action: close)
                 Text(title).font(metrics.font(.callout).weight(.semibold)).lineLimit(1)
                     .foregroundStyle(MiniBoxTheme.VetoGlass.secondary)
                 Spacer(minLength: 0)
-                MiniBoxBarButton(icon: "arrow.up.left.and.down.right.magnifyingglass", "Ajustar ao conteúdo") { fit(idealHeight) }
+                MiniBoxBarButton(icon: "arrow.up.left.and.down.right.magnifyingglass", L("Ajustar ao conteúdo")) { fit(idealHeight) }
             }
             .padding(.horizontal, metrics.space(MiniBoxTheme.Space.s3)).frame(height: header)
             .miniBoxWindowDragHandle()

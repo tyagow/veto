@@ -167,8 +167,8 @@ public final class MiniBoxCenterController: NSObject {
         }
         let toggle = MiniBoxCenterAction(
             id: MiniBoxCenterModel.moreToggleActionID,
-            title: expanded ? "Menos" : "Mais",
-            detail: expanded ? "Voltar para as ações principais" : secondary.prefix(2).map(\.title).joined(separator: ", ") + (secondary.count > 2 ? " e +\(secondary.count - 2)" : ""),
+            title: expanded ? L("Menos") : L("Mais"),
+            detail: expanded ? L("Voltar para as ações principais") : secondary.prefix(2).map(\.title).joined(separator: ", ") + (secondary.count > 2 ? " e +\(secondary.count - 2)" : ""),
             key: "\0",
             symbol: expanded ? "chevron.up" : "plus",
             color: MiniBoxTheme.FloatingOrb.causticCyan,
@@ -403,7 +403,7 @@ public final class MiniBoxCenterController: NSObject {
         let host = NSHostingView(rootView: MiniBoxCenterStatusLabel(model: model, scale: scale, leading: true))
         host.sizingOptions = []
         panel.contentView = host
-        panel.title = "Estado da Central do MiniBox"
+        panel.title = L("Estado da Central do MiniBox")
         return panel
     }
 
@@ -576,7 +576,7 @@ public final class MiniBoxCenterController: NSObject {
         }
         host.sizingOptions = []
         panel.contentView = host
-        panel.title = "Ações: \(face.name)"
+        panel.title = L("Ações: \(face.name)")
         panel.setFrame(area, display: true)
         bloomPanel = panel
         installOutsideDismissMonitors(for: panel)
@@ -621,7 +621,7 @@ public final class MiniBoxCenterController: NSObject {
         panel.onKey = { [weak self] in self?.handle($0) ?? false }
         panel.onResign = { [weak self] in self?.close() }
         panel.appearance = nil
-        panel.title = "Ações do Veto"
+        panel.title = L("Ações do Veto")
         bloomPanel = panel
         if asCard { placeCard(beside: dot, area: area) }
         if !model.traceIsCard { placeMenu(above: dot, area: area) }
@@ -1018,11 +1018,11 @@ public final class MiniBoxCenterController: NSObject {
     /// The controls of the Mac are one item of the strip. The first item there goes back.
     static func spatialLayers(actions: [MiniBoxCenterAction]) -> (veto: [MiniBoxCenterAction], mac: [MiniBoxCenterAction]) {
         let mac = MiniBoxCenterAction(
-            id: spatialMacID, title: "Mac", detail: "Som, mídia e mesas", key: "\0",
+            id: spatialMacID, title: "Mac", detail: L("Som, mídia e mesas"), key: "\0",
             symbol: "macbook", color: MiniBoxTheme.signalGreen
         ) {}
         let back = MiniBoxCenterAction(
-            id: spatialBackID, title: "Voltar", detail: "Aos atalhos do \(MiniBoxHost.name)", key: "\0",
+            id: spatialBackID, title: L("Voltar"), detail: L("Aos atalhos do \(MiniBoxHost.name)"), key: "\0",
             symbol: "chevron.backward", color: MiniBoxTheme.FloatingOrb.causticCyan
         ) {}
         return (actions + [mac], [back] + MiniBoxSystemControl.makeCenterActions())
@@ -1578,14 +1578,14 @@ public final class MiniBoxCenterController: NSObject {
             chatItem.target = self
             menu.addItem(chatItem)
         }
-        let expandItem = NSMenuItem(title: "Abrir menu de ações", action: #selector(openAccessibleFromMenu), keyEquivalent: "")
+        let expandItem = NSMenuItem(title: L("Abrir menu de ações"), action: #selector(openAccessibleFromMenu), keyEquivalent: "")
         expandItem.target = self
         menu.addItem(expandItem)
 
         let quickActions = shownActions
         if !quickActions.isEmpty {
-            let quickRoot = NSMenuItem(title: "Ações rápidas", action: nil, keyEquivalent: "")
-            let quickSub = NSMenu(title: "Ações rápidas")
+            let quickRoot = NSMenuItem(title: L("Ações rápidas"), action: nil, keyEquivalent: "")
+            let quickSub = NSMenu(title: L("Ações rápidas"))
             for action in quickActions {
                 let title = action.shortcut.isEmpty ? action.title : "\(action.title) (\(action.shortcut))"
                 let item = NSMenuItem(title: title, action: #selector(performQuickActionFromMenu), keyEquivalent: "")
@@ -1598,7 +1598,7 @@ public final class MiniBoxCenterController: NSObject {
         }
 
         menu.addItem(.separator())
-        menu.addItem(.sectionHeader(title: "O que aparece aqui"))
+        menu.addItem(.sectionHeader(title: L("O que aparece aqui")))
         for action in actions() {
             let item = NSMenuItem(title: action.title, action: #selector(toggleAction), keyEquivalent: "")
             item.representedObject = action.id
@@ -1607,7 +1607,7 @@ public final class MiniBoxCenterController: NSObject {
             menu.addItem(item)
         }
         menu.addItem(.separator())
-        let hide = NSMenuItem(title: "Esconder o ponto", action: #selector(hideDot), keyEquivalent: "")
+        let hide = NSMenuItem(title: L("Esconder o ponto"), action: #selector(hideDot), keyEquivalent: "")
         hide.target = self
         menu.addItem(hide)
         onMenu?(menu)
@@ -1641,7 +1641,7 @@ public final class MiniBoxCenterController: NSObject {
 
     @objc private func hideDot() {
         isDotVisible = false
-        ToastHUD.shared.show(title: "Ponto escondido", subtitle: face.wayBack, symbolName: "eye.slash")
+        ToastHUD.shared.show(title: L("Ponto escondido"), subtitle: face.wayBack, symbolName: "eye.slash")
     }
 }
 

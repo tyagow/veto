@@ -56,7 +56,7 @@ public struct MiniBoxMarkdownView: View {
                                 .padding(.horizontal, metrics.space(10)).frame(minHeight: metrics.controlHeight(28))
                                 .background(isGlass ? Color.white.opacity(0.07) : outlineFill, in: Capsule())
                         }
-                        .buttonStyle(.plain).help("Ir para " + title)
+                        .buttonStyle(.plain).help(L("Ir para ") + title)
                     }
                 }
             }
@@ -120,8 +120,8 @@ public struct MiniBoxMarkdownView: View {
                         Image(systemName: entry.checked ? "checkmark.circle.fill" : "circle")
                             .font(metrics.iconFont(12, weight: .semibold))
                             .foregroundStyle(entry.checked ? MiniBoxTheme.signalGreen : MiniBoxTheme.Obsidian.faint)
-                            .accessibilityLabel(entry.checked ? "Concluído" : "Pendente")
-                            .miniBoxTooltip(entry.checked ? "Concluído" : "Pendente")
+                            .accessibilityLabel(entry.checked ? L("Concluído") : L("Pendente"))
+                            .miniBoxTooltip(entry.checked ? L("Concluído") : L("Pendente"))
                         inlineText(entry.text)
                             .font(metrics.font(.body))
                             .foregroundStyle(entry.checked ? muted : ink)
@@ -201,7 +201,7 @@ private struct MiniBoxMarkdownCodeBlock: View {
                         .foregroundStyle(MiniBoxTheme.Obsidian.faint)
                 }
                 Spacer(minLength: 0)
-                Button(copied ? "Copiado" : "Copiar") {
+                Button(copied ? L("Copiado") : L("Copiar")) {
                     NSPasteboard.general.clearContents()
                     NSPasteboard.general.setString(code, forType: .string)
                     copied = true

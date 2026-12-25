@@ -13,7 +13,7 @@ public struct MiniBoxTokenSpeed: Equatable, Sendable {
     }
 
     public var label: String {
-        let number = perSecond < 10 ? String(format: "%.1f", perSecond).replacingOccurrences(of: ".", with: ",") : String(Int(perSecond.rounded()))
+        let number = perSecond < 10 ? String(format: "%.1f", perSecond).replacingOccurrences(of: ".", with: InterfaceLanguage.current == .english ? "." : ",") : String(Int(perSecond.rounded()))
         return (isMeasured ? "" : "≈ ") + number + " tok/s"
     }
 }

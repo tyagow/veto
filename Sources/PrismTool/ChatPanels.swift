@@ -16,7 +16,7 @@ struct PrismSystemContextPopover: View {
     var body: some View {
         VStack(alignment: .leading, spacing: metrics.space(10)) {
             HStack {
-                Label("Instruções desta conversa", systemImage: "cpu")
+                Label(L("Instruções desta conversa"), systemImage: "cpu")
                     .font(metrics.font(12, weight: .bold))
                     .foregroundStyle(MiniBoxTheme.Obsidian.ink)
                 Spacer()
@@ -32,8 +32,8 @@ struct PrismSystemContextPopover: View {
                 VStack(alignment: .leading, spacing: metrics.space(10)) {
                     // Default Prism (None)
                     presetRow(
-                        title: "Padrão do Chat",
-                        subtitle: "Sem instruções extras",
+                        title: L("Padrão do Chat"),
+                        subtitle: L("Sem instruções extras"),
                         symbol: "sparkles",
                         isSelected: activeContext == nil
                     ) {
@@ -41,7 +41,7 @@ struct PrismSystemContextPopover: View {
                     }
 
                     // Built-in Presets
-                    sectionHeader("Prontas")
+                    sectionHeader(L("Prontas"))
                     VStack(spacing: metrics.space(4)) {
                         ForEach(PrismSystemContext.builtInPresets) { preset in
                             presetRow(
@@ -57,7 +57,7 @@ struct PrismSystemContextPopover: View {
 
                     // Recent Files & Custom Contexts
                     if !recentContexts.isEmpty {
-                        sectionHeader("Usadas há pouco")
+                        sectionHeader(L("Usadas há pouco"))
                         VStack(spacing: metrics.space(4)) {
                             ForEach(recentContexts) { recent in
                                 HStack(spacing: metrics.space(6)) {
@@ -79,7 +79,7 @@ struct PrismSystemContextPopover: View {
                                             .frame(width: metrics.controlHeight(24), height: metrics.controlHeight(24)).contentShape(Rectangle())
                                     }
                                     .buttonStyle(.plain)
-                                    .miniBoxIconLabel(name: "Tirar das recentes")
+                                    .miniBoxIconLabel(name: L("Tirar das recentes"))
                                 }
                             }
                         }
@@ -91,7 +91,7 @@ struct PrismSystemContextPopover: View {
                             Image(systemName: "folder.badge.plus")
                                 .font(metrics.iconFont(11.5, weight: .semibold))
                                 .foregroundStyle(prismAccent)
-                            Text("Abrir arquivo (.md, .txt)…")
+                            Text(L("Abrir arquivo (.md, .txt)…"))
                                 .font(metrics.font(11.5, weight: .semibold))
                                 .foregroundStyle(MiniBoxTheme.Obsidian.ink)
                             Spacer()
@@ -107,9 +107,9 @@ struct PrismSystemContextPopover: View {
                     .buttonStyle(.plain)
 
                     // Inline Custom System Editor
-                    sectionHeader("Suas instruções")
+                    sectionHeader(L("Suas instruções"))
                     VStack(alignment: .leading, spacing: metrics.space(6)) {
-                        TextField("Nome (por exemplo: Revisor de segurança)", text: $customName)
+                        TextField(L("Nome (por exemplo: Revisor de segurança)"), text: $customName)
                             .textFieldStyle(.plain)
                             .font(metrics.font(11.5))
                             .foregroundStyle(MiniBoxTheme.Obsidian.ink)
@@ -119,7 +119,7 @@ struct PrismSystemContextPopover: View {
 
                         ZStack(alignment: .topLeading) {
                             if customInstructions.isEmpty {
-                                Text("Escreva as regras desta conversa…")
+                                Text(L("Escreva as regras desta conversa…"))
                                     .font(metrics.font(11.5))
                                     .foregroundStyle(MiniBoxTheme.Obsidian.faint)
                                     .padding(.horizontal, metrics.space(10))
@@ -138,7 +138,7 @@ struct PrismSystemContextPopover: View {
 
                         HStack {
                             Spacer()
-                            Button("Usar estas") {
+                            Button(L("Usar estas")) {
                                 let trimmedInstructions = customInstructions.trimmingCharacters(in: .whitespacesAndNewlines)
                                 guard !trimmedInstructions.isEmpty else { return }
                                 let trimmedName = customName.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -205,7 +205,7 @@ struct PrismSystemContextPopover: View {
                     Image(systemName: "checkmark.circle.fill")
                         .font(metrics.iconFont(12))
                         .foregroundStyle(prismAccent)
-                        .miniBoxTooltip("Instruções selecionadas").accessibilityLabel("Instruções selecionadas")
+                        .miniBoxTooltip(L("Instruções selecionadas")).accessibilityLabel(L("Instruções selecionadas"))
                 }
             }
             .padding(.horizontal, metrics.space(8))
@@ -235,7 +235,7 @@ struct PrismItemMemoryPopover: View {
     var body: some View {
         VStack(alignment: .leading, spacing: metrics.space(11)) {
             HStack(spacing: metrics.space(8)) {
-                Label("Memória desta conversa", systemImage: "bookmark.fill")
+                Label(L("Memória desta conversa"), systemImage: "bookmark.fill")
                     .font(metrics.font(12, weight: .bold))
                     .foregroundStyle(MiniBoxTheme.Obsidian.ink)
 
@@ -246,7 +246,7 @@ struct PrismItemMemoryPopover: View {
                         .padding(.horizontal, metrics.space(6))
                         .padding(.vertical, metrics.space(1.5))
                         .background(Capsule().fill(prismAccent.opacity(0.18)))
-                        .miniBoxTooltip("Notas salvas: \(session.memory.noteCount)").accessibilityLabel("Notas salvas: \(session.memory.noteCount)")
+                        .miniBoxTooltip(L("Notas salvas: \(session.memory.noteCount)")).accessibilityLabel(L("Notas salvas: \(session.memory.noteCount)"))
                 }
 
                 Spacer()
@@ -262,7 +262,7 @@ struct PrismItemMemoryPopover: View {
                             Image(systemName: "sparkles")
                                 .font(metrics.iconFont(10, weight: .semibold))
                         }
-                        Text(session.isDistillingMemory ? "Resumindo…" : "Resumir agora")
+                        Text(session.isDistillingMemory ? L("Resumindo…") : L("Resumir agora"))
                             .font(metrics.font(10.5, weight: .semibold))
                     }
                     .foregroundStyle(MiniBoxTheme.Obsidian.ink)
@@ -273,12 +273,12 @@ struct PrismItemMemoryPopover: View {
                 }
                 .buttonStyle(.plain)
                 .disabled(session.isDistillingMemory)
-                .help("Extrai o resumo e os fatos desta conversa")
+                .help(L("Extrai o resumo e os fatos desta conversa"))
             }
 
             // Editable Summary
             VStack(alignment: .leading, spacing: metrics.space(5)) {
-                Text("Resumo")
+                Text(L("Resumo"))
                     .font(metrics.font(.caption).weight(.semibold))
                     .foregroundStyle(MiniBoxTheme.Obsidian.faint)
 
@@ -300,12 +300,12 @@ struct PrismItemMemoryPopover: View {
 
             // Remembered Notes List
             VStack(alignment: .leading, spacing: metrics.space(6)) {
-                Text("Fatos e decisões")
+                Text(L("Fatos e decisões"))
                     .font(metrics.font(.caption).weight(.semibold))
                     .foregroundStyle(MiniBoxTheme.Obsidian.faint)
 
                 if session.memory.notes.isEmpty {
-                    Text("Nada salvo ainda. Escreva abaixo ou use “Resumir agora”.")
+                    Text(L("Nada salvo ainda. Escreva abaixo ou use “Resumir agora”."))
                         .font(metrics.font(11))
                         .foregroundStyle(MiniBoxTheme.Obsidian.faint)
                         .padding(.vertical, metrics.space(4))
@@ -333,7 +333,7 @@ struct PrismItemMemoryPopover: View {
                                             .background(Circle().fill(MiniBoxTheme.Obsidian.pressed))
                                     }
                                     .buttonStyle(.plain)
-                                    .miniBoxIconLabel(name: "Apagar")
+                                    .miniBoxIconLabel(name: L("Apagar"))
                                 }
                                 .padding(.horizontal, metrics.space(8))
                                 .padding(.vertical, metrics.space(6))
@@ -359,7 +359,7 @@ struct PrismItemMemoryPopover: View {
                         addNewNote()
                     }
 
-                Button("Salvar") {
+                Button(L("Salvar")) {
                     addNewNote()
                 }
                 .buttonStyle(ChatPrimaryButton())
@@ -406,48 +406,48 @@ struct PrismShortcutsHelperPopover: View {
 
     private static var globalShortcuts: [ShortcutRow] {
         [
-            ShortcutRow(id: "g.center", keys: [resolvedShortcutLabel(for: MiniBoxCenterController.openActionID, fallback: "⌥⇧Space")], label: "Central: todas as ações"),
-            ShortcutRow(id: "g.chat", keys: [resolvedShortcutLabel(for: "prism", fallback: "⌘⇧E")], label: "Chat vazio"),
-            ShortcutRow(id: "g.anonymous", keys: [resolvedShortcutLabel(for: PrismMiniApp.anonymousActionID, fallback: "⌥⇧A")], label: "Chat anônimo"),
-            ShortcutRow(id: "g.diagram", keys: [resolvedShortcutLabel(for: PrismMiniApp.diagramActionID, fallback: "⌥⇧D")], label: "Diagrama do texto copiado"),
-            ShortcutRow(id: "g.voice", keys: [resolvedShortcutLabel(for: PrismMiniApp.voiceChatActionID, fallback: "⌥⇧V")], label: "Falar sobre o texto copiado"),
-            ShortcutRow(id: "g.selection", keys: [resolvedShortcutLabel(for: PrismMiniApp.selectionActionID, fallback: "⌥⇧E")], label: "Explicar a seleção"),
-            ShortcutRow(id: "g.presentation", keys: [resolvedShortcutLabel(for: PrismMiniApp.presentationActionID, fallback: "⌥⇧P")], label: "Apresentar a minha tela (foto)"),
-            ShortcutRow(id: "g.presentation.clipboard", keys: [resolvedShortcutLabel(for: PrismMiniApp.presentationClipboardActionID, fallback: "⌥⇧C")], label: "Apresentar o que copiei"),
-            ShortcutRow(id: "g.hide", keys: [resolvedShortcutLabel(for: PrismMiniApp.toggleVisibilityActionID, fallback: "⌥⌘E")], label: "Abrir o Chat do Veto"),
-            ShortcutRow(id: "g.audio", keys: [resolvedShortcutLabel(for: PrismMiniApp.audioBriefActionID, fallback: "⌥⇧L")], label: "Ouvir a seleção"),
-            ShortcutRow(id: "g.ticker", keys: [resolvedShortcutLabel(for: PrismMiniApp.sendToTickerActionID, fallback: "⌃⇧T")], label: "Mandar ao Radar"),
-            ShortcutRow(id: "g.palette", keys: [resolvedShortcutLabel(for: MiniBoxCommandSearch.openPaletteActionID, fallback: "⌘⇧K")], label: "Paleta de comandos")
+            ShortcutRow(id: "g.center", keys: [resolvedShortcutLabel(for: MiniBoxCenterController.openActionID, fallback: "⌥⇧Space")], label: L("Central: todas as ações")),
+            ShortcutRow(id: "g.chat", keys: [resolvedShortcutLabel(for: "prism", fallback: "⌘⇧E")], label: L("Chat vazio")),
+            ShortcutRow(id: "g.anonymous", keys: [resolvedShortcutLabel(for: PrismMiniApp.anonymousActionID, fallback: "⌥⇧A")], label: L("Chat anônimo")),
+            ShortcutRow(id: "g.diagram", keys: [resolvedShortcutLabel(for: PrismMiniApp.diagramActionID, fallback: "⌥⇧D")], label: L("Diagrama do texto copiado")),
+            ShortcutRow(id: "g.voice", keys: [resolvedShortcutLabel(for: PrismMiniApp.voiceChatActionID, fallback: "⌥⇧V")], label: L("Falar sobre o texto copiado")),
+            ShortcutRow(id: "g.selection", keys: [resolvedShortcutLabel(for: PrismMiniApp.selectionActionID, fallback: "⌥⇧E")], label: L("Explicar a seleção")),
+            ShortcutRow(id: "g.presentation", keys: [resolvedShortcutLabel(for: PrismMiniApp.presentationActionID, fallback: "⌥⇧P")], label: L("Apresentar a minha tela (foto)")),
+            ShortcutRow(id: "g.presentation.clipboard", keys: [resolvedShortcutLabel(for: PrismMiniApp.presentationClipboardActionID, fallback: "⌥⇧C")], label: L("Apresentar o que copiei")),
+            ShortcutRow(id: "g.hide", keys: [resolvedShortcutLabel(for: PrismMiniApp.toggleVisibilityActionID, fallback: "⌥⌘E")], label: L("Abrir o Chat do Veto")),
+            ShortcutRow(id: "g.audio", keys: [resolvedShortcutLabel(for: PrismMiniApp.audioBriefActionID, fallback: "⌥⇧L")], label: L("Ouvir a seleção")),
+            ShortcutRow(id: "g.ticker", keys: [resolvedShortcutLabel(for: PrismMiniApp.sendToTickerActionID, fallback: "⌃⇧T")], label: L("Mandar ao Radar")),
+            ShortcutRow(id: "g.palette", keys: [resolvedShortcutLabel(for: MiniBoxCommandSearch.openPaletteActionID, fallback: "⌘⇧K")], label: L("Paleta de comandos"))
         ]
     }
 
     private static let localShortcuts: [ShortcutRow] = [
-        ShortcutRow(id: "l.modes", keys: ["⌘1–4"], label: "Rápido / Web / Diagrama / Profundo"),
-        ShortcutRow(id: "l.folder", keys: ["⌘O"], label: "Pasta de trabalho"),
-        ShortcutRow(id: "l.model", keys: ["⌘M"], label: "Trocar modelo"),
-        ShortcutRow(id: "l.new", keys: ["⌘N"], label: "Nova conversa"),
-        ShortcutRow(id: "l.anonymous", keys: ["⌘⇧N"], label: "Conversa anônima"),
-        ShortcutRow(id: "l.search", keys: ["⌘F"], label: "Buscar em todas as conversas"),
-        ShortcutRow(id: "l.list", keys: ["⌃⌘S"], label: "Mostrar ou esconder a lista"),
-        ShortcutRow(id: "l.step", keys: ["⌥⌘↑", "⌥⌘↓"], label: "Conversa anterior / próxima"),
-        ShortcutRow(id: "l.esc", keys: ["Esc"], label: "Limpar / Fechar"),
-        ShortcutRow(id: "l.focus", keys: ["Tab", "⌘C"], label: "Focar / Copiar")
+        ShortcutRow(id: "l.modes", keys: ["⌘1–4"], label: L("Rápido / Web / Diagrama / Profundo")),
+        ShortcutRow(id: "l.folder", keys: ["⌘O"], label: L("Pasta de trabalho")),
+        ShortcutRow(id: "l.model", keys: ["⌘M"], label: L("Trocar modelo")),
+        ShortcutRow(id: "l.new", keys: ["⌘N"], label: L("Nova conversa")),
+        ShortcutRow(id: "l.anonymous", keys: ["⌘⇧N"], label: L("Conversa anônima")),
+        ShortcutRow(id: "l.search", keys: ["⌘F"], label: L("Buscar em todas as conversas")),
+        ShortcutRow(id: "l.list", keys: ["⌃⌘S"], label: L("Mostrar ou esconder a lista")),
+        ShortcutRow(id: "l.step", keys: ["⌥⌘↑", "⌥⌘↓"], label: L("Conversa anterior / próxima")),
+        ShortcutRow(id: "l.esc", keys: ["Esc"], label: L("Limpar / Fechar")),
+        ShortcutRow(id: "l.focus", keys: ["Tab", "⌘C"], label: L("Focar / Copiar"))
     ]
 
     var body: some View {
         MiniBoxPopoverShell(size: .compact) {
-            MiniBoxPopoverHeader(icon: "keyboard", accent: prismAccent, title: "Atalhos",
-                                 subtitle: "Em qualquer programa e no Chat", badge: "?")
-            MiniBoxPopoverSection(title: "Aparência") {
+            MiniBoxPopoverHeader(icon: "keyboard", accent: prismAccent, title: L("Atalhos"),
+                                 subtitle: L("Em qualquer programa e no Chat"), badge: "?")
+            MiniBoxPopoverSection(title: L("Aparência")) {
                 HStack(spacing: metrics.space(8)) {
-                    Text("Tamanho do texto").font(metrics.font(12, weight: .medium)).foregroundStyle(MiniBoxTheme.Obsidian.ink)
+                    Text(L("Tamanho do texto")).font(metrics.font(12, weight: .medium)).foregroundStyle(MiniBoxTheme.Obsidian.ink)
                     Spacer(minLength: 6)
-                    ChatIconButton("textformat.size.smaller", "Texto menor", shortcut: "⌘−") { resize(-0.1) }
-                    ChatIconButton("textformat.size.larger", "Texto maior", shortcut: "⌘+") { resize(0.1) }
+                    ChatIconButton("textformat.size.smaller", L("Texto menor"), shortcut: "⌘−") { resize(-0.1) }
+                    ChatIconButton("textformat.size.larger", L("Texto maior"), shortcut: "⌘+") { resize(0.1) }
                 }
                 HStack(spacing: metrics.space(8)) {
                     // The app-wide transparency: the same choice as Ajustes › Estilo e tema, for every window.
-                    Text("Transparência").font(metrics.font(12, weight: .medium)).foregroundStyle(MiniBoxTheme.Obsidian.ink)
+                    Text(L("Transparência")).font(metrics.font(12, weight: .medium)).foregroundStyle(MiniBoxTheme.Obsidian.ink)
                     Spacer(minLength: 6)
                     MiniBoxTransparencyPicker()
                 }
@@ -455,7 +455,7 @@ struct PrismShortcutsHelperPopover: View {
             Rectangle().fill(MiniBoxTheme.Obsidian.line).frame(height: 1)
             section(title: "Global", rows: Self.globalShortcuts)
             Rectangle().fill(MiniBoxTheme.Obsidian.line).frame(height: 1)
-            section(title: "No Chat", rows: Self.localShortcuts)
+            section(title: L("No Chat"), rows: Self.localShortcuts)
         }
     }
 

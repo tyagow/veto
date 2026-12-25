@@ -81,7 +81,7 @@ public struct MiniBoxCalmSearchField: View {
                 .onExitCommand { text = ""; focused = false }
             if !text.isEmpty {
                 Button { text = "" } label: { Image(systemName: "xmark.circle.fill").foregroundStyle(Calm.tertiary.color).contentShape(Rectangle()) }
-                    .buttonStyle(.plain).miniBoxIconLabel(name: "Limpar a busca", shortcut: "Esc", side: .bottom)
+                    .buttonStyle(.plain).miniBoxIconLabel(name: L("Limpar a busca"), shortcut: "Esc", side: .bottom)
             }
         }
         .font(metrics.font(Calm.caption))

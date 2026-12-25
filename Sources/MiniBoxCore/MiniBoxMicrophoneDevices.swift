@@ -180,7 +180,7 @@ public struct MiniBoxRateMeter: Sendable {
 
 public struct MiniBoxAudioError: LocalizedError, Equatable, Sendable {
     public var status: OSStatus
-    public var errorDescription: String? { "erro \(status)" }
+    public var errorDescription: String? { L("erro \(status)") }
 }
 
 /// A device MiniBox reads now.

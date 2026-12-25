@@ -208,13 +208,13 @@ struct ImageStudioToolPalette: View {
                 .overlay(alignment: .bottomTrailing) { keyBadge(tool.key) }
             }
             Rectangle().fill(StudioDusk.hairline).frame(width: 24, height: 1).padding(.vertical, 3)
-            StudioToolButton(symbol: "person.and.background.dotted", name: "Remover fundo no Mac · PNG transparente",
-                             disabledReason: state.isApplyingEdit || state.pro.isFindingSubject ? "aguarde o processamento" : nil,
+            StudioToolButton(symbol: "person.and.background.dotted", name: L("Remover fundo no Mac · PNG transparente"),
+                             disabledReason: state.isApplyingEdit || state.pro.isFindingSubject ? L("aguarde o processamento") : nil,
                              tooltipSide: .trailing, tint: StudioDusk.green) {
                 state.removeBackground()
             }
-            StudioToolButton(symbol: "person.crop.rectangle.badge.plus", name: "Selecionar o objeto principal",
-                             disabledReason: state.pro.isFindingSubject ? "procurando o objeto" : nil, tooltipSide: .trailing) {
+            StudioToolButton(symbol: "person.crop.rectangle.badge.plus", name: L("Selecionar o objeto principal"),
+                             disabledReason: state.pro.isFindingSubject ? L("procurando o objeto") : nil, tooltipSide: .trailing) {
                 state.selectSubject()
             }
         }
@@ -222,7 +222,7 @@ struct ImageStudioToolPalette: View {
         .frame(width: ImageStudioCanvasLayout.railWidth)
         .studioGlass(Capsule(style: .circular))
         .accessibilityElement(children: .contain)
-        .accessibilityLabel("Ferramentas")
+        .accessibilityLabel(L("Ferramentas"))
     }
 
     private func keyBadge(_ key: String) -> some View {
@@ -343,10 +343,10 @@ struct ImageStudioInspector: View {
         VStack(spacing: 0) {
             HStack(spacing: 6) {
                 // Four short words on one drawn segmented control of equal widths: read at a glance, no hover needed.
-                MiniBoxSegmentedPicker("Painel", selection: Bindable(state.pro).inspectorTab, options: ImageStudioInspectorTab.allCases,
+                MiniBoxSegmentedPicker(L("Painel"), selection: Bindable(state.pro).inspectorTab, options: ImageStudioInspectorTab.allCases,
                                        fillsWidth: true, height: 30) { $0.title }
                 if let onClose {
-                    StudioIconButton(symbol: "xmark", name: "Fechar o painel", side: .bottom, action: onClose)
+                    StudioIconButton(symbol: "xmark", name: L("Fechar o painel"), side: .bottom, action: onClose)
                 }
             }
             .padding(.horizontal, 10).padding(.top, 10).padding(.bottom, 8)
@@ -374,53 +374,53 @@ struct ImageStudioInspector: View {
         let pro = state.pro
         HStack(alignment: .top, spacing: 8) {
             statusLine(symbol: pro.isFindingSubject ? "hourglass" : state.hasSelection ? "checkmark.circle.fill" : "circle.dashed",
-                       title: pro.isFindingSubject ? "Procurando o objeto…" : state.selectionSummary ?? "Nada selecionado",
-                       detail: pro.tool.editsSelection ? pro.tool.hint : "M seleção mágica · L laço · B pincel · E borracha")
+                       title: pro.isFindingSubject ? L("Procurando o objeto…") : state.selectionSummary ?? L("Nada selecionado"),
+                       detail: pro.tool.editsSelection ? pro.tool.hint : L("M seleção mágica · L laço · B pincel · E borracha"))
             Spacer(minLength: 0)
-            StudioIconButton(symbol: "xmark.circle", name: "Limpar a seleção",
-                             disabledReason: state.hasMask ? nil : "nada selecionado") { state.clearSelection() }
+            StudioIconButton(symbol: "xmark.circle", name: L("Limpar a seleção"),
+                             disabledReason: state.hasMask ? nil : L("nada selecionado")) { state.clearSelection() }
         }
         // One primary at a time: find the object while nothing is selected, then act on the selection.
         buttonGrid {
-            Button("Objeto principal") { state.selectSubject() }
+            Button(L("Objeto principal")) { state.selectSubject() }
                 .buttonStyle(InspectorControl(calm: calm, role: state.hasSelection ? .secondary : .primary))
                 .disabled(pro.isFindingSubject)
-            Button("Remover fundo") { state.removeBackground() }
+            Button(L("Remover fundo")) { state.removeBackground() }
                 .buttonStyle(InspectorControl(calm: calm, role: .secondary))
                 .disabled(state.isApplyingEdit)
         }
         if pro.tool == .magic {
-            slider("Tolerância de cor", value: Bindable(pro).tolerance, range: 4...80, label: "\(Int(pro.tolerance))")
+            slider(L("Tolerância de cor"), value: Bindable(pro).tolerance, range: 4...80, label: "\(Int(pro.tolerance))")
         }
         if pro.tool == .brush || pro.tool == .erase {
-            slider("Tamanho do pincel", value: $state.maskBrushRadius, range: 4...120, label: "\(Int(state.maskBrushRadius)) pt")
-            slider("Dureza", value: Bindable(pro).brushHardness, range: 0...1, label: "\(Int(pro.brushHardness * 100))%")
+            slider(L("Tamanho do pincel"), value: $state.maskBrushRadius, range: 4...120, label: "\(Int(state.maskBrushRadius)) pt")
+            slider(L("Dureza"), value: Bindable(pro).brushHardness, range: 0...1, label: "\(Int(pro.brushHardness * 100))%")
         }
-        sectionTitle("Borda")
+        sectionTitle(L("Borda"))
         buttonGrid {
-            Button("Inverter") { state.invertSelection() }
+            Button(L("Inverter")) { state.invertSelection() }
                 .buttonStyle(InspectorControl(calm: calm, role: .secondary))
-            Button("Refinar") { state.refineSelection() }
+            Button(L("Refinar")) { state.refineSelection() }
                 .buttonStyle(InspectorControl(calm: calm, role: .secondary))
                 .disabled(!state.hasSelection)
         }
-        slider("Suavizar", value: Bindable(pro).featherRadius, range: 1...40, label: "\(Int(pro.featherRadius)) px") {
-            Button("Aplicar") { state.featherSelection() }
+        slider(L("Suavizar"), value: Bindable(pro).featherRadius, range: 1...40, label: "\(Int(pro.featherRadius)) px") {
+            Button(L("Aplicar")) { state.featherSelection() }
                 .buttonStyle(InspectorControl(calm: calm, role: .secondary, wide: false))
                 .disabled(!state.hasSelection)
         }
-        slider("Expandir · contrair", value: Bindable(pro).expandAmount, range: 1...40, label: "\(Int(pro.expandAmount)) px") {
-            StudioIconButton(symbol: "minus", name: "Contrair a seleção",
-                             disabledReason: state.hasSelection ? nil : "nada selecionado") { state.growSelection(false) }
-            StudioIconButton(symbol: "plus", name: "Expandir a seleção",
-                             disabledReason: state.hasSelection ? nil : "nada selecionado") { state.growSelection(true) }
+        slider(L("Expandir · contrair"), value: Bindable(pro).expandAmount, range: 1...40, label: "\(Int(pro.expandAmount)) px") {
+            StudioIconButton(symbol: "minus", name: L("Contrair a seleção"),
+                             disabledReason: state.hasSelection ? nil : L("nada selecionado")) { state.growSelection(false) }
+            StudioIconButton(symbol: "plus", name: L("Expandir a seleção"),
+                             disabledReason: state.hasSelection ? nil : L("nada selecionado")) { state.growSelection(true) }
         }
-        sectionTitle("Com a seleção")
+        sectionTitle(L("Com a seleção"))
         buttonGrid {
-            Button("Ações de IA") { state.pro.inspectorTab = .ai }
+            Button(L("Ações de IA")) { state.pro.inspectorTab = .ai }
                 .buttonStyle(InspectorControl(calm: calm, role: state.hasSelection ? .primary : .secondary))
                 .disabled(!state.hasMask)
-            Button("Isolar") { Task { await state.isolateSelection() } }
+            Button(L("Isolar")) { Task { await state.isolateSelection() } }
                 .buttonStyle(InspectorControl(calm: calm, role: .secondary))
                 .disabled(!state.hasSelection || state.isApplyingEdit)
         }
@@ -429,7 +429,7 @@ struct ImageStudioInspector: View {
     // MARK: IA
 
     @ViewBuilder private var aiTab: some View {
-        Text(state.hasMask ? "A seleção vai junto para Trocar e Apagar." : "Trocar e Apagar usam uma seleção: M, L ou B.")
+        Text(state.hasMask ? L("A seleção vai junto para Trocar e Apagar.") : L("Trocar e Apagar usam uma seleção: M, L ou B."))
             .font(metrics.font(calm ? Calm.caption : 11.5)).foregroundStyle(faint)
         ForEach(ImageStudioAIAction.allCases) { action in
             aiRow(action)
@@ -454,12 +454,12 @@ struct ImageStudioInspector: View {
                 actionButton(action, route: route, blocker: blocker, running: running)
             }
             if action == .expand {
-                MiniBoxSegmentedPicker("Proporção", selection: Bindable(state.pro).expandAspect,
+                MiniBoxSegmentedPicker(L("Proporção"), selection: Bindable(state.pro).expandAspect,
                                        options: [ImageStudioCropAspect.sixteenNine, .nineSixteen, .square, .fourFive, .threeTwo],
                                        fillsWidth: true, height: 28) { $0.title }
             }
             if action == .relight {
-                MiniBoxMenuPicker("Luz", selection: $state.light, options: ImageStudioLight.allCases) { $0.title }
+                MiniBoxMenuPicker(L("Luz"), selection: $state.light, options: ImageStudioLight.allCases) { $0.title }
                     .foregroundStyle(muted)
             }
             routeLine(route)
@@ -476,16 +476,16 @@ struct ImageStudioInspector: View {
     private func actionButton(_ action: ImageStudioAIAction, route: ImageStudioAIRoute, blocker: String?, running: Bool) -> some View {
         if running {
             ProgressView().controlSize(.small).tint(accent).frame(width: 30)
-                .miniBoxTooltip("Em andamento · \(action.title)").accessibilityLabel("Em andamento · \(action.title)")
+                .miniBoxTooltip(L("Em andamento · \(action.title)")).accessibilityLabel(L("Em andamento · \(action.title)"))
         } else if case .needsProvider(let suggested) = route {
-            Button("Conectar \(suggested.provider.shortName)", action: onConfigure)
+            Button(L("Conectar \(suggested.provider.shortName)"), action: onConfigure)
                 .buttonStyle(InspectorControl(calm: calm, role: .secondary, wide: false))
         } else if action.needsSelection, !state.hasMask {
-            Button("Selecionar") { state.selectTool(.magic) }
+            Button(L("Selecionar")) { state.selectTool(.magic) }
                 .buttonStyle(InspectorControl(calm: calm, role: .secondary, wide: false))
         } else {
             // Six rows, six actions: all secondary, so no row shouts over the others.
-            Button("Fazer") { state.runAIAction(action, session: session) }
+            Button(L("Fazer")) { state.runAIAction(action, session: session) }
                 .buttonStyle(InspectorControl(calm: calm, role: .secondary, wide: false))
                 .disabled(blocker != nil || state.isGenerating)
         }
@@ -496,14 +496,14 @@ struct ImageStudioInspector: View {
         case .ready(let model):
             HStack(spacing: 6) {
                 Circle().fill(calm ? Calm.success.color : StudioDusk.green).frame(width: 6, height: 6)
-                    .miniBoxTooltip("Motor conectado").accessibilityLabel("Motor conectado")
+                    .miniBoxTooltip(L("Motor conectado")).accessibilityLabel(L("Motor conectado"))
                 Text("\(ImageStudioCatalog.dialName(model)) · \(state.estimateNote(for: model))")
                     .font(metrics.font(calm ? Calm.caption : 11)).foregroundStyle(muted).lineLimit(2)
             }
         case .needsProvider(let suggested):
             HStack(spacing: 6) {
                 Circle().fill(calm ? Calm.warning.color : StudioDusk.amber).frame(width: 6, height: 6)
-                Text("Nenhum motor conectado faz isso. \(ImageStudioCatalog.dialName(suggested)) faz.")
+                Text(L("Nenhum motor conectado faz isso. \(ImageStudioCatalog.dialName(suggested)) faz."))
                     .font(metrics.font(calm ? Calm.caption : 11)).foregroundStyle(muted).lineLimit(2)
             }
         }
@@ -512,9 +512,9 @@ struct ImageStudioInspector: View {
     // MARK: Ajustes
 
     @ViewBuilder private var adjustTab: some View {
-        sectionTitle("Recorte e giro")
+        sectionTitle(L("Recorte e giro"))
         // Choosing a proportion starts the crop; none is chosen while no crop is open.
-        MiniBoxSegmentedPicker("Recorte", selection: Binding<ImageStudioCropAspect?>(
+        MiniBoxSegmentedPicker(L("Recorte", use: "noun"), selection: Binding<ImageStudioCropAspect?>(
             get: { state.cropRect != nil ? state.cropAspect : nil },
             set: { aspect in
                 guard let aspect else { return }
@@ -523,26 +523,26 @@ struct ImageStudioInspector: View {
             }), options: [ImageStudioCropAspect.square, .fourFive, .nineSixteen, .sixteenNine, .threeTwo].map(Optional.some),
             fillsWidth: true, height: 28) { $0?.title ?? "" }
         HStack(spacing: 6) {
-            StudioIconButton(symbol: "rotate.left", name: "Girar 90° à esquerda") {
+            StudioIconButton(symbol: "rotate.left", name: L("Girar 90° à esquerda")) {
                 Task { await state.applyLocalEdit(.rotate(clockwise: false)) }
             }
-            StudioIconButton(symbol: "rotate.right", name: "Girar 90° à direita", shortcut: "⌘R") {
+            StudioIconButton(symbol: "rotate.right", name: L("Girar 90° à direita"), shortcut: "⌘R") {
                 Task { await state.applyLocalEdit(.rotate(clockwise: true)) }
             }
-            StudioIconButton(symbol: "arrow.left.and.right.righttriangle.left.righttriangle.right", name: "Espelhar na horizontal") {
+            StudioIconButton(symbol: "arrow.left.and.right.righttriangle.left.righttriangle.right", name: L("Espelhar na horizontal")) {
                 Task { await state.applyLocalEdit(.flip(horizontal: true)) }
             }
         }
-        sectionTitle("Luz e cor")
+        sectionTitle(L("Luz e cor"))
         ForEach(ImageStudioAdjustments.Control.allCases) { control in
             slider(control.title, value: adjustmentBinding(control), range: control.range,
                    label: control.label(state.pro.adjustments[keyPath: control.keyPath]))
         }
         buttonGrid {
-            Button("Redefinir") { state.resetAdjustments() }
+            Button(L("Redefinir")) { state.resetAdjustments() }
                 .buttonStyle(InspectorControl(calm: calm, role: .secondary))
                 .disabled(state.pro.adjustments.isIdentity)
-            Button("Nova versão") { Task { await state.applyAdjustments() } }
+            Button(L("Nova versão")) { Task { await state.applyAdjustments() } }
                 .buttonStyle(InspectorControl(calm: calm, role: .primary))
                 .disabled(state.pro.adjustments.isIdentity || state.isApplyingEdit)
         }
@@ -561,21 +561,21 @@ struct ImageStudioInspector: View {
     @ViewBuilder private var layersTab: some View {
         let chain = state.layerChain
         HStack(spacing: 6) {
-            StudioIconButton(symbol: "arrow.uturn.backward", name: "Desfazer", shortcut: "⌘Z",
-                             disabledReason: state.pro.canUndo ? nil : "nada para desfazer") { state.undo() }
-            StudioIconButton(symbol: "arrow.uturn.forward", name: "Refazer", shortcut: "⇧⌘Z",
-                             disabledReason: state.pro.canRedo ? nil : "nada para refazer") { state.redo() }
-            Text("\(state.pro.history.undoSteps.count) passos para trás")
+            StudioIconButton(symbol: "arrow.uturn.backward", name: L("Desfazer"), shortcut: "⌘Z",
+                             disabledReason: state.pro.canUndo ? nil : L("nada para desfazer")) { state.undo() }
+            StudioIconButton(symbol: "arrow.uturn.forward", name: L("Refazer"), shortcut: "⇧⌘Z",
+                             disabledReason: state.pro.canRedo ? nil : L("nada para refazer")) { state.redo() }
+            Text(L("\(state.pro.history.undoSteps.count) passos para trás"))
                 .font(metrics.font(calm ? Calm.caption : 11)).foregroundStyle(faint)
             Spacer(minLength: 0)
         }
-        Text("Cada resultado de IA é uma camada sobre a versão de onde veio. Esconda ou deixe transparente sem perder nada.")
+        Text(L("Cada resultado de IA é uma camada sobre a versão de onde veio. Esconda ou deixe transparente sem perder nada."))
             .font(metrics.font(calm ? Calm.caption : 11)).foregroundStyle(faint).fixedSize(horizontal: false, vertical: true)
         ForEach(Array(chain.reversed().enumerated()), id: \.element.id) { _, version in
             layerRow(version, isBase: version.id == chain.first?.id)
         }
         if state.isLayerMix {
-            Button("Mesclar em nova versão") { Task { await state.flattenLayers() } }
+            Button(L("Mesclar em nova versão")) { Task { await state.flattenLayers() } }
                 .buttonStyle(InspectorControl(calm: calm, role: .primary))
         }
     }
@@ -597,20 +597,20 @@ struct ImageStudioInspector: View {
                 Spacer(minLength: 0)
                 if isBase {
                     Image(systemName: "lock.fill").font(.system(size: 10, weight: .semibold)).foregroundStyle(faint)
-                        .miniBoxTooltip("Camada de base bloqueada").accessibilityLabel("Camada de base bloqueada")
+                        .miniBoxTooltip(L("Camada de base bloqueada")).accessibilityLabel(L("Camada de base bloqueada"))
                 } else {
-                    StudioIconButton(symbol: hidden ? "eye.slash" : "eye", name: hidden ? "Mostrar a camada" : "Esconder a camada",
+                    StudioIconButton(symbol: hidden ? "eye.slash" : "eye", name: hidden ? L("Mostrar a camada") : L("Esconder a camada"),
                                      isOn: !hidden) { state.toggleLayer(version.id) }
                 }
             }
             if !isBase, !hidden {
                 HStack(spacing: 6) {
-                    Text("Opacidade").font(metrics.font(calm ? Calm.caption : 10.5)).foregroundStyle(faint)
+                    Text(L("Opacidade")).font(metrics.font(calm ? Calm.caption : 10.5)).foregroundStyle(faint)
                     Slider(value: Binding(get: { opacity }, set: { state.setLayerOpacity(version.id, $0) }), in: 0...1) { editing in
                         if editing { state.recordUndo() }
                     }
                     .controlSize(.mini).tint(accent)
-                    .accessibilityLabel("Opacidade de \(version.label)")
+                    .accessibilityLabel(L("Opacidade de \(version.label)"))
                     Text("\(Int((opacity * 100).rounded()))%").font(metrics.font(calm ? Calm.caption : 10.5)).monospacedDigit().foregroundStyle(muted)
                         .frame(width: calm ? 52 * metrics.text : 34, alignment: .trailing)
                 }

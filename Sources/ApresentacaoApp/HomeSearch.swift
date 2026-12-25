@@ -17,19 +17,19 @@ struct HomeItem: Identifiable {
     var day: String { MiniBoxMoment.group(opened) }
     var time: String { MiniBoxMoment.label(opened) }
     /// Without a heading for the day beside it.
-    var when: String { day == "Hoje" || day == "Ontem" ? day + ", " + time : time }
+    var when: String { day == L("Hoje") || day == L("Ontem") ? day + ", " + time : time }
     var from: String { [kind, place].filter { !$0.isEmpty }.joined(separator: " · ") }
 }
 
 extension HomeItem {
     init(_ item: PresentationRecent) {
-        self.init(id: "presentation." + item.id.uuidString, title: item.title, ask: item.ask, kind: "Leitura", symbol: "text.alignleft", place: item.place, opened: item.opened, open: item.open)
+        self.init(id: "presentation." + item.id.uuidString, title: item.title, ask: item.ask, kind: L("Leitura"), symbol: "text.alignleft", place: item.place, opened: item.opened, open: item.open)
     }
 
     @MainActor
     init(_ found: MiniBoxSearchResult) {
         let isTalk = found.symbolName == "waveform.badge.mic"
-        let kind = switch found.category { case .presentation: "Leitura"; case .prompt: isTalk ? "Brainstorm" : "Prompt"; case .studio: "Ideias"; case .prism: "Conversa"; case .refine: "Refinado"; default: found.category.rawValue }
+        let kind = switch found.category { case .presentation: L("Leitura"); case .prompt: isTalk ? L("Brainstorm") : L("Prompt"); case .studio: L("Ideias"); case .prism: L("Conversa"); case .refine: L("Refinado"); default: found.category.rawValue }
         let symbol = switch found.category { case .presentation: "text.alignleft"; case .prism: "bubble.left"; case .refine: "wand.and.stars"; default: found.symbolName }
         // Only a prompt says in its first line that it still waits. Reading each file for the others would be slow.
         let lead = found.category == .prompt ? found.preview?()?.lead : nil
@@ -116,13 +116,20 @@ final class HomeSearch {
 
     private static let numbers = ["primeira": 0, "primeiro": 0, "1": 0, "segunda": 1, "segundo": 1, "2": 1, "terceira": 2, "terceiro": 2, "3": 2, "quarta": 3, "quarto": 3, "4": 3, "quinta": 4, "quinto": 4, "5": 4]
     private static let around: Set = ["abre", "abrir", "abra", "a", "o", "essa", "esse", "e", "quero"]
+    /// In the interface in Portuguese these are words to look for.
+    private static let englishNumbers = ["first": 0, "second": 1, "third": 2, "fourth": 3, "fifth": 4]
+    private static let englishAround: Set = ["open", "the", "this", "that", "one", "number"]
+    private static func number(_ word: String, _ language: InterfaceLanguage) -> Int? { numbers[word] ?? (language == .english ? englishNumbers[word] : nil) }
+    private static func isAround(_ word: String, _ language: InterfaceLanguage) -> Bool { around.contains(word) || language == .english && englishAround.contains(word) }
 
     /// "segunda" alone is also a day of the week, so it needs one of the small words before it.
-    static func choice(_ text: String) -> Int? {
-        let words = words(text), found = words.compactMap { numbers[$0] }, rest = words.filter { numbers[$0] == nil }
-        guard (1...5).contains(words.count), !rest.isEmpty, rest.allSatisfy(around.contains) else { return nil }
-        return found.count == 1 ? found[0] : found.isEmpty && rest.contains { $0.hasPrefix("abr") } ? 0 : nil
+    static func choice(_ text: String, in language: InterfaceLanguage = .current) -> Int? {
+        let words = words(text), found = words.compactMap { number($0, language) }, rest = words.filter { number($0, language) == nil }
+        guard (1...5).contains(words.count), !rest.isEmpty, rest.allSatisfy({ isAround($0, language) }) else { return nil }
+        return found.count == 1 ? found[0] : found.isEmpty && rest.contains { $0.hasPrefix("abr") || $0 == "open" } ? 0 : nil
     }
 
-    static func mayChoose(_ text: String) -> Bool { words(text).allSatisfy { around.contains($0) || numbers[$0] != nil } }
+    static func mayChoose(_ text: String, in language: InterfaceLanguage = .current) -> Bool {
+        words(text).allSatisfy { isAround($0, language) || number($0, language) != nil }
+    }
 }

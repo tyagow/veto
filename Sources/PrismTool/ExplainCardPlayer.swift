@@ -71,26 +71,26 @@ struct ExplainVoiceOptions: View {
         HStack(spacing: metrics.space(6)) {
             Button(action: voice.cycleSpeed) { label(voice.config.speedPreset.label) }
                 .buttonStyle(.plain)
-                .miniBoxIconLabel(name: "Mudar a velocidade", side: .top)
+                .miniBoxIconLabel(name: L("Mudar a velocidade"), side: .top)
                 .accessibilityValue(voice.config.speedPreset.label)
             Menu {
-                Picker("Idioma do resumo", selection: Binding(get: { voice.config.languageMode }, set: voice.select)) {
-                    Text("Igual ao texto").tag(AudioBriefLanguageMode.auto)
-                    Text("Português").tag(AudioBriefLanguageMode.portugueseBR)
-                    Text("Inglês").tag(AudioBriefLanguageMode.englishUS)
+                Picker(L("Idioma do resumo"), selection: Binding(get: { voice.config.languageMode }, set: voice.select)) {
+                    Text(L("Igual ao texto")).tag(AudioBriefLanguageMode.auto)
+                    Text(L("Português")).tag(AudioBriefLanguageMode.portugueseBR)
+                    Text(L("Inglês")).tag(AudioBriefLanguageMode.englishUS)
                 }
                 .pickerStyle(.inline).labelsHidden()
             } label: {
                 AudioBriefMenuLabel(title: languageName, ink: palette.primary.color)
             }
             .audioBriefMenuStyle()
-            .accessibilityLabel("Idioma do resumo")
+            .accessibilityLabel(L("Idioma do resumo"))
             .frame(width: 96 * metrics.text)
             AudioBriefVoicePicker(config: voice.config, languageCode: voice.languageCode, ink: palette.primary.color, onSelection: voice.respeak)
                 .frame(minWidth: metrics.controlHeight(60), maxWidth: .infinity)
-            icon("square.and.arrow.up", "Copiar o áudio em MP3", enabled: voice.script != nil, action: voice.copyAudio)
-            icon("doc.on.doc", "Copiar o que é falado", enabled: voice.script != nil, action: voice.copyScript)
-            icon("text.alignleft", voice.showsScript ? "Esconder o roteiro" : "Mostrar o roteiro", isOn: voice.showsScript,
+            icon("square.and.arrow.up", L("Copiar o áudio em MP3"), enabled: voice.script != nil, action: voice.copyAudio)
+            icon("doc.on.doc", L("Copiar o que é falado"), enabled: voice.script != nil, action: voice.copyScript)
+            icon("text.alignleft", voice.showsScript ? L("Esconder o roteiro") : L("Mostrar o roteiro"), isOn: voice.showsScript,
                  enabled: voice.script != nil) { voice.showsScript.toggle() }
         }
         .frame(minHeight: metrics.controlHeight(28))
@@ -98,9 +98,9 @@ struct ExplainVoiceOptions: View {
 
     private var languageName: String {
         switch voice.config.languageMode {
-        case .auto: "Automático"
-        case .portugueseBR: "Português"
-        case .englishUS: "Inglês"
+        case .auto: L("Automático")
+        case .portugueseBR: L("Português")
+        case .englishUS: L("Inglês")
         }
     }
 

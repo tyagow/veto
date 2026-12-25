@@ -19,15 +19,15 @@ public struct MiniBoxSearchPreview {
 /// When something was opened, in the words of a person. The day decides the group in the list.
 public enum MiniBoxMoment {
     public static func group(_ date: Date, now: Date = Date(), calendar: Calendar = .current) -> String {
-        if date > now || calendar.isDate(date, inSameDayAs: now) { return "Hoje" }
+        if date > now || calendar.isDate(date, inSameDayAs: now) { return L("Hoje") }
         let days = calendar.dateComponents([.day], from: calendar.startOfDay(for: date), to: calendar.startOfDay(for: now)).day ?? 0
-        return days == 1 ? "Ontem" : days < 7 ? "Últimos 7 dias" : "Antes"
+        return days == 1 ? L("Ontem") : days < 7 ? L("Últimos 7 dias") : L("Antes")
     }
 
     public static func label(_ date: Date, now: Date = Date(), calendar: Calendar = .current) -> String {
-        let locale = Locale(identifier: "pt_BR")
+        let locale = InterfaceLanguage.current.locale
         switch group(date, now: now, calendar: calendar) {
-        case "Hoje", "Ontem": return date.formatted(Date.FormatStyle(locale: locale, calendar: calendar, timeZone: calendar.timeZone).hour().minute())
+        case L("Hoje"), L("Ontem"): return date.formatted(Date.FormatStyle(locale: locale, calendar: calendar, timeZone: calendar.timeZone).hour().minute())
         default: return date.formatted(Date.FormatStyle(locale: locale, calendar: calendar, timeZone: calendar.timeZone).day().month(.abbreviated))
         }
     }

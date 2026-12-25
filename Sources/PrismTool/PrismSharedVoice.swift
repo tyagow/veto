@@ -45,7 +45,7 @@ public extension AudioBriefConfigStore {
         case .openAI:
             return "\(AudioBriefVoiceCatalog.displayName(forVoiceID: id, provider: .openAI)) (OpenAI)"
         case .macOSNative:
-            return "voz do Mac (robótica)"
+            return L("voz do Mac (robótica)")
         }
     }
 }

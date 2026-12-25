@@ -23,9 +23,9 @@ struct CalmCommandPalette: View {
             }
             if model.results.isEmpty {
                 VStack(spacing: metrics.space(8)) {
-                    Text(model.query.isEmpty ? "Nada aqui ainda" : "Nada com “\(model.query)”")
+                    Text(model.query.isEmpty ? L("Nada aqui ainda") : L("Nada com “\(model.query)”"))
                         .fontWeight(Calm.emphasis).lineLimit(2)
-                    Text(model.query.isEmpty && isHistory ? "O que você abrir fica guardado aqui." : "Tente outra palavra.").font(metrics.font(Calm.caption)).foregroundStyle(Calm.secondary.color)
+                    Text(model.query.isEmpty && isHistory ? L("O que você abrir fica guardado aqui.") : L("Tente outra palavra.")).font(metrics.font(Calm.caption)).foregroundStyle(Calm.secondary.color)
                 }
                 .padding().frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
@@ -52,14 +52,14 @@ struct CalmCommandPalette: View {
     private var field: some View {
         HStack(spacing: metrics.space(Calm.iconGap)) {
             Image(systemName: "magnifyingglass").foregroundStyle(Calm.secondary.color)
-            TextField(isHistory ? "Buscar no histórico" : "Buscar em tudo", text: $model.query, prompt: Text(isHistory ? "Buscar no que você já abriu" : "O que você quer fazer?").foregroundColor(Calm.tertiary.color))
+            TextField(isHistory ? L("Buscar no histórico") : L("Buscar em tudo"), text: $model.query, prompt: Text(isHistory ? L("Buscar no que você já abriu") : L("O que você quer fazer?")).foregroundColor(Calm.tertiary.color))
                 .textFieldStyle(.plain).focused(focus)
             if !model.query.isEmpty {
                 Button { model.query = ""; model.focusTrigger += 1 } label: {
                     Image(systemName: "xmark").foregroundStyle(Calm.secondary.color)
                         .frame(width: metrics.controlHeight(Calm.buttonHeight), height: metrics.controlHeight(Calm.buttonHeight))
                 }
-                .buttonStyle(MiniBoxCalmButton()).miniBoxIconLabel(name: "Limpar", side: .bottom)
+                .buttonStyle(MiniBoxCalmButton()).miniBoxIconLabel(name: L("Limpar"), side: .bottom)
             }
         }
         .padding(.horizontal, metrics.space(16)).frame(height: metrics.controlHeight(52))
@@ -76,7 +76,7 @@ struct CalmCommandPalette: View {
                         let count = category.map { model.counts[$0, default: 0] } ?? model.counts.values.reduce(0, +)
                         Button { model.category = category } label: {
                             HStack(spacing: metrics.space(6)) {
-                                Text(category?.rawValue ?? "Tudo").fontWeight(selected ? Calm.emphasis : Calm.regular)
+                                Text(category?.title ?? L("Tudo")).fontWeight(selected ? Calm.emphasis : Calm.regular)
                                     .foregroundStyle(selected ? Calm.primary.color : Calm.secondary.color)
                                 Text("\(count)").monospacedDigit().foregroundStyle(Calm.tertiary.color)
                             }
@@ -143,10 +143,10 @@ struct CalmCommandPalette: View {
         }
         .buttonStyle(MiniBoxCalmButton())
         .accessibilityAddTraits(selected ? .isSelected : [])
-        .miniBoxTooltip(detail.isEmpty ? "Abrir resultado" : detail)
+        .miniBoxTooltip(detail.isEmpty ? L("Abrir resultado") : detail)
         .contextMenu {
-            Button("Abrir") { onRun(item) }
-            if item.remove != nil { Button("Tirar do histórico") { model.remove(item) } }
+            Button(L("Abrir")) { onRun(item) }
+            if item.remove != nil { Button(L("Tirar do histórico")) { model.remove(item) } }
         }
     }
 
@@ -167,14 +167,14 @@ struct CalmCommandPalette: View {
 
     private func hints(compact: Bool) -> some View {
         HStack(spacing: metrics.space(14)) {
-            Text(compact ? "↑↓" : "↑↓ escolher")
-                .accessibilityLabel("Escolher resultado com as setas")
-                .miniBoxTooltip("Escolher resultado com as setas")
-            Text(model.selected?.staysOpen == true ? "↩ mudar" : model.selectedID?.hasPrefix("prism.quickchat.") == true ? "↩ enviar" : "↩ abrir")
-            Text(compact ? "Tab" : "Tab filtrar")
-            if model.query.isEmpty, model.selected?.remove != nil { Text(compact ? "⌘⌫" : "⌘⌫ tirar do histórico") }
+            Text(compact ? "↑↓" : L("↑↓ escolher"))
+                .accessibilityLabel(L("Escolher resultado com as setas"))
+                .miniBoxTooltip(L("Escolher resultado com as setas"))
+            Text(model.selected?.staysOpen == true ? L("↩ mudar") : model.selectedID?.hasPrefix("prism.quickchat.") == true ? L("↩ enviar") : L("↩ abrir"))
+            Text(compact ? "Tab" : L("Tab filtrar"))
+            if model.query.isEmpty, model.selected?.remove != nil { Text(compact ? "⌘⌫" : L("⌘⌫ tirar do histórico")) }
             Spacer(minLength: 0)
-            Text(model.isFiltered ? "Esc voltar" : "Esc fechar")
+            Text(model.isFiltered ? L("Esc voltar") : L("Esc fechar"))
         }
     }
 }
@@ -186,9 +186,9 @@ struct SearchReadingChip: View {
 
     var body: some View {
         if let offer = model.offer {
-            chip(model.name(of: offer), symbol: "plus", help: "Usar o que entendi da frase") { model.use(offer) }
+            chip(model.name(of: offer), symbol: "plus", help: L("Usar o que entendi da frase")) { model.use(offer) }
         } else if let period = model.reading?.period {
-            chip(period.name, symbol: "xmark", help: "Mostrar qualquer data") { model.dropPeriod() }
+            chip(period.name, symbol: "xmark", help: L("Mostrar qualquer data")) { model.dropPeriod() }
         }
     }
 

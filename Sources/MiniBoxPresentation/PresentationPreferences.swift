@@ -9,17 +9,17 @@ import SwiftUI
 @Observable
 package final class PresentationPreferences {
     package enum Spacing: String, CaseIterable { case tight, normal, wide, widest
-        package var title: String { switch self { case .tight: "Junto"; case .normal: "Normal"; case .wide: "Amplo"; case .widest: "Máximo" } }
+        package var title: String { switch self { case .tight: L("Junto"); case .normal: L("Normal"); case .wide: L("Amplo"); case .widest: L("Máximo") } }
         var factor: CGFloat { switch self { case .tight: 0.8; case .normal: 1; case .wide: 1.25; case .widest: 1.5 } }
     }
 
     package enum Face: String, CaseIterable { case system, rounded, serif
-        package var title: String { switch self { case .system: "Padrão"; case .rounded: "Redonda"; case .serif: "Serifada" } }
+        package var title: String { switch self { case .system: L("Padrão"); case .rounded: L("Redonda"); case .serif: L("Serifada") } }
         var design: Font.Design { switch self { case .system: .default; case .rounded: .rounded; case .serif: .serif } }
     }
 
     package enum Colors: String, CaseIterable { case vivid, calm, dark, contrast
-        package var title: String { switch self { case .vivid: "Vivas"; case .calm: "Calmas"; case .dark: "Escuras"; case .contrast: "Alto contraste" } }
+        package var title: String { switch self { case .vivid: L("Vivas"); case .calm: L("Calmas"); case .dark: L("Escuras"); case .contrast: L("Alto contraste") } }
         var palette: MiniBoxTheme.PresentationPalette {
             switch self { case .vivid: .vivid; case .calm: .calm; case .dark: .darkRoom; case .contrast: .contrast }
         }
@@ -27,22 +27,22 @@ package final class PresentationPreferences {
 
     /// Text stays still in all of them. This is about the drawings.
     package enum Motion: String, CaseIterable { case full, soft, still
-        package var title: String { switch self { case .full: "Cheio"; case .soft: "Suave"; case .still: "Nenhum" } }
+        package var title: String { switch self { case .full: L("Cheio"); case .soft: L("Suave"); case .still: L("Nenhum", use: "motion") } }
     }
 
     /// How the subjects come. The first four play by themselves; in the last one the reader goes from window to window.
     package enum Form: String, CaseIterable { case folha, farol, builds, voice, still, windows
         package var title: String {
-            switch self { case .folha: "Resumo"; case .farol: "Farol"; case .builds: "Monta sozinho"; case .voice: "Voz e desenho"; case .still: "Página parada"; case .windows: "Janelas" }
+            switch self { case .folha: L("Resumo"); case .farol: L("Farol"); case .builds: L("Monta sozinho"); case .voice: L("Voz e desenho"); case .still: L("Página parada"); case .windows: L("Janelas") }
         }
         package var summary: String {
             switch self {
-            case .folha: "O essencial primeiro. O original, só quando você pede."
-            case .farol: "Tudo na tela. A luz passa de uma ideia para outra."
-            case .builds: "Uma ideia por vez, grande. Cada uma deixa o número embaixo."
-            case .voice: "Você ouve a ideia e olha só o desenho. No fim, tudo escrito."
-            case .still: "Tudo na tela, e nada se mexe."
-            case .windows: "Você abre cada assunto, uma frase por vez."
+            case .folha: L("O essencial primeiro. O original, só quando você pede.")
+            case .farol: L("Tudo na tela. A luz passa de uma ideia para outra.")
+            case .builds: L("Uma ideia por vez, grande. Cada uma deixa o número embaixo.")
+            case .voice: L("Você ouve a ideia e olha só o desenho. No fim, tudo escrito.")
+            case .still: L("Tudo na tela, e nada se mexe.")
+            case .windows: L("Você abre cada assunto, uma frase por vez.")
             }
         }
         var symbol: String {

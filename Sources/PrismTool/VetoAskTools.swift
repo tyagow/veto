@@ -54,12 +54,12 @@ struct VetoAskPlaces: View {
         // The width decides, never the buttons beside it: the icons stay in place when the answer arrives.
         let named = (layout?.footer.width ?? 0) / max(1, metrics.text) >= 1180
         HStack(spacing: 4) {
-            place("Conversas", "bubble.left.and.bubble.right", named: named, isOn: window.isDrawerOpen) { window.isDrawerOpen.toggle() }
-            place("Buscar", "magnifyingglass", tip: "Buscar nas conversas", key: "⌘F", named: named, action: owner.openSearch)
-            place("Nova", "square.and.pencil", tip: "Nova conversa", key: "⌘N", named: named, action: owner.newChat)
-            place("Anônima", "theatermasks", tip: "Conversa anônima: não fica no histórico", key: "⇧⌘N", named: named,
+            place(L("Conversas"), "bubble.left.and.bubble.right", named: named, isOn: window.isDrawerOpen) { window.isDrawerOpen.toggle() }
+            place(L("Buscar"), "magnifyingglass", tip: L("Buscar nas conversas"), key: "⌘F", named: named, action: owner.openSearch)
+            place(L("Nova"), "square.and.pencil", tip: L("Nova conversa"), key: "⌘N", named: named, action: owner.newChat)
+            place(L("Anônima"), "theatermasks", tip: L("Conversa anônima: não fica no histórico"), key: "⇧⌘N", named: named,
                   isOn: window.session.isEphemeral, action: owner.openAnonymous)
-            place("Ajustes", "gearshape", key: "⌘,", named: named) { owner.vetoSettings?() }
+            place(L("Ajustes"), "gearshape", key: "⌘,", named: named) { owner.vetoSettings?() }
                 .keyboardShortcut(",", modifiers: .command)
         }.fixedSize()
     }
@@ -98,7 +98,7 @@ struct VetoAskComposer: View {
         if owner.voiceController.state.isListening || session.chatMode != .fast || window.hoveredTool?.hasPrefix("mode.") == true {
             return owner.commandPlaceholder
         }
-        return session.turns.isEmpty ? "Digite ou fale a sua pergunta" : "Pergunte outra coisa"
+        return session.turns.isEmpty ? L("Digite ou fale a sua pergunta") : L("Pergunte outra coisa")
     }
 
     var body: some View {
@@ -115,12 +115,12 @@ struct VetoAskComposer: View {
                     .frame(maxWidth: .infinity, minHeight: 44 * metrics.text, alignment: .leading)
                     .onSubmit { if !empty { owner.submitCommand() } }
                 if listening {
-                    VetoToolButton(symbol: "globe", name: "Trocar o idioma do ditado", label: owner.voiceController.language.shortLabel) {
+                    VetoToolButton(symbol: "globe", name: L("Trocar o idioma do ditado"), label: owner.voiceController.language.shortLabel) {
                         owner.voiceController.toggleLanguage()
                     }
                 }
-                round(listening ? "stop.fill" : "mic.fill", listening ? "Parar de ouvir" : "Ditar", strong: listening, action: owner.toggleVoiceDictation)
-                round("arrow.up", session.isRunning ? "Enviar na fila" : "Enviar", key: "↩", strong: !empty, disabled: empty, action: owner.submitCommand)
+                round(listening ? "stop.fill" : "mic.fill", listening ? L("Parar de ouvir") : L("Ditar"), strong: listening, action: owner.toggleVoiceDictation)
+                round("arrow.up", session.isRunning ? L("Enviar na fila") : L("Enviar"), key: "↩", strong: !empty, disabled: empty, action: owner.submitCommand)
             }
             tools
         }
@@ -179,15 +179,15 @@ struct VetoAskComposer: View {
     }
 
     private func toggle(_ side: HorizontalAlignment = .center) -> some View {
-        VetoToolButton(symbol: showsExtras ? "minus" : "plus", name: showsExtras ? "Esconder os extras" : "Manter os extras abertos",
-                       label: "Extras", isOn: peeks && !showsExtras, tipSide: .bottom, hover: peek) {
+        VetoToolButton(symbol: showsExtras ? "minus" : "plus", name: showsExtras ? L("Esconder os extras") : L("Manter os extras abertos"),
+                       label: L("Extras"), isOn: peeks && !showsExtras, tipSide: .bottom, hover: peek) {
             peekChange?.cancel()
             withAnimation(motion.animation) {
                 peeks = false
                 showsExtras.toggle()
             }
         }
-        .accessibilityValue(showsExtras ? "Aberto" : "Fechado")
+        .accessibilityValue(showsExtras ? L("Aberto") : L("Fechado"))
         // It floats over the field, so nothing on the page moves while the pointer only passes by.
         .overlay(alignment: .top) {
             // A line at the top edge of the button. The panel stands on it, so the button is never covered.
@@ -262,7 +262,7 @@ struct VetoAskComposer: View {
             .padding(.horizontal, 11).frame(minHeight: 40 * metrics.text).contentShape(Rectangle())
         }
         .buttonStyle(VetoPress()).fixedSize()
-        .miniBoxIconLabel(name: "Modelo: \(facts.model) · \(facts.detail)" + (facts.isLoaded ? "" : " · ainda não carregado") + " · trocar", shortcut: "⌘M")
+        .miniBoxIconLabel(name: L("Modelo: \(facts.model) · \(facts.detail)") + (facts.isLoaded ? "" : L(" · ainda não carregado")) + L(" · trocar"), shortcut: "⌘M")
         .task(id: facts.isLocal && !session.isRunning) { if facts.isLocal && !session.isRunning { await owner.splash.refresh() } }
     }
 
@@ -278,8 +278,8 @@ struct VetoAskComposer: View {
                             } else { Image(systemName: "photo").frame(width: 40, height: 40) }
                             VetoText(String(image.label.prefix(28)), role: .label, id: "image.\(image.id)").lineLimit(1)
                         }.contentShape(Rectangle())
-                    }.buttonStyle(VetoPress()).miniBoxIconLabel(name: "Ver \(image.label)")
-                    VetoToolButton(symbol: "xmark", name: "Remover \(image.label)") { session.removeAttachedImage(id: image.id) }
+                    }.buttonStyle(VetoPress()).miniBoxIconLabel(name: L("Ver \(image.label)"))
+                    VetoToolButton(symbol: "xmark", name: L("Remover \(image.label)")) { session.removeAttachedImage(id: image.id) }
                 }
                 .background(palette.background.color, in: RoundedRectangle(cornerRadius: VetoTrace.buttonRadius))
             }
@@ -337,7 +337,7 @@ struct VetoAskTurnTools: View {
                 VetoToolButton(symbol: item.symbol, name: item.title, shortcut: item.hint, isOn: item.isOn, isDisabled: item.isDisabled, action: item.action)
             }
             if let prompt = turn.displayPrompt ?? turn.prompt {
-                VetoToolButton(symbol: "pencil", name: "Editar a pergunta", isDisabled: session.isRunning || session.hasDraft) {
+                VetoToolButton(symbol: "pencil", name: L("Editar a pergunta"), isDisabled: session.isRunning || session.hasDraft) {
                     session.commandText = prompt
                     owner.scheduleCommandFocus()
                 }
@@ -350,11 +350,11 @@ struct VetoAskTurnTools: View {
                 } label: {
                     HStack(spacing: 7) {
                         Image(systemName: "text.bubble")
-                        VetoText("Continuar", role: .label, id: "follow.\(turn.id)", weight: .medium)
+                        VetoText(L("Continuar"), role: .label, id: "follow.\(turn.id)", weight: .medium)
                         Image(systemName: "chevron.down").imageScale(.small)
                     }.padding(.horizontal, 11).frame(minHeight: 40).contentShape(Rectangle())
                 }
-                .miniBoxDrawnMenu().fixedSize().disabled(session.isRunning).miniBoxIconLabel(name: "Pedir algo sobre esta resposta")
+                .miniBoxDrawnMenu().fixedSize().disabled(session.isRunning).miniBoxIconLabel(name: L("Pedir algo sobre esta resposta"))
             }
             if let speed = turn.speedLabel {
                 VetoText(speed, role: .label, id: "speed.\(turn.id)").monospacedDigit().foregroundStyle(VetoTrace.palette(scheme).quiet.color)
@@ -378,11 +378,11 @@ struct VetoAskThinking: View {
             Button { expanded.toggle() } label: {
                 HStack(spacing: 8) {
                     Image(systemName: "brain")
-                    if active { VetoLiveText("Pensando…", role: .secondary, id: "thinking.\(turn.id)") }
-                    else { VetoText("Raciocínio · " + time, role: .secondary, id: "thinking.\(turn.id)") }
+                    if active { VetoLiveText(L("Pensando…"), role: .secondary, id: "thinking.\(turn.id)") }
+                    else { VetoText(L("Raciocínio · ") + time, role: .secondary, id: "thinking.\(turn.id)") }
                     Image(systemName: expanded ? "chevron.up" : "chevron.down").imageScale(.small)
                 }.frame(minHeight: 40).contentShape(Rectangle())
-            }.buttonStyle(VetoPress()).miniBoxIconLabel(name: expanded ? "Ocultar o raciocínio" : "Ver o raciocínio")
+            }.buttonStyle(VetoPress()).miniBoxIconLabel(name: expanded ? L("Ocultar o raciocínio") : L("Ver o raciocínio"))
             if expanded {
                 ScrollView {
                     Text(verbatim: turn.thinkingText).vetoPlainText(18).textSelection(.enabled)
@@ -407,7 +407,7 @@ struct VetoAskSources: View {
         FlowWrapRow(spacing: 14, alignment: .leading) {
             HStack(spacing: 7) {
                 Image(systemName: "globe")
-                VetoText("Fontes", role: .secondary, id: "sources." + id)
+                VetoText(L("Fontes"), role: .secondary, id: "sources." + id)
             }.foregroundStyle(palette.quiet.color).frame(minHeight: 32)
             ForEach(sites) { site in
                 Button { if let url = URL(string: site.url) { NSWorkspace.shared.open(url) } } label: {

@@ -229,7 +229,7 @@ struct PrismRichMarkdownView: View {
                 case .pendingMermaid:
                     HStack(spacing: metrics.space(9)) {
                         ProgressView().controlSize(.small)
-                        Text("Desenhando…").font(calm ? metrics.font(Calm.caption) : metrics.font(.callout))
+                        Text(L("Desenhando…")).font(calm ? metrics.font(Calm.caption) : metrics.font(.callout))
                     }
                     .foregroundStyle(calm ? Calm.tertiary.color : .white.opacity(0.78))
                     .frame(maxWidth: .infinity, minHeight: metrics.space(72))
@@ -239,8 +239,8 @@ struct PrismRichMarkdownView: View {
                     PrismInlineVisual(artifact: artifact, isRunning: isRunning, isHealing: isHealing,
                                       onMermaidError: onMermaidError, onStudio: onStudio.map { open in { open(index) } })
                 case .codeBlock(let language, let code):
-                    card(language ?? "Código", symbol: "chevron.left.forwardslash.chevron.right",
-                         copyTitle: "Copiar", source: code, index: index) {
+                    card(language ?? L("Código"), symbol: "chevron.left.forwardslash.chevron.right",
+                         copyTitle: L("Copiar"), source: code, index: index) {
                         Text(verbatim: code)
                             .font(calm ? metrics.font(Calm.caption, design: .monospaced) : metrics.font(.mono))
                             .fixedSize()
@@ -253,7 +253,7 @@ struct PrismRichMarkdownView: View {
                     if calm {
                         CalmChatTable(data: data, source: tsv, expand: onStudio.map { open in { open(index) } })
                     } else {
-                        card("Tabela", symbol: "tablecells", copyTitle: "Copiar tabela", source: tsv, index: index) {
+                        card(L("Tabela"), symbol: "tablecells", copyTitle: L("Copiar tabela"), source: tsv, index: index) {
                             Grid(alignment: .leading, horizontalSpacing: 0, verticalSpacing: 0) {
                                 ForEach(data.indices, id: \.self) { row in
                                     GridRow {
@@ -293,14 +293,14 @@ struct PrismRichMarkdownView: View {
                 if let onStudio {
                     // Code and tables are text: they open on the stage over the Chat. "Expandir" names only a visual's viewer.
                     Button { onStudio(index) } label: { Image(systemName: "arrow.up.left.and.arrow.down.right") }
-                        .buttonStyle(.plain).fixedSize().miniBoxIconLabel(name: "Abrir grande", side: .bottom)
+                        .buttonStyle(.plain).fixedSize().miniBoxIconLabel(name: L("Abrir grande"), side: .bottom)
                 }
                 Button {
                     NSPasteboard.general.clearContents()
                     NSPasteboard.general.setString(source, forType: .string)
-                    ToastHUD.shared.show(title: "Copiado", symbolName: "doc.on.clipboard.fill", accent: MiniBoxTheme.signalGreen)
+                    ToastHUD.shared.show(title: L("Copiado"), symbolName: "doc.on.clipboard.fill", accent: MiniBoxTheme.signalGreen)
                 } label: {
-                    Label(onStudio == nil ? copyTitle : "Copiar", systemImage: "doc.on.doc")
+                    Label(onStudio == nil ? copyTitle : L("Copiar"), systemImage: "doc.on.doc")
                 }
                 .buttonStyle(.plain)
                 .fixedSize()
@@ -368,7 +368,7 @@ public enum PrismAttributedMarkdownBuilder {
 
             // Use the same fence boundaries for display and copy, even while an answer streams.
             if let fence = PrismMarkdownFence(lines, at: idx) {
-                let lang = fence.language ?? "Código"
+                let lang = fence.language ?? L("Código")
                 let codeStr = fence.code
                 idx = fence.next
                 appendNewlineIfNeeded()
@@ -606,7 +606,7 @@ public enum PrismAttributedMarkdownBuilder {
             if let link = link(in: text[cursor...]) {
                 var attrs = baseAttrs
                 attrs[.link] = link.url
-                attrs[.toolTip] = MiniBoxKnowledgeLink.id(from: link.url) != nil ? "Abrir: " + link.title : link.url.absoluteString
+                attrs[.toolTip] = MiniBoxKnowledgeLink.id(from: link.url) != nil ? L("Abrir: ") + link.title : link.url.absoluteString
                 let cite = calm && MiniBoxChatCite.seconds(from: link.url) != nil
                 if !cite { attrs[.underlineStyle] = NSUnderlineStyle.single.rawValue }
                 if calm { attrs[.foregroundColor] = NSColor(Calm.accentInk.color) }
@@ -766,7 +766,7 @@ final class AutoSizingTextView: NSTextView {
         }
         if let url, let id = MiniBoxKnowledgeLink.id(from: url) {
             if !MiniBoxKnowledge.shared.open(id) {
-                ToastHUD.shared.show(title: "Não achei este item", subtitle: "Ele pode ter sido apagado", symbolName: "questionmark.circle",
+                ToastHUD.shared.show(title: L("Não achei este item"), subtitle: L("Ele pode ter sido apagado"), symbolName: "questionmark.circle",
                                      accent: MiniBoxTheme.signalAmber)
             }
             return
@@ -796,7 +796,7 @@ final class AutoSizingTextView: NSTextView {
                 addSubview(button)
                 buttons.append(button)
             }
-            buttons[index].title = "Copiar \(block.language)"
+            buttons[index].title = L("Copiar \(block.language)")
             buttons[index].sizeToFit()
         }
         needsLayout = true
@@ -806,7 +806,7 @@ final class AutoSizingTextView: NSTextView {
         guard blocks.indices.contains(sender.tag) else { return }
         NSPasteboard.general.clearContents()
         NSPasteboard.general.setString(blocks[sender.tag].code, forType: .string)
-        ToastHUD.shared.show(title: "Código copiado", symbolName: "doc.on.clipboard.fill", accent: MiniBoxTheme.signalGreen)
+        ToastHUD.shared.show(title: L("Código copiado"), symbolName: "doc.on.clipboard.fill", accent: MiniBoxTheme.signalGreen)
     }
 
     override func layout() {

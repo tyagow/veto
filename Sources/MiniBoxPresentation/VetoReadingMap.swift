@@ -68,7 +68,7 @@ struct VetoReadingMap: View {
                     DisclosureGroup {
                         VetoText(theme.line, role: .body).textSelection(.enabled)
                     } label: {
-                        VetoText("Entender o porquê", role: .secondary, weight: .semibold).foregroundStyle(palette.focus.color)
+                        VetoText(L("Entender o porquê"), role: .secondary, weight: .semibold).foregroundStyle(palette.focus.color)
                     }
                 }
             }
@@ -167,7 +167,7 @@ struct VetoReadingBlocks: View {
         VStack(alignment: .leading, spacing: 0) {
             if hasMore(i) {
                 Button { tap(i) } label: { row().contentShape(Rectangle()) }.buttonStyle(VetoPress())
-                    .miniBoxIconLabel(name: (opened.contains(i) ? "Fechar " : "Abrir ") + (item.label.isEmpty ? item.value : item.label))
+                    .miniBoxIconLabel(name: (opened.contains(i) ? L("Fechar ") : L("Abrir ")) + (item.label.isEmpty ? item.value : item.label))
                     .onHover { inside in hovered = inside ? i : hovered == i ? nil : hovered }
             } else {
                 row().accessibilityElement(children: .combine)

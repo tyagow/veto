@@ -71,7 +71,7 @@ extension PresentationPlanner {
         Elimine repetições. Use só números impressos antes de | nesta parte, sem renumerar.
         Se toda esta parte for alheia à questão central ou mera repetição sem contribuição, use linhas: [].
         As pistas de contexto não são linhas selecionáveis.
-        """
+        """ + InterfaceLanguage.current.answerRule
         let context = """
         Início do documento: \(source.lines.first ?? "")
         Fim do documento: \(source.lines.last ?? "")
@@ -82,12 +82,12 @@ extension PresentationPlanner {
             try Task.checkCancellation()
             let parts = source.parts(numbers)
             guard parts.count > 1 else {
-                await progress("Preparando síntese…", nil)
+                await progress(L("Preparando síntese…"), nil)
                 return numbers
             }
             let initial = firstPass
-            let label = initial ? "Lendo" : "Cruzando"
-            await progress("\(label) \(parts.count) partes…", nil)
+            let label = initial ? L("Lendo") : L("Cruzando")
+            await progress(L("\(label) \(parts.count) partes…"), nil)
             let selected = try await withThrowingTaskGroup(of: (Int, Selection, MiniBoxAIProfile?).self) { group in
                 func submit(_ index: Int, reader: MiniBoxAIProfile?) {
                     group.addTask {
@@ -136,7 +136,7 @@ extension PresentationPlanner {
                     try Task.checkCancellation()
                     kept += selection.linhas
                     completed += 1
-                    await progress("\(label) \(completed) de \(parts.count) partes",
+                    await progress(L("\(label) \(completed) de \(parts.count) partes"),
                                    initial && index == 0 ? selection.pergunta : nil)
                     if next < parts.count { submit(next, reader: reader); next += 1 }
                 }
@@ -147,7 +147,7 @@ extension PresentationPlanner {
             let before = source.size(of: numbers), after = source.size(of: selected)
             if !selected.isEmpty { numbers = selected }
             guard !selected.isEmpty, after < before / 2 else {
-                await progress("Preparando síntese…", nil)
+                await progress(L("Preparando síntese…"), nil)
                 return numbers
             }
             firstPass = false

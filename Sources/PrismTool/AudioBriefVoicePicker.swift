@@ -25,7 +25,7 @@ struct AudioBriefVoicePicker: View {
         })
     }
 
-    private let autoLabel = "Automática"
+    private let autoLabel = L("Automática")
 
     private var catalog: [NeuralVoicePreset] {
         let edge = portuguese ? AudioBriefVoiceCatalog.edgePTBR : AudioBriefVoiceCatalog.edgeENUS
@@ -47,7 +47,7 @@ struct AudioBriefVoicePicker: View {
         // A menu with a drawn label, not a pop-up button: the pop-up keeps the system size whatever text size
         // The person picks, so it stayed small at 1.44× while the rest of the player grew.
         Menu {
-            Picker(portuguese ? "Voz PT-BR" : "Voz EN-US", selection: voice) {
+            Picker(portuguese ? L("Voz PT-BR") : L("Voz EN-US"), selection: voice) {
                 if config.voiceProvider == .macOSNative {
                     Text(autoLabel).tag("")
                     ForEach(macVoices) { Text($0.displayName).tag($0.id) }
@@ -61,7 +61,7 @@ struct AudioBriefVoicePicker: View {
             AudioBriefMenuLabel(title: selectedLabel, ink: ink)
         }
         .audioBriefMenuStyle()
-        .accessibilityLabel(portuguese ? "Voz PT-BR" : "Voz EN-US")
+        .accessibilityLabel(portuguese ? L("Voz PT-BR") : L("Voz EN-US"))
         .task(id: portuguese) {
             macVoices = SpeechEngine.availableVoices(matchingLanguagePrefix: portuguese ? "pt" : "en")
         }

@@ -19,16 +19,16 @@ struct BrainstormFind: Codable, Equatable, Sendable {
 
     /// For the AI.
     var text: String {
-        var lines = [place.isEmpty ? title : "\(title) em \(place)"]
+        var lines = [place.isEmpty ? title : L("\(title) em \(place)")]
         func names(_ title: String, _ names: [String]) {
-            if !names.isEmpty { lines.append("\(title) (\(names.count)): " + names.prefix(80).joined(separator: ", ") + (names.count > 80 ? " e mais \(names.count - 80)" : "")) }
+            if !names.isEmpty { lines.append("\(title) (\(names.count)): " + names.prefix(80).joined(separator: ", ") + (names.count > 80 ? L(" e mais \(names.count - 80)") : "")) }
         }
-        names("Pastas", items.filter(\.isFolder).map(\.name))
-        names("Arquivos", items.filter { !$0.isFolder }.map(\.name))
-        if path != nil, items.isEmpty, facts.isEmpty { lines.append("(vazia)") }
+        names(L("Pastas"), items.filter(\.isFolder).map(\.name))
+        names(L("Arquivos"), items.filter { !$0.isFolder }.map(\.name))
+        if path != nil, items.isEmpty, facts.isEmpty { lines.append(L("(vazia)")) }
         lines += facts.map { "- \($0.text) [\($0.source)]" }
-        if !others.isEmpty { lines.append("Pastas com nome parecido: " + others.keys.sorted().joined(separator: ", ")) }
-        if !missing.isEmpty { lines.append("Não achado: " + missing.joined(separator: "; ")) }
+        if !others.isEmpty { lines.append(L("Pastas com nome parecido: ") + others.keys.sorted().joined(separator: ", ")) }
+        if !missing.isEmpty { lines.append(L("Não achado: ") + missing.joined(separator: "; ")) }
         return lines.joined(separator: "\n")
     }
 }
@@ -47,7 +47,7 @@ struct BrainstormLooker: Sendable {
     /// `speech` is what the person said lately: when another folder is nearer to it, the card offers that one too.
     func folder(_ said: String, _ finder: MiniBoxFolderFinder, after speech: String = "") async -> BrainstormFind {
         let found = finder.find(said)
-        guard let best = found.first else { return BrainstormFind(title: "Não achei “\(said)” neste Mac") }
+        guard let best = found.first else { return BrainstormFind(title: L("Não achei “\(said)” neste Mac")) }
         var find = BrainstormFind(title: best.name, place: finder.short(best.url), path: best.url.path, items: MiniBoxFolderFinder.items(in: best.url))
         // Only a name that could be the one that was said, and not something inside the one that was found.
         for other in found.dropFirst().filter({ best.score < 0.97 && best.score - $0.score < 0.12 && !$0.url.path.hasPrefix(best.url.path + "/") }).prefix(3) { find.others[finder.short(other.url)] = other.url.path }
@@ -55,7 +55,7 @@ struct BrainstormLooker: Sendable {
         if let first = near.first, first != best.url, !best.url.path.hasPrefix(first.path + "/") {
             for other in near where other != best.url && !other.path.hasPrefix(best.url.path + "/") { find.others[finder.short(other)] = other.path }
         }
-        if best.score < 0.8 { find.missing = ["Não há pasta com o nome “\(said)”. Esta é a mais parecida."] }
+        if best.score < 0.8 { find.missing = [L("Não há pasta com o nome “\(said)”. Esta é a mais parecida.")] }
         return find
     }
 
@@ -76,11 +76,11 @@ struct BrainstormLooker: Sendable {
     func search(_ question: String, in folder: URL, name: String, onStep: @escaping @Sendable (String) -> Void) async throws -> BrainstormFind {
         let agent = MiniBoxReadingAgent(folders: [folder], seconds: 90)
         let items = MiniBoxFolderFinder.items(in: folder, most: 80).map { $0.isFolder ? $0.name + "/" : $0.name }.joined(separator: ", ")
-        let raw = try await read(agent, "PERGUNTA: \(question)\n\nPASTA: \(name)\nO QUE TEM NELA: \(items)", Self.rules, onStep)
+        let raw = try await read(agent, "PERGUNTA: \(question)\n\nPASTA: \(name)\nO QUE TEM NELA: \(items)", Self.rules + InterfaceLanguage.current.answerRule, onStep)
         let found = MiniBoxFacts.parse(raw)
         let box = MiniBoxReadOnlyBox(folders: [folder], own: URL(filePath: "/dev/null"), programs: [])
         let facts = found.facts.compactMap { MiniBoxFacts.prove($0, texts: [:], folder: folder, allows: box.allows) }
-        return BrainstormFind(title: facts.isEmpty ? "Li \(name) e não achei a resposta" : "O que achei em \(name)", place: name, path: folder.path,
+        return BrainstormFind(title: facts.isEmpty ? L("Li \(name) e não achei a resposta") : L("O que achei em \(name)"), place: name, path: folder.path,
                               facts: facts.map { .init(text: $0.text, source: $0.place, path: $0.file?.path) }, missing: found.missing)
     }
 }

@@ -60,12 +60,12 @@ public final class MiniBoxListener {
 
         public var message: String {
             switch self {
-            case .microphoneDenied: "Falta a permissão do Microfone."
-            case .speechDenied: "Falta a permissão de Reconhecimento de Fala."
-            case .noMicrophone: "Não encontrei um microfone ligado."
-            case .notOnThisMac: "Este Mac não entende a fala sem mandar o áudio para fora. Escreva no campo."
-            case .modelMissing: "Falta baixar o modelo de fala da Apple para este idioma."
-            case .stopped: "A escuta parou."
+            case .microphoneDenied: L("Falta a permissão do Microfone.")
+            case .speechDenied: L("Falta a permissão de Reconhecimento de Fala.")
+            case .noMicrophone: L("Não encontrei um microfone ligado.")
+            case .notOnThisMac: L("Este Mac não entende a fala sem mandar o áudio para fora. Escreva no campo.")
+            case .modelMissing: L("Falta baixar o modelo de fala da Apple para este idioma.")
+            case .stopped: L("A escuta parou.")
             }
         }
 
@@ -95,7 +95,7 @@ public final class MiniBoxListener {
     @ObservationIgnored private var session = 0
 
     /// `hearing` makes the ear. Tests give one without a microphone.
-    public init(language: MiniBoxVoiceLanguage = .ptBR, hearing: (@MainActor (MiniBoxVoiceLanguage) async throws -> any MiniBoxHearing)? = nil) {
+    public init(language: MiniBoxVoiceLanguage = .ofInterface, hearing: (@MainActor (MiniBoxVoiceLanguage) async throws -> any MiniBoxHearing)? = nil) {
         self.language = language
         self.hearing = hearing ?? MiniBoxListener.microphone
     }

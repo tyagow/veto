@@ -71,7 +71,9 @@ struct VetoAnswer: Equatable, Sendable {
 
     /// "O texto não diz isso." in the words a small model may use for it.
     static func deniesText(_ sentence: String) -> Bool {
-        MiniBoxKnowledgeSearch.fold(sentence).firstMatch(of: /(?:texto|material|mensagem|e-?mail|documento|conversa)\s+nao\s+(?:diz|informa|menciona|fala|traz|especifica|responde|cita|explica|indica|esclarece|contem)|nao\s+(?:consta|ha\s+(?:essa\s+)?informac|esta\s+no\s+(?:texto|material))/) != nil
+        // The rule asks for the Portuguese sentence in any language, and a small model may still translate it.
+        if InterfaceLanguage.current == .english, MiniBoxKnowledgeSearch.fold(sentence).firstMatch(of: /(?:text|material|message|e-?mail|document|conversation)\s+(?:does\s+not|doesn.?t)\s+(?:say|state|mention|tell|specify|answer|explain|include|contain)/) != nil { return true }
+        return MiniBoxKnowledgeSearch.fold(sentence).firstMatch(of: /(?:texto|material|mensagem|e-?mail|documento|conversa)\s+nao\s+(?:diz|informa|menciona|fala|traz|especifica|responde|cita|explica|indica|esclarece|contem)|nao\s+(?:consta|ha\s+(?:essa\s+)?informac|esta\s+no\s+(?:texto|material))/) != nil
     }
 
     /// Keeps only what the source supports. While the answer is still being written, a sentence that is not whole is
@@ -86,7 +88,8 @@ struct VetoAnswer: Equatable, Sendable {
             return answer
         }
         let whole = source.lines.joined(separator: "\n"), stated = PresentationNumber.stated(in: whole)
-        let isPortuguese = PresentationSupport.language(of: whole) == .portuguese
+        // An answer in English about a text in Portuguese has names that the text does not have, such as "Monday".
+        let isPortuguese = PresentationSupport.language(of: whole) == .portuguese && InterfaceLanguage.current != .english
         let support = PresentationSupport(source), known = Set(Self.words(whole))
         var kept: [String] = [], denied = false, dropped = false
         let sentences = Self.sentences(text)
@@ -138,7 +141,7 @@ struct VetoAnswer: Equatable, Sendable {
 
     /// A number or a name the text does not have is an invention. A sentence that denies the question may repeat its words.
     private static func holds(_ sentence: String, question: String, stated: Set<String>, known: Set<String>?) -> Bool {
-        let denies = MiniBoxKnowledgeSearch.fold(sentence).contains(/\bnao\b/)
+        let denies = MiniBoxKnowledgeSearch.fold(sentence).contains(/\bnao\b/) || InterfaceLanguage.current == .english && sentence.lowercased().contains(/\bnot\b|n['’]t\b/)
         let asked = denies ? PresentationNumber.stated(in: question) : []
         guard PresentationNumber.claimed(in: sentence).allSatisfy({ stated.contains($0) || asked.contains($0) }) else { return false }
         guard let known else { return true }
@@ -211,7 +214,7 @@ struct VetoAsker: Sendable {
     - Falar do mesmo assunto não é responder. Não deduza motivo, data, pessoa, valor nem consequência que não estejam escritos, e não complete com o que você sabe de fora.
     - Responda "sim" ou "não" só quando o material permite afirmar. Se a pergunta traz algo errado, corrija com o que o material diz.
     - Quando pedirem opinião ou recomendação, diga o que o material recomenda e quem recomenda.
-    """
+    """ + InterfaceLanguage.current.answerRule
 
     // MARK: Finding lines by rule
 
@@ -279,7 +282,7 @@ enum VetoSuggestions {
         var found = [deadline(lines), comparison(themes, source), waiting(themes), amount(themes, lines), cause(themes)].compactMap { $0 }
         for theme in themes where found.count < most && (1...60).contains(theme.title.count) && !found.contains(where: { shares($0, theme.title) }) {
             // An action raises "why", and a fact raises "what does it mean".
-            found.append([.tarefa, .decisao].contains(theme.nature) ? "Por que “\(plain(theme.title))”?" : "Pode explicar “\(plain(theme.title))”?")
+            found.append([.tarefa, .decisao].contains(theme.nature) ? L("Por que “\(plain(theme.title))”?") : L("Pode explicar “\(plain(theme.title))”?"))
         }
         return Array(found.prefix(most))
     }
@@ -294,8 +297,8 @@ enum VetoSuggestions {
     }
 
     private static func deadline(_ lines: [String]) -> String? {
-        if let limit = first("\\baté\\s+(?:o\\s+dia\\s+|a\\s+|dia\\s+)?(\(date))(?!\\p{L})", in: lines) { return "O que precisa acontecer até \(limit[1])?" }
-        if let day = first("\\b(\\d{1,2}º?\\s+de\\s+(?:\(months)))\\b", in: lines) { return "O que acontece em \(day[1])?" }
+        if let limit = first("\\baté\\s+(?:o\\s+dia\\s+|a\\s+|dia\\s+)?(\(date))(?!\\p{L})", in: lines) { return L("O que precisa acontecer até \(limit[1])?") }
+        if let day = first("\\b(\\d{1,2}º?\\s+de\\s+(?:\(months)))\\b", in: lines) { return L("O que acontece em \(day[1])?") }
         return nil
     }
 
@@ -306,14 +309,14 @@ enum VetoSuggestions {
             let rows = theme.rows.map(\.values).first { $0.count == 2 && $0.allSatisfy { !$0.contains(where: \.isNumber) } }
             for names in [theme.items.map(\.label), rows ?? []] where names.count == 2 && names[0] != names[1] {
                 guard names.allSatisfy({ (2...28).contains($0.count) && whole.localizedStandardContains($0) }) else { continue }
-                return "Qual é a diferença entre \(names[0]) e \(names[1])?"
+                return L("Qual é a diferença entre \(names[0]) e \(names[1])?")
             }
         }
         return nil
     }
 
     private static func waiting(_ themes: [PresentationTheme]) -> String? {
-        themes.lazy.filter { $0.nature == .tarefa }.flatMap(\.items).first { (2...28).contains($0.who.count) && !["você", "voce", "eu", "ia", "a ia"].contains($0.who.lowercased()) }.map { "O que \($0.who) está esperando?" }
+        themes.lazy.filter { $0.nature == .tarefa }.flatMap(\.items).first { (2...28).contains($0.who.count) && !["você", "voce", "eu", "ia", "a ia"].contains($0.who.lowercased()) }.map { L("O que \($0.who) está esperando?") }
     }
 
     /// The amount the reading put in front. When it is a result, the question is how the text gets to it.
@@ -325,11 +328,11 @@ enum VetoSuggestions {
         guard let line = lines.first(where: { Set(keys).isSubset(of: PresentationNumber.stated(in: $0)) }) else { return nil }
         // A result is written after the amounts it comes from.
         let before = line.range(of: value).map { line[..<$0.lowerBound].matches(of: /(?:R\$|US\$|€)\s?\d/).count } ?? 0
-        return before > 1 ? "Como o texto chega a \(value)?" : "\(value) se refere a quê?"
+        return before > 1 ? L("Como o texto chega a \(value)?") : L("\(value) se refere a quê?")
     }
 
     private static func cause(_ themes: [PresentationTheme]) -> String? {
-        themes.first { $0.nature == .causa && !$0.title.isEmpty }.map { "O que explica “\(plain($0.title))”?" }
+        themes.first { $0.nature == .causa && !$0.title.isEmpty }.map { L("O que explica “\(plain($0.title))”?") }
     }
 
     private static func plain(_ title: String) -> String { title.trimmingCharacters(in: CharacterSet(charactersIn: " .!?:“”\"")) }
@@ -362,13 +365,13 @@ struct VetoTurn: Identifiable, Equatable, Sendable {
     var said: String {
         if case .failed(let reason) = state { return reason }
         switch answer.outcome {
-        case .absent: return (isPartial ? "Não achei isso nas partes mais próximas da pergunta." : VetoTurn.absent) + (answer.text.isEmpty ? "" : " " + answer.text)
+        case .absent: return (isPartial ? L("Não achei isso nas partes mais próximas da pergunta.") : VetoTurn.absent) + (answer.text.isEmpty ? "" : " " + answer.text)
         case .unproven: return VetoTurn.unproven
         case .said: return answer.text
         }
     }
-    static let absent = "O texto não diz isso."
-    static let unproven = "Não consegui confirmar a resposta no texto."
+    static let absent = L("O texto não diz isso.")
+    static let unproven = L("Não consegui confirmar a resposta no texto.")
 }
 
 @MainActor @Observable
@@ -549,7 +552,7 @@ extension PresentationStageModel {
     /// The answer with the words that prove it.
     func copied(_ turn: VetoTurn) -> String {
         let quote = source?.excerpt(turn.answer.lines) ?? ""
-        return turn.said + (quote.isEmpty ? "" : "\n\nNo original:\n" + quote)
+        return turn.said + (quote.isEmpty ? "" : L("\n\nNo original:\n") + quote)
     }
 
     /// Nil when the key is not about asking, so the reading takes it. False lets the field have it.
@@ -570,7 +573,7 @@ extension PresentationStageModel {
         if held == .command, event.charactersIgnoringModifiers == "c" {
             if let field, field.selectedRange().length > 0 { return false }
             guard let turn = asking.answered else { return field == nil ? nil : false }
-            take(copied(turn), "Resposta copiada")
+            take(copied(turn), L("Resposta copiada"))
             return true
         }
         if [36, 76].contains(event.keyCode), held.isEmpty || held == .command {

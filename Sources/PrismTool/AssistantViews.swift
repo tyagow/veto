@@ -17,8 +17,8 @@ struct AssistantWelcome: View {
             VStack(spacing: metrics.space(8)) {
                 Image(systemName: MiniBoxChatContext.Kind.assistant.symbol).font(metrics.iconFont(26, weight: .regular))
                     .foregroundStyle(Calm.accentInk.color).accessibilityHidden(true)
-                Text("Fale comigo").font(metrics.font(Calm.heading, weight: Calm.emphasis)).accessibilityAddTraits(.isHeader)
-                Text("Leio o Radar, as reuniões, os agentes e as conversas a cada pergunta. Só uma IA privada responde.")
+                Text(L("Fale comigo")).font(metrics.font(Calm.heading, weight: Calm.emphasis)).accessibilityAddTraits(.isHeader)
+                Text(L("Leio o Radar, as reuniões, os agentes e as conversas a cada pergunta. Só uma IA privada responde."))
                     .foregroundStyle(Calm.secondary.color).multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
             }
             VStack(spacing: metrics.space(6)) {
@@ -34,7 +34,7 @@ struct AssistantWelcome: View {
             }
             .frame(maxWidth: 380 * metrics.text)
             Button(action: showMemory) {
-                Label(memory.facts.isEmpty && memory.profilePaths.isEmpty ? "Conte quem você é" : "O que sei sobre você", systemImage: "person.text.rectangle")
+                Label(memory.facts.isEmpty && memory.profilePaths.isEmpty ? L("Conte quem você é") : L("O que sei sobre você"), systemImage: "person.text.rectangle")
                     .padding(.horizontal, metrics.space(8))
             }
             .buttonStyle(CalmChatButton()).font(metrics.font(Calm.caption)).foregroundStyle(Calm.accentInk.color)
@@ -53,13 +53,13 @@ struct AssistantProposal: View {
         HStack(spacing: metrics.space(10)) {
             Image(systemName: "person.text.rectangle").foregroundStyle(Calm.accentInk.color).accessibilityHidden(true)
             VStack(alignment: .leading, spacing: metrics.space(2)) {
-                Text("Guardar sobre você?").foregroundStyle(Calm.tertiary.color)
+                Text(L("Guardar sobre você?")).foregroundStyle(Calm.tertiary.color)
                 Text(fact).font(metrics.font(Calm.body)).foregroundStyle(Calm.primary.color).fixedSize(horizontal: false, vertical: true)
             }
             Spacer(minLength: metrics.space(8))
-            Button { memory.answerProposal(keep: false) } label: { Text("Não").padding(.horizontal, metrics.space(10)) }
+            Button { memory.answerProposal(keep: false) } label: { Text(L("Não")).padding(.horizontal, metrics.space(10)) }
             Button { memory.answerProposal(keep: true) } label: {
-                Text("Guardar").font(metrics.font(Calm.caption, weight: Calm.emphasis)).foregroundStyle(Calm.accentInk.color).padding(.horizontal, metrics.space(10))
+                Text(L("Guardar")).font(metrics.font(Calm.caption, weight: Calm.emphasis)).foregroundStyle(Calm.accentInk.color).padding(.horizontal, metrics.space(10))
             }
         }
         .font(metrics.font(Calm.caption)).buttonStyle(CalmChatButton())
@@ -79,20 +79,20 @@ struct AssistantMemoryPanel: View {
     var body: some View {
         VStack(alignment: .leading, spacing: metrics.space(14)) {
             VStack(alignment: .leading, spacing: metrics.space(3)) {
-                Text("O que sei sobre você").font(metrics.font(Calm.title, weight: Calm.emphasis)).accessibilityAddTraits(.isHeader)
-                Text("Fica só neste Mac. Só a IA privada lê.").font(metrics.font(Calm.caption)).foregroundStyle(Calm.tertiary.color)
+                Text(L("O que sei sobre você")).font(metrics.font(Calm.title, weight: Calm.emphasis)).accessibilityAddTraits(.isHeader)
+                Text(L("Fica só neste Mac. Só a IA privada lê.")).font(metrics.font(Calm.caption)).foregroundStyle(Calm.tertiary.color)
             }
             HStack(spacing: metrics.space(8)) {
-                TextField("", text: $draft, prompt: Text("Escreva um fato sobre você").foregroundColor(Calm.tertiary.color))
-                    .textFieldStyle(.plain).onSubmit(add).accessibilityLabel("Escreva um fato sobre você")
+                TextField("", text: $draft, prompt: Text(L("Escreva um fato sobre você")).foregroundColor(Calm.tertiary.color))
+                    .textFieldStyle(.plain).onSubmit(add).accessibilityLabel(L("Escreva um fato sobre você"))
                 Button(action: add) { Image(systemName: "plus").frame(width: metrics.controlHeight(28)) }
-                    .disabled(draft.trimmingCharacters(in: .whitespaces).count < 4).miniBoxIconLabel(name: "Guardar este fato")
+                    .disabled(draft.trimmingCharacters(in: .whitespaces).count < 4).miniBoxIconLabel(name: L("Guardar este fato"))
             }
             .padding(.leading, metrics.space(10)).frame(minHeight: metrics.controlHeight(34))
             .background(Calm.surface.color, in: RoundedRectangle(cornerRadius: Calm.rowRadius))
             .overlay(RoundedRectangle(cornerRadius: Calm.rowRadius).strokeBorder(Calm.hairline.color))
             if memory.facts.isEmpty {
-                Text("Nada guardado. Escreva aqui em cima, ou diga na conversa: “lembre que prefiro reuniões à tarde”.")
+                Text(L("Nada guardado. Escreva aqui em cima, ou diga na conversa: “lembre que prefiro reuniões à tarde”."))
                     .font(metrics.font(Calm.caption)).foregroundStyle(Calm.secondary.color).fixedSize(horizontal: false, vertical: true)
             } else if memory.facts.count > 6 {
                 ScrollView { factRows }.frame(height: 260 * metrics.text)
@@ -101,12 +101,12 @@ struct AssistantMemoryPanel: View {
             }
             Rectangle().fill(Calm.hairline.color).frame(height: 1)
             VStack(alignment: .leading, spacing: metrics.space(4)) {
-                Text("Arquivos do seu perfil").font(metrics.font(Calm.caption, weight: Calm.emphasis)).foregroundStyle(Calm.secondary.color)
+                Text(L("Arquivos do seu perfil")).font(metrics.font(Calm.caption, weight: Calm.emphasis)).foregroundStyle(Calm.secondary.color)
                 ForEach(memory.profilePaths, id: \.self) { path in
-                    row(URL(fileURLWithPath: path).lastPathComponent, symbol: "doc.text", remove: "Parar de ler este arquivo") { memory.removeProfile(path) }
+                    row(URL(fileURLWithPath: path).lastPathComponent, symbol: "doc.text", remove: L("Parar de ler este arquivo")) { memory.removeProfile(path) }
                         .miniBoxTooltip(path)
                 }
-                Button(action: choose) { Label("Escolher arquivo de texto…", systemImage: "folder").padding(.trailing, metrics.space(8)) }
+                Button(action: choose) { Label(L("Escolher arquivo de texto…"), systemImage: "folder").padding(.trailing, metrics.space(8)) }
                     .font(metrics.font(Calm.caption)).foregroundStyle(Calm.accentInk.color)
             }
         }
@@ -118,7 +118,7 @@ struct AssistantMemoryPanel: View {
     private var factRows: some View {
         VStack(alignment: .leading, spacing: metrics.space(2)) {
             ForEach(memory.facts) { fact in
-                row(fact.text, symbol: "person.text.rectangle", remove: "Esquecer este fato") { memory.forget(fact.id) }
+                row(fact.text, symbol: "person.text.rectangle", remove: L("Esquecer este fato")) { memory.forget(fact.id) }
             }
         }
     }
@@ -140,8 +140,8 @@ struct AssistantMemoryPanel: View {
         let panel = NSOpenPanel()
         panel.allowedContentTypes = [.plainText, UTType(filenameExtension: "md") ?? .plainText]
         panel.allowsMultipleSelection = true
-        panel.message = "O assistente lê estes arquivos a cada pergunta."
-        panel.prompt = "Usar"
+        panel.message = L("O assistente lê estes arquivos a cada pergunta.")
+        panel.prompt = L("Usar")
         if panel.runModal() == .OK { memory.addProfile(panel.urls) }
     }
 }

@@ -1,4 +1,5 @@
 import Foundation
+import MiniBoxCore
 
 // What the reader is told, one sentence at a time, and which day a date is. Pure data: nothing here draws.
 
@@ -109,10 +110,10 @@ extension PresentationItem {
     /// The deadline and who waits. Both are facts of the source, or they are not there.
     var facts: [(name: String, value: String)] {
         var due = value
-        for word in ["até o dia ", "até ", "dia "] where due.lowercased().hasPrefix(word) { due = String(due.dropFirst(word.count)); break }
+        for word in ["até o dia ", "até ", "dia "] + (InterfaceLanguage.current == .english ? ["until ", "by "] : []) where due.lowercased().hasPrefix(word) { due = String(due.dropFirst(word.count)); break }
         // "Envie o resumo ao Caio" already says who waits.
         let name = who.split(separator: " ").last.map(String.init) ?? "", isSaid = !name.isEmpty && said.localizedCaseInsensitiveContains(name)
-        return [("Até", due), ("Para", isSaid ? "" : who)].filter { !$0.1.isEmpty }
+        return [(L("Até"), due), (L("Para", use: "waiting"), isSaid ? "" : who)].filter { !$0.1.isEmpty }
     }
 
     /// A task said whole, for the voice: the reason, what to do, and until when.
@@ -138,7 +139,9 @@ enum PresentationDate {
     private static let months = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"]
     private static let others = ["feb": 2, "apr": 4, "may": 5, "aug": 8, "sep": 9, "oct": 10, "dec": 12]
 
-    static func name(_ month: Int) -> String { months[(month - 1 + 12) % 12] }
+    private static let shown = InterfaceLanguage.current == .english ? ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"] : months
+
+    static func name(_ month: Int) -> String { shown[(month - 1 + 12) % 12] }
 
     static func parts(_ text: String) -> Parts? {
         let folded = text.folding(options: [.diacriticInsensitive, .caseInsensitive], locale: nil).lowercased()

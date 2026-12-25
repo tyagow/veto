@@ -11,10 +11,10 @@ public enum RefineCategory: String, CaseIterable, Codable, Identifiable, Sendabl
 
     public var title: String {
         switch self {
-        case .communication: return "Comunicação"
+        case .communication: return L("Comunicação")
         case .prompts: return "Prompts"
-        case .writing: return "Escrita"
-        case .custom: return "Meus templates"
+        case .writing: return L("Escrita")
+        case .custom: return L("Meus templates")
         }
     }
 
@@ -37,17 +37,17 @@ public enum RefineEnginePreference: String, CaseIterable, Codable, Identifiable,
 
     public var title: String {
         switch self {
-        case .auto: return "Automático (a sua ordem)"
-        case .fastLocal: return "Só neste Mac"
-        case .deepM5: return "A primeira da sua ordem"
+        case .auto: return L("Automático (a sua ordem)")
+        case .fastLocal: return L("Só neste Mac")
+        case .deepM5: return L("A primeira da sua ordem")
         }
     }
 
     public var shortLabel: String {
         switch self {
-        case .auto: return "Automático"
-        case .fastLocal: return "Neste Mac"
-        case .deepM5: return "Automático"
+        case .auto: return L("Automático")
+        case .fastLocal: return L("Neste Mac")
+        case .deepM5: return L("Automático")
         }
     }
 }
@@ -60,8 +60,8 @@ public enum RefineDeliveryAction: String, CaseIterable, Codable, Identifiable, S
 
     public var title: String {
         switch self {
-        case .replaceOrCopy: return "Substituir seleção (ou copiar)"
-        case .copyOnly: return "Só copiar pro clipboard"
+        case .replaceOrCopy: return L("Substituir seleção (ou copiar)")
+        case .copyOnly: return L("Só copiar pro clipboard")
         }
     }
 }
@@ -110,8 +110,8 @@ public struct RefineTemplate: Identifiable, Codable, Equatable, Hashable, Sendab
     public static let builtIns: [RefineTemplate] = [
         RefineTemplate(
             id: "builtin-clear-message",
-            name: "Mensagem clara",
-            tagline: "Diretriz principal no topo, sem ruído e tom humano",
+            name: L("Mensagem clara"),
+            tagline: L("Diretriz principal no topo, sem ruído e tom humano"),
             symbolName: "bubble.left.and.text.bubble.right",
             category: .communication,
             systemPrompt: """
@@ -132,7 +132,7 @@ public struct RefineTemplate: Identifiable, Codable, Equatable, Hashable, Sendab
         RefineTemplate(
             id: "builtin-game-design-prompt",
             name: "Prompt · Game Design",
-            tagline: "Core loop, game feel/juice, mecânicas, estados e HUD",
+            tagline: L("Core loop, game feel/juice, mecânicas, estados e HUD"),
             symbolName: "gamecontroller.fill",
             category: .prompts,
             systemPrompt: """
@@ -152,7 +152,7 @@ public struct RefineTemplate: Identifiable, Codable, Equatable, Hashable, Sendab
         RefineTemplate(
             id: "builtin-software-architecture-prompt",
             name: "Prompt · Software",
-            tagline: "Spec técnica com contratos, fluxo, edge cases e aceite",
+            tagline: L("Spec técnica com contratos, fluxo, edge cases e aceite"),
             symbolName: "square.stack.3d.up.fill",
             category: .prompts,
             systemPrompt: """
@@ -172,7 +172,7 @@ public struct RefineTemplate: Identifiable, Codable, Equatable, Hashable, Sendab
         RefineTemplate(
             id: "builtin-god-mode-prompt",
             name: "Prompt · God-Mode",
-            tagline: "Máxima ambição, anti-genérico, nível Staff/Principal",
+            tagline: L("Máxima ambição, anti-genérico, nível Staff/Principal"),
             symbolName: "flame.fill",
             category: .prompts,
             systemPrompt: """
@@ -191,8 +191,8 @@ public struct RefineTemplate: Identifiable, Codable, Equatable, Hashable, Sendab
         ),
         RefineTemplate(
             id: "builtin-polish-sentence",
-            name: "Polir frase",
-            tagline: "Mantém sua voz exata, só limpa, encurta e afia",
+            name: L("Polir frase"),
+            tagline: L("Mantém sua voz exata, só limpa, encurta e afia"),
             symbolName: "wand.and.stars",
             category: .writing,
             systemPrompt: """
@@ -211,8 +211,8 @@ public struct RefineTemplate: Identifiable, Codable, Equatable, Hashable, Sendab
         ),
         RefineTemplate(
             id: "builtin-structured-prompt",
-            name: "Prompt · Geral Pro",
-            tagline: "Papel, contexto, tarefa, restrições e formato de saída",
+            name: L("Prompt · Geral Pro"),
+            tagline: L("Papel, contexto, tarefa, restrições e formato de saída"),
             symbolName: "sparkles",
             category: .prompts,
             systemPrompt: """

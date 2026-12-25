@@ -62,19 +62,19 @@ public struct ImageStudioPreset: Identifiable, Equatable, Sendable {
         .init(id: "cinema", title: "Cinema Soul", symbol: "film",
               prompt: "Transforme em um still cinematográfico: luz de cinema, contraste suave, grão fino de película, cores ricas e profundidade de campo natural. Preserve a composição e as pessoas.",
               target: .image),
-        .init(id: "scene", title: "Trocar cenário", symbol: "photo.on.rectangle.angled",
+        .init(id: "scene", title: L("Trocar cenário"), symbol: "photo.on.rectangle.angled",
               prompt: "Troque o cenário de fundo por um ambiente novo e coerente com a luz do objeto principal. Mantenha o objeto principal intacto.",
               target: .image),
-        .init(id: "background", title: "Remover fundo", symbol: "person.crop.rectangle",
+        .init(id: "background", title: L("Remover fundo"), symbol: "person.crop.rectangle",
               prompt: "Remova o fundo por completo e deixe só o objeto principal sobre fundo branco liso, com bordas limpas.",
               target: .image),
         .init(id: "mockup", title: "Mockup 3D", symbol: "cube.transparent",
               prompt: "Coloque esta imagem como tela de um mockup 3D realista (notebook ou celular) em uma mesa de estúdio com luz suave.",
               target: .image),
-        .init(id: "html", title: "Redesenhar UI (HTML)", symbol: "chevron.left.forwardslash.chevron.right",
+        .init(id: "html", title: L("Redesenhar UI (HTML)"), symbol: "chevron.left.forwardslash.chevron.right",
               prompt: "Redesenhe a interface desta imagem como uma página HTML única e completa: CSS embutido, layout responsivo, tipografia limpa e tema escuro. Responda com um único bloco ```html.",
               target: .chatHTML),
-        .init(id: "light", title: "Luz & nitidez", symbol: "sun.max",
+        .init(id: "light", title: L("Luz & nitidez"), symbol: "sun.max",
               prompt: "Melhore luz, exposição e nitidez: recupere detalhes nas sombras, equilibre o branco e aumente a definição sem artefatos.",
               target: .image)
     ]
@@ -138,7 +138,7 @@ public enum ImageStudioLens: String, CaseIterable, Identifiable, Sendable {
         case .auto: "Auto"
         case .wide35: "35mm"
         case .normal50: "50mm"
-        case .anamorphic85: "85mm Anamórfica"
+        case .anamorphic85: L("85mm Anamórfica")
         }
     }
 
@@ -164,7 +164,7 @@ public enum ImageStudioLight: String, CaseIterable, Identifiable, Sendable {
         case .natural: "Natural"
         case .goldenRim: "Golden Rim"
         case .studioSoftbox: "Studio Softbox"
-        case .neonRain: "Neon Chuva"
+        case .neonRain: L("Neon Chuva")
         }
     }
 
@@ -206,7 +206,7 @@ public final class ChatImageStudioState {
             if clamped != splitPosition { splitPosition = clamped }
         }
     }
-    public private(set) var sourceLabel = "Imagem"
+    public private(set) var sourceLabel = L("Imagem")
     /// 1 = fit. The canvas multiplies its fitted size by this value.
     public var zoom: CGFloat = 1
 
@@ -411,7 +411,7 @@ public final class ChatImageStudioState {
         guard let result, !result.isError,
               let rows = MiniBoxMCPRegistry.decodeArguments(result.text)["screenshots"] as? [[String: Any]],
               let path = rows.first?["path"] as? String else {
-            lastError = "Nenhuma captura salva. Use ⌘⇧X ou escolha uma imagem."
+            lastError = L("Nenhuma captura salva. Use ⌘⇧X ou escolha uma imagem.")
             return
         }
         openImage(at: URL(fileURLWithPath: path))
@@ -426,7 +426,7 @@ public final class ChatImageStudioState {
         }
         guard let image = NSImage(contentsOf: url), let data = image.tiffRepresentation,
               let bitmap = NSBitmapImageRep(data: data), let png = bitmap.representation(using: .png, properties: [:]) else {
-            lastError = "Não foi possível abrir essa imagem."
+            lastError = L("Não foi possível abrir essa imagem.")
             return
         }
         load(imageData: png, sourceLabel: url.lastPathComponent)
@@ -632,7 +632,7 @@ public final class ChatImageStudioState {
     @discardableResult
     public func importImageData(_ data: Data, name: String?) -> ImageStudioLibraryItem? {
         guard let library else {
-            load(imageData: data, sourceLabel: name ?? "Imagem")
+            load(imageData: data, sourceLabel: name ?? L("Imagem"))
             return nil
         }
         do {
@@ -665,7 +665,7 @@ public final class ChatImageStudioState {
         let data = base.imageData
         let result = await Task.detached(priority: .userInitiated) { ImageStudioImageOps.apply(edit, to: data) }.value
         guard let result else {
-            lastError = "Não consegui editar essa imagem."
+            lastError = L("Não consegui editar essa imagem.")
             return nil
         }
         // The user may have opened another picture meanwhile; then the edit goes to the library only.
@@ -709,9 +709,9 @@ public final class ChatImageStudioState {
             lastReceipt = receipt
             if NSApp != nil {
                 let count = receipt.entries.count
-                ToastHUD.shared.show(title: count == 1 ? "Imagem no Lixo" : "\(count) imagens no Lixo",
+                ToastHUD.shared.show(title: count == 1 ? L("Imagem no Lixo") : L("\(count) imagens no Lixo"),
                                      subtitle: receipt.entries.first?.item.title, symbolName: "trash.fill",
-                                     accent: StudioDusk.danger, duration: 6, actionTitle: "Desfazer") { [weak self] in
+                                     accent: StudioDusk.danger, duration: 6, actionTitle: L("Desfazer")) { [weak self] in
                     self?.undoDelete(receipt)
                 }
             }
@@ -934,7 +934,7 @@ public final class ChatImageStudioState {
         isGenerating = true
         lastError = nil
         providerNeedingKey = nil
-        progressMessage = "Enviando para \(model.provider.shortName)…"
+        progressMessage = L("Enviando para \(model.provider.shortName)…")
         let runner = self.runner
         let profile = session?.resolvedExecutionProfile(for: .quickSummary) ?? PrismConfigStore.shared.routing.summary
 
@@ -980,8 +980,8 @@ public final class ChatImageStudioState {
                                           provider: model.provider.rawValue, parentID: parent?.id, lineageID: parent?.lineageID,
                                           origin: parent == nil ? .generated : .edited) else { return }
         if NSApp != nil {
-            ToastHUD.shared.show(title: "\(item.label) pronta na Biblioteca", subtitle: item.title, symbolName: "photo.on.rectangle.angled",
-                                 accent: StudioDusk.accent, duration: 6, actionTitle: "Abrir") { [weak self] in self?.open(item) }
+            ToastHUD.shared.show(title: L("\(item.label) pronta na Biblioteca"), subtitle: item.title, symbolName: "photo.on.rectangle.angled",
+                                 accent: StudioDusk.accent, duration: 6, actionTitle: L("Abrir")) { [weak self] in self?.open(item) }
         }
     }
 
@@ -1031,7 +1031,7 @@ public final class ChatImageStudioState {
         pasteboard.clearContents()
         let ok = pasteboard.writeObjects([image])
         if ok, NSApp != nil {
-            ToastHUD.shared.show(title: "Imagem copiada", subtitle: version.label, symbolName: "doc.on.clipboard.fill",
+            ToastHUD.shared.show(title: L("Imagem copiada"), subtitle: version.label, symbolName: "doc.on.clipboard.fill",
                                  accent: MiniBoxTheme.signalGreen)
         }
         return ok
@@ -1050,19 +1050,19 @@ public final class ChatImageStudioState {
         } else { return nil }
         let formatter = DateFormatter()
         formatter.dateFormat = "yyyy-MM-dd 'at' HH.mm.ss"
-        let name = "Estudio \(formatter.string(from: version.createdAt)) \(version.label).png"
+        let name = L("Estudio \(formatter.string(from: version.createdAt)) \(version.label).png")
         do {
             try FileManager.default.createDirectory(at: saveFolder, withIntermediateDirectories: true)
             let url = saveFolder.appendingPathComponent(name)
             try ImageStudioLibrary.atomicWrite(data, to: url)
             if let item = persist(version) { library?.markSaved(item.id) }
             if NSApp != nil {
-                ToastHUD.shared.show(title: "PNG salvo", subtitle: url.lastPathComponent, symbolName: "square.and.arrow.down.fill",
+                ToastHUD.shared.show(title: L("PNG salvo"), subtitle: url.lastPathComponent, symbolName: "square.and.arrow.down.fill",
                                      accent: MiniBoxTheme.signalGreen)
             }
             return url
         } catch {
-            lastError = "Não consegui salvar: \(error.localizedDescription)"
+            lastError = L("Não consegui salvar: \(error.localizedDescription)")
             return nil
         }
     }
@@ -1089,9 +1089,9 @@ public final class ChatImageStudioState {
             }
         }
         if let first = urls.first, NSApp != nil {
-            ToastHUD.shared.show(title: urls.count == 1 ? "\(exportFormat.title) salvo" : "\(urls.count) imagens salvas",
+            ToastHUD.shared.show(title: urls.count == 1 ? L("\(exportFormat.title) salvo") : L("\(urls.count) imagens salvas"),
                                  subtitle: first.lastPathComponent, symbolName: "square.and.arrow.down.fill",
-                                 accent: MiniBoxTheme.signalGreen, duration: 5, actionTitle: "Mostrar") {
+                                 accent: MiniBoxTheme.signalGreen, duration: 5, actionTitle: L("Mostrar")) {
                 NSWorkspace.shared.activateFileViewerSelecting(urls)
             }
         }
@@ -1108,13 +1108,13 @@ public final class ChatImageStudioState {
         guard let version = selectedVersion else { return nil }
         let size = Self.pixelSize(of: version.imageData) ?? .zero
         return MiniBoxEntity.image(pngData: version.imageData, pixelWidth: Int(size.width), pixelHeight: Int(size.height),
-                                   title: title, sourceAppID: "prism", sourceName: "Estúdio de Imagem")
+                                   title: title, sourceAppID: "prism", sourceName: L("Estúdio de Imagem"))
     }
 
     /// Pins the selected version on screen through SnapShot's action. Falls back to saving a PNG.
     @discardableResult
     public func pinCurrentToScreen() -> Bool {
-        guard let entity = entity(title: selectedVersion?.label ?? "Estúdio") else { return false }
+        guard let entity = entity(title: selectedVersion?.label ?? L("Estúdio")) else { return false }
         if MiniBoxHandoff.shared.dispatch(entity: entity, toActionID: Self.pinActionID) { return true }
         return saveCurrentPNG() != nil
     }
@@ -1125,10 +1125,10 @@ public final class ChatImageStudioState {
     @discardableResult
     public func sendCurrentToRadar() -> Bool {
         guard let version = selectedVersion,
-              let entity = entity(title: "Estúdio de Imagem: \(version.label)") else { return false }
+              let entity = entity(title: L("Estúdio de Imagem: \(version.label)")) else { return false }
         let ok = MiniBoxHandoff.shared.broadcastToTicker(entity)
         if NSApp != nil {
-            ToastHUD.shared.show(title: ok ? "No Radar" : "O Radar está desligado", subtitle: ok ? version.label : "Ligue em Ajustes",
+            ToastHUD.shared.show(title: ok ? L("No Radar") : L("O Radar está desligado"), subtitle: ok ? version.label : L("Ligue em Ajustes"),
                                  symbolName: ok ? "dot.radiowaves.left.and.right" : "exclamationmark.triangle.fill",
                                  accent: ok ? MiniBoxTheme.signalGreen : MiniBoxTheme.signalAmber)
         }
@@ -1370,7 +1370,7 @@ struct ChatImageStudioView: View {
                 liveSidebarWidth = nil
             })
             .onTapGesture(count: 2) { state.sidebarWidth = ImageStudioSidebarMetrics.defaultWidth }
-            .accessibilityLabel("Largura da biblioteca")
+            .accessibilityLabel(L("Largura da biblioteca"))
     }
 
     // MARK: Canvas
@@ -1408,7 +1408,7 @@ struct ChatImageStudioView: View {
             if isDropTargeted {
                 RoundedRectangle(cornerRadius: StudioDusk.panelRadius, style: .continuous)
                     .strokeBorder(StudioDusk.accent, style: StrokeStyle(lineWidth: 2, dash: [8, 6]))
-                    .overlay(Label("Soltar para importar", systemImage: "square.and.arrow.down")
+                    .overlay(Label(L("Soltar para importar"), systemImage: "square.and.arrow.down")
                         .font(metrics.font(14, weight: .semibold)).foregroundStyle(StudioDusk.ink)
                         .padding(.horizontal, 16).frame(height: 38).studioGlass(Capsule(style: .circular)))
                     .frame(width: layout.heroArea.width, height: layout.heroArea.height)
@@ -1494,7 +1494,7 @@ struct ChatImageStudioView: View {
         let headerStatus = headerStatus(inspectorShows: layout.inspector != nil)
         return HStack(spacing: 10) {
             if state.library != nil, !chatIsColumn {
-                StudioToolButton(symbol: "sidebar.left", name: state.isSidebarCollapsed ? "Mostrar a biblioteca" : "Esconder a biblioteca", shortcut: "⌃⌘B",
+                StudioToolButton(symbol: "sidebar.left", name: state.isSidebarCollapsed ? L("Mostrar a biblioteca") : L("Esconder a biblioteca"), shortcut: "⌃⌘B",
                                  tooltipSide: .bottom, isOn: !state.isSidebarCollapsed) {
                     withAnimation(StudioDusk.spring(reduceMotion, response: 0.38)) { state.isSidebarCollapsed.toggle() }
                 }
@@ -1513,14 +1513,14 @@ struct ChatImageStudioView: View {
                 if let status = headerStatus {
                     statusView(status)
                 } else {
-                    Text("Estúdio").font(metrics.font(17, weight: .semibold)).foregroundStyle(StudioDusk.ink)
+                    Text(L("Estúdio")).font(metrics.font(17, weight: .semibold)).foregroundStyle(StudioDusk.ink)
                 }
                 Spacer(minLength: 8)
             }
             if state.cropRect == nil, state.selectedVersion != nil {
                 StudioToolButton(symbol: "sidebar.right",
-                                 name: frame.inspectorBlocked ? "Painel: a janela está estreita demais" :
-                                     state.pro.isInspectorOpen ? "Esconder o painel" : "Mostrar o painel",
+                                 name: frame.inspectorBlocked ? L("Painel: a janela está estreita demais") :
+                                     state.pro.isInspectorOpen ? L("Esconder o painel") : L("Mostrar o painel"),
                                  tooltipSide: .bottom, isOn: state.pro.isInspectorOpen && !frame.inspectorBlocked) {
                     withAnimation(StudioDusk.motion(reduceMotion)) {
                         // No room for the open panel: the click makes the room (the chat folds to its bar) instead of closing it.
@@ -1530,11 +1530,11 @@ struct ChatImageStudioView: View {
             }
             if state.cropRect == nil {
                 StudioToolButton(symbol: "bubble.left.and.text.bubble.right",
-                                 name: state.isChatDrawerOpen && drawer != nil ? "Fechar a conversa" : "Abrir a conversa", shortcut: "⌃⌘C",
+                                 name: state.isChatDrawerOpen && drawer != nil ? L("Fechar a conversa") : L("Abrir a conversa"), shortcut: "⌃⌘C",
                                  tooltipSide: .bottom, isOn: drawer != nil && state.isChatDrawerOpen, action: toggleChat)
                     .keyboardShortcut("c", modifiers: [.command, .control])
                 if drawer != nil {
-                    StudioToolButton(symbol: "xmark", name: "Fechar o Estúdio", tooltipSide: .bottom, action: onClose)
+                    StudioToolButton(symbol: "xmark", name: L("Fechar o Estúdio"), tooltipSide: .bottom, action: onClose)
                 }
             }
         }
@@ -1564,13 +1564,13 @@ struct ChatImageStudioView: View {
         return HStack(spacing: 10) {
             VStack(alignment: .leading, spacing: 2) {
                 if isRenaming {
-                    TextField("", text: $renameText, prompt: Text("Nome da imagem").foregroundColor(StudioDusk.faint))
+                    TextField("", text: $renameText, prompt: Text(L("Nome da imagem")).foregroundColor(StudioDusk.faint))
                         .textFieldStyle(.plain).font(metrics.font(14, weight: .semibold)).foregroundStyle(StudioDusk.ink)
                         .focused($renameFocused)
                         .onSubmit(commitRename)
                         .onExitCommand { isRenaming = false }
                         .frame(minWidth: 160)
-                        .accessibilityLabel("Nome da imagem")
+                        .accessibilityLabel(L("Nome da imagem"))
                 } else {
                     Text(state.selectedTitle).font(metrics.font(14, weight: .semibold)).foregroundStyle(StudioDusk.ink).lineLimit(1)
                 }
@@ -1578,19 +1578,19 @@ struct ChatImageStudioView: View {
             }
             if state.isSelectedFavorite {
                 Image(systemName: "star.fill").font(.system(size: 11, weight: .bold)).foregroundStyle(StudioDusk.star)
-                    .accessibilityLabel("Favorita")
+                    .accessibilityLabel(L("Favorita"))
             }
         }
         .padding(.horizontal, 14).frame(height: 48)
         .studioGlass(RoundedRectangle(cornerRadius: 16, style: .continuous))
         .contentShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
         .onTapGesture { if !isRenaming { startRename() } }
-        .miniBoxTooltip((state.isSelectedFavorite ? "Favorita · " : "") + (isRenaming ? "Enter salva, Esc cancela" : "Clique para renomear"), edge: .bottom)
+        .miniBoxTooltip((state.isSelectedFavorite ? L("Favorita · ") : "") + (isRenaming ? L("Enter salva, Esc cancela") : L("Clique para renomear")), edge: .bottom)
         .layoutPriority(-1)
     }
 
     static func engineName(_ version: ImageStudioVersion) -> String? {
-        if version.modelDisplayName == ImageStudioVersion.localModelName { return "Estúdio" }
+        if version.modelDisplayName == ImageStudioVersion.localModelName { return L("Estúdio") }
         guard version.provider != nil || !version.isOriginal else { return nil }
         let model = MiniBoxImageModel.catalog.first { $0.displayName == version.modelDisplayName }
         return model.map(ImageStudioCatalog.dialName) ?? version.modelDisplayName
@@ -1599,10 +1599,10 @@ struct ChatImageStudioView: View {
     /// Undo and redo. ⌘Z and ⇧⌘Z come through the key catcher, so a focused text field keeps its own undo.
     private var historyButtons: some View {
         HStack(spacing: 4) {
-            StudioToolButton(symbol: "arrow.uturn.backward", name: "Desfazer", shortcut: "⌘Z",
-                             disabledReason: state.pro.canUndo ? nil : "nada para desfazer", tooltipSide: .bottom) { state.undo() }
-            StudioToolButton(symbol: "arrow.uturn.forward", name: "Refazer", shortcut: "⇧⌘Z",
-                             disabledReason: state.pro.canRedo ? nil : "nada para refazer", tooltipSide: .bottom) { state.redo() }
+            StudioToolButton(symbol: "arrow.uturn.backward", name: L("Desfazer"), shortcut: "⌘Z",
+                             disabledReason: state.pro.canUndo ? nil : L("nada para desfazer"), tooltipSide: .bottom) { state.undo() }
+            StudioToolButton(symbol: "arrow.uturn.forward", name: L("Refazer"), shortcut: "⇧⌘Z",
+                             disabledReason: state.pro.canRedo ? nil : L("nada para refazer"), tooltipSide: .bottom) { state.redo() }
         }
     }
 
@@ -1621,10 +1621,10 @@ struct ChatImageStudioView: View {
     /// Zoom from the keyboard, whether or not the pill shows.
     private var zoomKeys: some View {
         ZStack {
-            Button("Aumentar") { state.zoomIn() }.keyboardShortcut("=", modifiers: .command)
-            Button("Aumentar ") { state.zoomIn() }.keyboardShortcut("+", modifiers: .command)
-            Button("Diminuir") { state.zoomOut() }.keyboardShortcut("-", modifiers: .command)
-            Button("Ajustar à tela") { state.zoomToFit() }.keyboardShortcut("0", modifiers: .command)
+            Button(L("Aumentar")) { state.zoomIn() }.keyboardShortcut("=", modifiers: .command)
+            Button(L("Aumentar ")) { state.zoomIn() }.keyboardShortcut("+", modifiers: .command)
+            Button(L("Diminuir")) { state.zoomOut() }.keyboardShortcut("-", modifiers: .command)
+            Button(L("Ajustar à tela")) { state.zoomToFit() }.keyboardShortcut("0", modifiers: .command)
         }
         .buttonStyle(.plain)
         .frame(width: 0, height: 0)
@@ -1635,14 +1635,14 @@ struct ChatImageStudioView: View {
     private var zoomPill: some View {
         HStack(spacing: 0) {
             Button { state.zoomOut() } label: { Image(systemName: "minus").frame(width: 30, height: 30).contentShape(Rectangle()) }
-                .miniBoxIconLabel(name: "Diminuir", shortcut: "⌘−", side: .bottom)
+                .miniBoxIconLabel(name: L("Diminuir"), shortcut: "⌘−", side: .bottom)
             Button { state.zoomToFit() } label: {
                 Text("\(Int((state.zoom * 100).rounded()))%").font(.system(size: 12.5, weight: .semibold, design: .rounded)).monospacedDigit()
                     .frame(minWidth: 44, minHeight: 30).contentShape(Rectangle())
             }
-            .miniBoxTooltip("Ajustar à tela", edge: .bottom)
+            .miniBoxTooltip(L("Ajustar à tela"), edge: .bottom)
             Button { state.zoomIn() } label: { Image(systemName: "plus").frame(width: 30, height: 30).contentShape(Rectangle()) }
-                .miniBoxIconLabel(name: "Aumentar", shortcut: "⌘=", side: .bottom)
+                .miniBoxIconLabel(name: L("Aumentar"), shortcut: "⌘=", side: .bottom)
         }
         .buttonStyle(.plain)
         .font(.system(size: 12.5, weight: .bold))
@@ -1676,14 +1676,14 @@ struct ChatImageStudioView: View {
         HStack(spacing: 10) {
             // A narrow canvas shows the aspects where the prompt bar was, so all seven stay in view.
             if compact {
-                Text("Recortar").font(metrics.font(15, weight: .semibold)).foregroundStyle(StudioDusk.ink).lineLimit(1)
+                Text(L("Recortar")).font(metrics.font(15, weight: .semibold)).foregroundStyle(StudioDusk.ink).lineLimit(1)
             } else {
                 cropAspects.layoutPriority(-1)
             }
             Spacer(minLength: 0)
             // A narrow canvas keeps all seven aspects in view: Cancelar and Aplicar become round icons.
             if compact {
-                StudioToolButton(symbol: "xmark", name: "Cancelar", shortcut: "Esc", tooltipSide: .bottom) {
+                StudioToolButton(symbol: "xmark", name: L("Cancelar"), shortcut: "Esc", tooltipSide: .bottom) {
                     withAnimation(StudioDusk.motion(reduceMotion)) { state.cancelCrop() }
                 }
                 .keyboardShortcut(.cancelAction)
@@ -1691,12 +1691,12 @@ struct ChatImageStudioView: View {
                     .buttonStyle(.miniBoxPrimary).controlSize(.large)
                     .keyboardShortcut(.defaultAction)
                     .disabled(state.isApplyingEdit)
-                    .miniBoxIconLabel(name: "Aplicar", shortcut: "Enter", side: .bottom)
+                    .miniBoxIconLabel(name: L("Aplicar"), shortcut: "Enter", side: .bottom)
             } else {
-                Button("Cancelar") { withAnimation(StudioDusk.motion(reduceMotion)) { state.cancelCrop() } }
+                Button(L("Cancelar")) { withAnimation(StudioDusk.motion(reduceMotion)) { state.cancelCrop() } }
                     .buttonStyle(.miniBoxSecondary).controlSize(.large)
                     .keyboardShortcut(.cancelAction)
-                Button("Aplicar") { applyCrop() }
+                Button(L("Aplicar")) { applyCrop() }
                     .buttonStyle(.miniBoxPrimary).controlSize(.large)
                     .keyboardShortcut(.defaultAction)
                     .disabled(state.isApplyingEdit)
@@ -1713,43 +1713,43 @@ struct ChatImageStudioView: View {
 
     private func toolRail(height: CGFloat) -> some View {
         let rail = VStack(spacing: 6) {
-            StudioToolButton(symbol: "crop", name: "Recortar", shortcut: "⌘K", isOn: state.cropRect != nil) {
+            StudioToolButton(symbol: "crop", name: L("Recortar"), shortcut: "⌘K", isOn: state.cropRect != nil) {
                 withAnimation(StudioDusk.motion(reduceMotion)) { state.selectTool(state.cropRect == nil ? .crop : .select) }
             }
             .keyboardShortcut("k", modifiers: [.command])
-            StudioToolButton(symbol: "rotate.right", name: "Girar 90°", shortcut: "⌘R") { run(.rotate(clockwise: true)) }
+            StudioToolButton(symbol: "rotate.right", name: L("Girar 90°"), shortcut: "⌘R") { run(.rotate(clockwise: true)) }
                 .keyboardShortcut("r", modifiers: [.command])
-            StudioToolButton(symbol: "arrow.left.and.right.righttriangle.left.righttriangle.right", name: "Espelhar",
+            StudioToolButton(symbol: "arrow.left.and.right.righttriangle.left.righttriangle.right", name: L("Espelhar"),
                              isOn: pop == .flip) { toggle(.flip) }
                 .popover(isPresented: popBinding(.flip), arrowEdge: .leading) { flipPopover }
-            StudioToolButton(symbol: "arrow.up.left.and.arrow.down.right", name: "Redimensionar", isOn: pop == .resize) {
+            StudioToolButton(symbol: "arrow.up.left.and.arrow.down.right", name: L("Redimensionar"), isOn: pop == .resize) {
                 resizeWidthText = state.selectedVersion.flatMap { ChatImageStudioState.pixelSize(of: $0.imageData) }
                     .map { String(Int($0.width)) } ?? ""
                 toggle(.resize)
             }
             .popover(isPresented: popBinding(.resize), arrowEdge: .leading) { resizePopover }
             StudioToolButton(symbol: state.isMaskBrushActive ? "paintbrush.pointed.fill" : "paintbrush.pointed",
-                             name: "Máscara: pinte a área que a IA muda", isOn: state.isMaskBrushActive, tint: StudioDusk.coral) {
+                             name: L("Máscara: pinte a área que a IA muda"), isOn: state.isMaskBrushActive, tint: StudioDusk.coral) {
                 withAnimation(StudioDusk.motion(reduceMotion)) {
                     state.cropRect = nil
                     state.selectTool(state.isMaskBrushActive ? .select : .brush)
                 }
             }
             railDivider
-            StudioToolButton(symbol: state.isSelectedFavorite ? "star.fill" : "star", name: state.isSelectedFavorite ? "Tirar das favoritas" : "Favoritar",
+            StudioToolButton(symbol: state.isSelectedFavorite ? "star.fill" : "star", name: state.isSelectedFavorite ? L("Tirar das favoritas") : L("Favoritar"),
                              isOn: state.isSelectedFavorite, tint: StudioDusk.star) { state.toggleFavorite() }
-            StudioToolButton(symbol: "pencil", name: "Renomear", isOn: isRenaming) { startRename() }
-            StudioToolButton(symbol: "plus.square.on.square", name: "Duplicar como nova versão", shortcut: "⌘D") { run(.duplicate) }
+            StudioToolButton(symbol: "pencil", name: L("Renomear"), isOn: isRenaming) { startRename() }
+            StudioToolButton(symbol: "plus.square.on.square", name: L("Duplicar como nova versão"), shortcut: "⌘D") { run(.duplicate) }
                 .keyboardShortcut("d", modifiers: [.command])
             railDivider
-            StudioToolButton(symbol: "doc.on.doc", name: "Copiar a imagem") { state.copyCurrentToClipboard() }
-            StudioToolButton(symbol: "square.and.arrow.up", name: "Salvar e exportar", shortcut: "⌘E", isOn: pop == .export) { toggle(.export) }
+            StudioToolButton(symbol: "doc.on.doc", name: L("Copiar a imagem")) { state.copyCurrentToClipboard() }
+            StudioToolButton(symbol: "square.and.arrow.up", name: L("Salvar e exportar"), shortcut: "⌘E", isOn: pop == .export) { toggle(.export) }
                 .keyboardShortcut("e", modifiers: [.command])
                 .popover(isPresented: popBinding(.export), arrowEdge: .leading) { exportPopover }
-            StudioToolButton(symbol: "folder", name: "Mostrar no Finder",
-                             disabledReason: state.library == nil ? "biblioteca indisponível" : nil) { state.revealSelectedInFinder() }
+            StudioToolButton(symbol: "folder", name: L("Mostrar no Finder"),
+                             disabledReason: state.library == nil ? L("biblioteca indisponível") : nil) { state.revealSelectedInFinder() }
             railDivider
-            StudioToolButton(symbol: "trash", name: "Apagar", shortcut: "⌘⌫", tint: StudioDusk.danger) {
+            StudioToolButton(symbol: "trash", name: L("Apagar"), shortcut: "⌘⌫", tint: StudioDusk.danger) {
                 withAnimation(StudioDusk.motion(reduceMotion)) { state.deleteSelected() }
             }
             .keyboardShortcut(promptFocused || isRenaming ? nil : KeyboardShortcut(.delete, modifiers: [.command]))
@@ -1781,17 +1781,17 @@ struct ChatImageStudioView: View {
     }
 
     private var flipPopover: some View {
-        StudioPopover(title: "Espelhar", width: 230) {
-            StudioOptionRow(title: "Na horizontal", detail: "Esquerda vira direita", isOn: false) { run(.flip(horizontal: true)) }
-            StudioOptionRow(title: "Na vertical", detail: "Cima vira baixo", isOn: false) { run(.flip(horizontal: false)) }
-            StudioOptionRow(title: "Girar 90° à esquerda", isOn: false) { run(.rotate(clockwise: false)) }
+        StudioPopover(title: L("Espelhar"), width: 230) {
+            StudioOptionRow(title: L("Na horizontal"), detail: L("Esquerda vira direita"), isOn: false) { run(.flip(horizontal: true)) }
+            StudioOptionRow(title: L("Na vertical"), detail: L("Cima vira baixo"), isOn: false) { run(.flip(horizontal: false)) }
+            StudioOptionRow(title: L("Girar 90° à esquerda"), isOn: false) { run(.rotate(clockwise: false)) }
         }
     }
 
     private var resizePopover: some View {
         let size = state.selectedVersion.flatMap { ChatImageStudioState.pixelSize(of: $0.imageData) } ?? CGSize(width: 1, height: 1)
         let ratio = size.height / max(1, size.width)
-        return StudioPopover(title: "Redimensionar · \(Int(size.width))×\(Int(size.height))", width: 280) {
+        return StudioPopover(title: L("Redimensionar · \(Int(size.width))×\(Int(size.height))"), width: 280) {
             HStack(spacing: 6) {
                 ForEach([0.5, 2.0], id: \.self) { factor in
                     StudioChip(title: factor < 1 ? "50%" : "200%", isOn: false) {
@@ -1805,16 +1805,16 @@ struct ChatImageStudioView: View {
                 }
             }
             HStack(spacing: 8) {
-                TextField("", text: $resizeWidthText, prompt: Text("Largura").foregroundColor(StudioDusk.faint))
+                TextField("", text: $resizeWidthText, prompt: Text(L("Largura")).foregroundColor(StudioDusk.faint))
                     .textFieldStyle(.plain).font(.system(size: 12.5, weight: .medium)).monospacedDigit().foregroundStyle(StudioDusk.ink)
                     .padding(.horizontal, 12).frame(width: 96, height: 32)
                     .background(Capsule(style: .circular).fill(StudioDusk.inset))
                     .overlay(Capsule(style: .circular).strokeBorder(StudioDusk.hairline, lineWidth: 0.75))
-                    .accessibilityLabel("Largura em pixels")
+                    .accessibilityLabel(L("Largura em pixels"))
                 let width = Double(resizeWidthText.filter(\.isNumber)) ?? 0
                 Text(width > 0 ? "× \(Int((width * ratio).rounded())) px" : "px").font(.system(size: 12)).foregroundStyle(StudioDusk.muted)
                 Spacer(minLength: 0)
-                Button("Aplicar") { run(.resize(CGSize(width: width, height: (width * ratio).rounded()))) }
+                Button(L("Aplicar")) { run(.resize(CGSize(width: width, height: (width * ratio).rounded()))) }
                     .buttonStyle(.miniBoxPrimary).controlSize(.large)
                     .disabled(width < 1 || width > 16_384)
             }
@@ -1822,14 +1822,14 @@ struct ChatImageStudioView: View {
     }
 
     private var exportPopover: some View {
-        StudioPopover(title: "Salvar e exportar", width: 300) {
-            Text("Formato").font(.system(size: 11, weight: .medium)).foregroundStyle(StudioDusk.faint)
+        StudioPopover(title: L("Salvar e exportar"), width: 300) {
+            Text(L("Formato")).font(.system(size: 11, weight: .medium)).foregroundStyle(StudioDusk.faint)
             HStack(spacing: 6) {
                 ForEach(ImageStudioExportFormat.allCases) { format in
                     StudioChip(title: format.title, isOn: state.exportFormat == format) { state.exportFormat = format }
                 }
             }
-            Text("Tamanho").font(.system(size: 11, weight: .medium)).foregroundStyle(StudioDusk.faint)
+            Text(L("Tamanho")).font(.system(size: 11, weight: .medium)).foregroundStyle(StudioDusk.faint)
             HStack(spacing: 6) {
                 ForEach(ImageStudioExportScale.allCases) { scale in
                     StudioChip(title: scale.title, isOn: state.exportScale == scale) { state.exportScale = scale }
@@ -1837,9 +1837,9 @@ struct ChatImageStudioView: View {
                 }
             }
             HStack(spacing: 8) {
-                Button("Salvar como…") { saveAs() }.buttonStyle(.miniBoxSecondary).controlSize(.large)
+                Button(L("Salvar como…")) { saveAs() }.buttonStyle(.miniBoxSecondary).controlSize(.large)
                 Spacer(minLength: 0)
-                Button("Salvar") {
+                Button(L("Salvar")) {
                     pop = nil
                     state.exportSelected()
                 }
@@ -1850,12 +1850,12 @@ struct ChatImageStudioView: View {
             Divider().overlay(StudioDusk.hairline)
             HStack(spacing: 6) {
                 if let version = state.selectedVersion {
-                    StudioToolButton(symbol: "rectangle.portrait.and.arrow.right", name: "Destacar na mesa", tooltipSide: .bottom, size: 32) {
+                    StudioToolButton(symbol: "rectangle.portrait.and.arrow.right", name: L("Destacar na mesa"), tooltipSide: .bottom, size: 32) {
                         version.showOnDesktop(scale: metrics)
                     }
                 }
-                StudioToolButton(symbol: "pin", name: "Fixar na tela", tooltipSide: .bottom, size: 32) { state.pinCurrentToScreen() }
-                StudioToolButton(symbol: "dot.radiowaves.left.and.right", name: "Mandar ao Radar", tooltipSide: .bottom, size: 32) {
+                StudioToolButton(symbol: "pin", name: L("Fixar na tela"), tooltipSide: .bottom, size: 32) { state.pinCurrentToScreen() }
+                StudioToolButton(symbol: "dot.radiowaves.left.and.right", name: L("Mandar ao Radar"), tooltipSide: .bottom, size: 32) {
                     state.sendCurrentToRadar()
                 }
             }
@@ -1890,12 +1890,12 @@ struct ChatImageStudioView: View {
             .overlay {
                 HStack(spacing: 8) {
                     ProgressView().controlSize(.small).tint(StudioDusk.ink)
-                    Text("Abrindo…").font(metrics.font(12.5, weight: .semibold)).foregroundStyle(StudioDusk.ink)
+                    Text(L("Abrindo…")).font(metrics.font(12.5, weight: .semibold)).foregroundStyle(StudioDusk.ink)
                 }
                 .padding(.horizontal, 14).frame(height: 32).studioGlass(Capsule(style: .circular))
             }
             .accessibilityElement(children: .ignore)
-            .accessibilityLabel("Abrindo \(item.title)")
+            .accessibilityLabel(L("Abrindo \(item.title)"))
     }
 
     private var emptyStage: some View {
@@ -1905,11 +1905,11 @@ struct ChatImageStudioView: View {
                 .frame(width: 84, height: 84)
                 .studioGlass(Circle())
                 .shadow(color: StudioDusk.accent.opacity(0.35), radius: 24)
-            Text("Crie uma imagem").font(metrics.font(24, weight: .medium)).foregroundStyle(StudioDusk.ink)
-            Text("Descreva abaixo, solte um arquivo ou abra da Biblioteca.")
+            Text(L("Crie uma imagem")).font(metrics.font(24, weight: .medium)).foregroundStyle(StudioDusk.ink)
+            Text(L("Descreva abaixo, solte um arquivo ou abra da Biblioteca."))
                 .font(metrics.font(13.5)).foregroundStyle(StudioDusk.muted).multilineTextAlignment(.center)
             HStack(spacing: 10) {
-                Button("Última captura") { Task { await state.openLatestCapture() } }
+                Button(L("Última captura")) { Task { await state.openLatestCapture() } }
                     .buttonStyle(.miniBoxSecondary).controlSize(.large)
                 Button {
                     let panel = NSOpenPanel()
@@ -1917,7 +1917,7 @@ struct ChatImageStudioView: View {
                     panel.allowsMultipleSelection = true
                     panel.canChooseDirectories = false
                     if panel.runModal() == .OK { state.importImages(panel.urls) }
-                } label: { Text("Escolher imagem") }
+                } label: { Text(L("Escolher imagem")) }
                     .buttonStyle(.miniBoxSecondary).controlSize(.large)
             }
             .padding(.top, 6)
@@ -1935,11 +1935,11 @@ struct ChatImageStudioView: View {
         HStack(spacing: 10) {
             ProgressView().controlSize(.small).tint(StudioDusk.accent)
             VStack(alignment: .leading, spacing: 1) {
-                Text(state.progressMessage ?? "Gerando…").font(metrics.font(12.5, weight: .semibold)).foregroundStyle(StudioDusk.ink).lineLimit(1)
+                Text(state.progressMessage ?? L("Gerando…")).font(metrics.font(12.5, weight: .semibold)).foregroundStyle(StudioDusk.ink).lineLimit(1)
                 Text(ImageStudioCatalog.dialName(state.selectedModel)).font(metrics.font(11)).foregroundStyle(StudioDusk.faint).lineLimit(1)
             }
             Spacer(minLength: 6)
-            Button("Cancelar") { state.cancel() }
+            Button(L("Cancelar")) { state.cancel() }
                 .buttonStyle(.miniBoxSecondary).controlSize(.large)
                 .keyboardShortcut(.cancelAction)
         }
@@ -1954,9 +1954,9 @@ struct ChatImageStudioView: View {
                 .miniBoxTooltip(message, edge: .bottom)
             Spacer(minLength: 4)
             if state.providerNeedingKey != nil {
-                Button("Conectar", action: onConfigure).buttonStyle(.miniBoxPrimary).controlSize(.large)
+                Button(L("Conectar"), action: onConfigure).buttonStyle(.miniBoxPrimary).controlSize(.large)
             }
-            StudioToolButton(symbol: "xmark", name: "Fechar o aviso", tooltipSide: .bottom, size: 30) {
+            StudioToolButton(symbol: "xmark", name: L("Fechar o aviso"), tooltipSide: .bottom, size: 30) {
                 state.dismissError()
                 state.library?.lastError = nil
             }
@@ -1970,10 +1970,10 @@ struct ChatImageStudioView: View {
     private var brushRow: some View {
         HStack(spacing: 10) {
             Circle().fill(StudioDusk.coral).frame(width: 8, height: 8).shadow(color: StudioDusk.coral, radius: 4)
-            Text("Pincel").font(metrics.font(12, weight: .medium)).foregroundStyle(StudioDusk.muted)
+            Text(L("Pincel")).font(metrics.font(12, weight: .medium)).foregroundStyle(StudioDusk.muted)
             Slider(value: $state.maskBrushRadius, in: 6...90).frame(width: 140).controlSize(.small).tint(StudioDusk.coral)
-                .accessibilityLabel("Tamanho do pincel")
-            Button("Limpar") { state.clearMask() }
+                .accessibilityLabel(L("Tamanho do pincel"))
+            Button(L("Limpar")) { state.clearMask() }
                 .buttonStyle(.miniBoxSecondary).controlSize(.large)
                 .disabled(!state.hasMask)
         }
@@ -1990,7 +1990,7 @@ struct ChatImageStudioView: View {
         return HStack(spacing: 8) {
             voiceButton
             TextField("", text: $state.prompt, prompt: Text(promptPlaceholder).foregroundColor(StudioDusk.faint))
-                .accessibilityLabel("Pedido para o Estúdio")
+                .accessibilityLabel(L("Pedido para o Estúdio"))
                 .textFieldStyle(.plain).font(metrics.font(13.5)).foregroundStyle(StudioDusk.ink)
                 .focused($promptFocused)
                 .onSubmit(send)
@@ -2000,26 +2000,26 @@ struct ChatImageStudioView: View {
             switch mode {
             case .wide:
                 enginePill(title: ImageStudioCatalog.dialName(state.selectedModel), kind: .engine)
-                StudioMenuPill(title: state.lens == .auto ? "Lente" : state.lens.title, name: "Lente") { toggle(.lens) }
+                StudioMenuPill(title: state.lens == .auto ? L("Lente") : state.lens.title, name: L("Lente")) { toggle(.lens) }
                     .popover(isPresented: popBinding(.lens), arrowEdge: .bottom) { lensOptions }
-                StudioMenuPill(title: state.light == .natural ? "Luz" : state.light.title, name: "Luz") { toggle(.light) }
+                StudioMenuPill(title: state.light == .natural ? L("Luz") : state.light.title, name: L("Luz")) { toggle(.light) }
                     .popover(isPresented: popBinding(.light), arrowEdge: .bottom) { lightOptions }
-                StudioMenuPill(title: ImageStudioCatalog.ratioLabel(state.aspectRatio), name: "Proporção") { toggle(.ratio) }
+                StudioMenuPill(title: ImageStudioCatalog.ratioLabel(state.aspectRatio), name: L("Proporção")) { toggle(.ratio) }
                     .popover(isPresented: popBinding(.ratio), arrowEdge: .bottom) { ratioOptions }
             case .medium:
                 enginePill(title: ImageStudioCatalog.shortName(state.selectedModel), kind: .direction)
-                StudioMenuPill(title: ImageStudioCatalog.ratioLabel(state.aspectRatio), name: "Proporção") { toggle(.ratio) }
+                StudioMenuPill(title: ImageStudioCatalog.ratioLabel(state.aspectRatio), name: L("Proporção")) { toggle(.ratio) }
                     .popover(isPresented: popBinding(.ratio), arrowEdge: .bottom) { ratioOptions }
             case .compact:
                 enginePill(title: ImageStudioCatalog.shortName(state.selectedModel), kind: .direction)
             }
-            StudioToolButton(symbol: "sparkles", name: "Atalhos criativos", tooltipSide: .top, isOn: pop == .presets) { toggle(.presets) }
+            StudioToolButton(symbol: "sparkles", name: L("Atalhos criativos"), tooltipSide: .top, isOn: pop == .presets) { toggle(.presets) }
                 .popover(isPresented: popBinding(.presets), arrowEdge: .bottom) { presetOptions }
-            Button(state.selectedVersion == nil ? "Criar" : "Editar", action: send)
+            Button(state.selectedVersion == nil ? L("Criar") : L("Editar"), action: send)
                 .buttonStyle(.miniBoxPrimary).controlSize(.large)
                 .disabled(!canSend)
                 .keyboardShortcut(.return, modifiers: .command)
-                .miniBoxTooltip("Criar com \(ImageStudioCatalog.dialName(state.selectedModel)) · ⌘↩")
+                .miniBoxTooltip(L("Criar com \(ImageStudioCatalog.dialName(state.selectedModel)) · ⌘↩"))
         }
         .padding(.leading, 10).padding(.trailing, 8)
         .frame(height: ImageStudioCanvasLayout.composerHeight)
@@ -2029,18 +2029,18 @@ struct ChatImageStudioView: View {
 
     private func enginePill(title: String, kind: Pop) -> some View {
         let ready = state.isConfigured(state.selectedModel.provider)
-        let options = kind == .engine ? "Motor" : "Motor, lente, luz e proporção"
+        let options = kind == .engine ? L("Motor") : L("Motor, lente, luz e proporção")
         return StudioMenuPill(title: title, dot: ready ? StudioDusk.green : StudioDusk.amber,
-                              name: options + (ready ? " · Conectado" : " · Não conectado")) { toggle(kind) }
+                              name: options + (ready ? L(" · Conectado") : L(" · Não conectado"))) { toggle(kind) }
             .popover(isPresented: popBinding(kind), arrowEdge: .bottom) {
                 if kind == .engine { engineOptions } else { directionOptions }
             }
     }
 
     private var voiceLabel: String {
-        if voice.state.isListening { return "Parar o ditado" }
+        if voice.state.isListening { return L("Parar o ditado") }
         let error = voice.state.errorMessage?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
-        return error.isEmpty ? "Ditar o pedido" : "Ditar o pedido · " + error
+        return error.isEmpty ? L("Ditar o pedido") : L("Ditar o pedido · ") + error
     }
 
     private var voiceButton: some View {
@@ -2062,7 +2062,7 @@ struct ChatImageStudioView: View {
     }
 
     private var engineOptions: some View {
-        StudioPopover(title: "Motor", width: 300) { engineList }
+        StudioPopover(title: L("Motor"), width: 300) { engineList }
     }
 
     private var engineList: some View {
@@ -2070,7 +2070,7 @@ struct ChatImageStudioView: View {
             ForEach(ImageStudioCatalog.dialModels) { model in
                 let ready = state.isConfigured(model.provider)
                 HStack(spacing: 6) {
-                    let status = ready ? "Motor conectado" : "Motor não conectado"
+                    let status = ready ? L("Motor conectado") : L("Motor não conectado")
                     Circle().fill(ready ? StudioDusk.green : StudioDusk.amber).frame(width: 7, height: 7)
                         .miniBoxTooltip(status).accessibilityLabel(status)
                     StudioOptionRow(title: ImageStudioCatalog.dialName(model), isOn: state.selectedModelID == model.id) {
@@ -2078,7 +2078,7 @@ struct ChatImageStudioView: View {
                         pop = nil
                     }
                     if !ready {
-                        Button("Conectar") {
+                        Button(L("Conectar")) {
                             pop = nil
                             onConfigure()
                         }
@@ -2090,7 +2090,7 @@ struct ChatImageStudioView: View {
     }
 
     private var lensOptions: some View {
-        StudioPopover(title: "Lente", width: 280) {
+        StudioPopover(title: L("Lente"), width: 280) {
             ForEach(ImageStudioLens.allCases) { lens in
                 StudioOptionRow(title: lens.title, detail: lens.direction, isOn: state.lens == lens) { state.lens = lens; pop = nil }
             }
@@ -2098,7 +2098,7 @@ struct ChatImageStudioView: View {
     }
 
     private var lightOptions: some View {
-        StudioPopover(title: "Luz", width: 280) {
+        StudioPopover(title: L("Luz"), width: 280) {
             ForEach(ImageStudioLight.allCases) { light in
                 StudioOptionRow(title: light.title, detail: light.direction, isOn: state.light == light) { state.light = light; pop = nil }
             }
@@ -2106,7 +2106,7 @@ struct ChatImageStudioView: View {
     }
 
     private var ratioOptions: some View {
-        StudioPopover(title: "Proporção e resolução", width: 260) { ratioChips }
+        StudioPopover(title: L("Proporção e resolução"), width: 260) { ratioChips }
     }
 
     private var ratioChips: some View {
@@ -2127,28 +2127,28 @@ struct ChatImageStudioView: View {
     }
 
     private var directionOptions: some View {
-        StudioPopover(title: "Direção", width: 340) {
+        StudioPopover(title: L("Direção"), width: 340) {
             engineList
             Divider().overlay(StudioDusk.hairline)
-            Text("Lente").font(.system(size: 11, weight: .medium)).foregroundStyle(StudioDusk.faint)
+            Text(L("Lente")).font(.system(size: 11, weight: .medium)).foregroundStyle(StudioDusk.faint)
             HStack(spacing: 5) {
                 ForEach(ImageStudioLens.allCases) { lens in
                     StudioChip(title: lens == .anamorphic85 ? "85mm" : lens.title, isOn: state.lens == lens) { state.lens = lens }
                 }
             }
-            Text("Luz").font(.system(size: 11, weight: .medium)).foregroundStyle(StudioDusk.faint)
+            Text(L("Luz")).font(.system(size: 11, weight: .medium)).foregroundStyle(StudioDusk.faint)
             HStack(spacing: 5) {
                 ForEach(ImageStudioLight.allCases) { light in
                     StudioChip(title: light.title, isOn: state.light == light) { state.light = light }
                 }
             }
-            Text("Proporção").font(.system(size: 11, weight: .medium)).foregroundStyle(StudioDusk.faint)
+            Text(L("Proporção")).font(.system(size: 11, weight: .medium)).foregroundStyle(StudioDusk.faint)
             ratioChips
         }
     }
 
     private var presetOptions: some View {
-        StudioPopover(title: "Atalhos criativos", width: 260) {
+        StudioPopover(title: L("Atalhos criativos"), width: 260) {
             ForEach(ImageStudioPreset.all) { preset in
                 Button {
                     pop = nil
@@ -2170,11 +2170,11 @@ struct ChatImageStudioView: View {
     }
 
     private var promptPlaceholder: String {
-        if state.selectedVersion == nil { return "Descreva a imagem que você quer criar…" }
-        if let action = state.pro.promptRequest { return "\(action.title): o que entra no lugar? Enter faz" }
-        if state.hasMask { return "Diga o que muda na área pintada" }
-        if state.isMaskBrushActive { return "Pinte a área e diga o que muda" }
-        return "Descreva a edição…"
+        if state.selectedVersion == nil { return L("Descreva a imagem que você quer criar…") }
+        if let action = state.pro.promptRequest { return L("\(action.title): o que entra no lugar? Enter faz") }
+        if state.hasMask { return L("Diga o que muda na área pintada") }
+        if state.isMaskBrushActive { return L("Pinte a área e diga o que muda") }
+        return L("Descreva a edição…")
     }
 
     private func send() {
@@ -2204,12 +2204,12 @@ struct ChatImageStudioView: View {
         VStack(spacing: 0) {
             HStack(spacing: 8) {
                 Image(systemName: "bubble.left.and.text.bubble.right").font(.system(size: 12, weight: .semibold)).foregroundStyle(StudioDusk.accent)
-                Text("Conversa").font(metrics.font(13, weight: .semibold)).foregroundStyle(StudioDusk.ink)
+                Text(L("Conversa")).font(metrics.font(13, weight: .semibold)).foregroundStyle(StudioDusk.ink)
                 Spacer()
-                StudioToolButton(symbol: "sidebar.squares.right", name: "Recolher a conversa", tooltipSide: .bottom, size: 30) {
+                StudioToolButton(symbol: "sidebar.squares.right", name: L("Recolher a conversa"), tooltipSide: .bottom, size: 30) {
                     withAnimation(StudioDusk.motion(reduceMotion)) { state.chatDock = .collapsed }
                 }
-                StudioToolButton(symbol: "xmark", name: "Fechar a conversa", shortcut: "⌃⌘C", tooltipSide: .bottom, size: 30) {
+                StudioToolButton(symbol: "xmark", name: L("Fechar a conversa"), shortcut: "⌃⌘C", tooltipSide: .bottom, size: 30) {
                     withAnimation(StudioDusk.motion(reduceMotion)) { state.isChatDrawerOpen = false }
                 }
             }
@@ -2230,12 +2230,12 @@ struct ChatImageStudioView: View {
     /// pushes the picture over instead of covering it.
     private var chatSlimBar: some View {
         VStack(spacing: 8) {
-            StudioToolButton(symbol: "bubble.left.and.text.bubble.right", name: "Abrir a conversa ao lado", tooltipSide: .top,
+            StudioToolButton(symbol: "bubble.left.and.text.bubble.right", name: L("Abrir a conversa ao lado"), tooltipSide: .top,
                              isOn: true) {
                 withAnimation(StudioDusk.motion(reduceMotion)) { state.chatDock = .expanded }
             }
             Rectangle().fill(StudioDusk.hairline).frame(width: 22, height: 1)
-            StudioToolButton(symbol: "xmark", name: "Fechar a conversa", shortcut: "⌃⌘C", tooltipSide: .top, size: 30) {
+            StudioToolButton(symbol: "xmark", name: L("Fechar a conversa"), shortcut: "⌃⌘C", tooltipSide: .top, size: 30) {
                 withAnimation(StudioDusk.motion(reduceMotion)) { state.isChatDrawerOpen = false }
             }
             Spacer(minLength: 0)
@@ -2245,7 +2245,7 @@ struct ChatImageStudioView: View {
         .studioGlass(Capsule(style: .circular))
         .padding(.vertical, 12).padding(.trailing, 8)
         .accessibilityElement(children: .contain)
-        .accessibilityLabel("Conversa recolhida")
+        .accessibilityLabel(L("Conversa recolhida"))
     }
 
     /// The left edge of the chat column: drag to resize, double click for the standard width.
@@ -2269,7 +2269,7 @@ struct ChatImageStudioView: View {
                 liveChatWidth = nil
             })
             .onTapGesture(count: 2) { state.chatDockWidth = ImageStudioCanvasLayout.chatDefaultWidth }
-            .accessibilityLabel("Largura da conversa")
+            .accessibilityLabel(L("Largura da conversa"))
     }
 }
 
@@ -2396,23 +2396,23 @@ private extension ChatImageStudioView {
         }
         .onChange(of: state.selectedVersionID) { if state.selectedVersion == nil { inspector = false } }
         .onChange(of: state.renamingDocument) { if state.renamingDocument { renameText = state.documentTitle } }
-        .alert("Renomear documento", isPresented: $state.renamingDocument) {
-            TextField("Nome do documento", text: $renameText)
-            Button("Cancelar", role: .cancel) {}.buttonStyle(.plain)
-            Button("Salvar") {
+        .alert(L("Renomear documento"), isPresented: $state.renamingDocument) {
+            TextField(L("Nome do documento"), text: $renameText)
+            Button(L("Cancelar"), role: .cancel) {}.buttonStyle(.plain)
+            Button(L("Salvar")) {
                 if let original = state.original, let item = state.persist(original) {
                     state.library?.rename(item.id, to: renameText)
                 }
-            }.keyboardShortcut(.defaultAction).help("Salvar (Enter)").buttonStyle(.plain)
+            }.keyboardShortcut(.defaultAction).help(L("Salvar (Enter)")).buttonStyle(.plain)
         }
         .onChange(of: state.calmRenaming) { if state.calmRenaming { renameText = state.selectedTitle } }
-        .alert("Renomear imagem", isPresented: $state.calmRenaming) {
-            TextField("Nome da imagem", text: $renameText)
-            Button("Cancelar", role: .cancel) {}.buttonStyle(.plain)
-            Button("Salvar", action: commitRename).keyboardShortcut(.defaultAction).help("Salvar (Enter)").buttonStyle(.plain)
+        .alert(L("Renomear imagem"), isPresented: $state.calmRenaming) {
+            TextField(L("Nome da imagem"), text: $renameText)
+            Button(L("Cancelar"), role: .cancel) {}.buttonStyle(.plain)
+            Button(L("Salvar"), action: commitRename).keyboardShortcut(.defaultAction).help(L("Salvar (Enter)")).buttonStyle(.plain)
         }
         .background {
-            Button("Conversa", action: calmOpenChat).keyboardShortcut("c", modifiers: [.command, .control]).buttonStyle(.plain)
+            Button(L("Conversa"), action: calmOpenChat).keyboardShortcut("c", modifiers: [.command, .control]).buttonStyle(.plain)
                 .frame(width: 0, height: 0).opacity(0).accessibilityHidden(true)
         }
     }
@@ -2434,13 +2434,13 @@ private extension ChatImageStudioView {
     func calmChat(_ content: AnyView) -> some View {
         VStack(spacing: 0) {
             HStack {
-                Button { state.chatDock = .collapsed } label: { Label("Conversa", systemImage: "chevron.left") }
-                    .help("Recolher a conversa")
+                Button { state.chatDock = .collapsed } label: { Label(L("Conversa"), systemImage: "chevron.left") }
+                    .help(L("Recolher a conversa"))
                 Spacer()
                 Button { state.isChatDrawerOpen = false } label: { Image(systemName: "xmark") }
-                    .miniBoxIconLabel(name: "Fechar a conversa", shortcut: "⌃⌘C", side: .bottom)
+                    .miniBoxIconLabel(name: L("Fechar a conversa"), shortcut: "⌃⌘C", side: .bottom)
                 Button(action: onClose) { Image(systemName: "rectangle.portrait.and.arrow.right") }
-                    .miniBoxIconLabel(name: "Fechar o Estúdio", side: .bottom)
+                    .miniBoxIconLabel(name: L("Fechar o Estúdio"), side: .bottom)
             }.buttonStyle(StudioCalmButton()).padding(metrics.space(8))
             if hidesDrawerContent { Color.clear } else { content.tint(Calm.accent.color) }
         }.frame(maxWidth: .infinity, maxHeight: .infinity).clipped().background(Calm.surface.color)
@@ -2455,7 +2455,7 @@ private extension ChatImageStudioView {
                     }
                     if compact {
                         Button { showVersions.toggle() } label: { Image(systemName: "sidebar.right") }
-                            .miniBoxIconLabel(name: "Versões e conversa", side: .trailing)
+                            .miniBoxIconLabel(name: L("Versões e conversa"), side: .trailing)
                     }
                 }
                 .frame(width: metrics.controlHeight(Calm.buttonHeight))
@@ -2467,7 +2467,7 @@ private extension ChatImageStudioView {
                 if let opening = state.openingItem, let library = state.library {
                     StudioThumbnail(source: .library(library, opening), cache: library.thumbnails)
                         .aspectRatio(Self.aspect(of: opening) ?? 1, contentMode: .fit).clipped()
-                        .accessibilityLabel("Abrindo \(opening.title)")
+                        .accessibilityLabel(L("Abrindo \(opening.title)"))
                 } else if let version = state.selectedVersion {
                     GeometryReader { proxy in
                         let pairs = state.pro.isSideBySide && state.compareVersion != nil && state.cropRect == nil
@@ -2507,37 +2507,37 @@ private extension ChatImageStudioView {
         if state.isGenerating {
             HStack {
                 ProgressView().controlSize(.small)
-                Text(state.progressMessage ?? "Gerando…").lineLimit(1)
+                Text(state.progressMessage ?? L("Gerando…")).lineLimit(1)
                 Spacer()
-                Button("Cancelar") { state.cancel() }.keyboardShortcut(cancelShortcut(.generation))
-                    .miniBoxIconLabel(name: "Cancelar geração", shortcut: cancelShortcut(.generation) == nil ? nil : "Esc").buttonStyle(StudioCalmButton())
+                Button(L("Cancelar")) { state.cancel() }.keyboardShortcut(cancelShortcut(.generation))
+                    .miniBoxIconLabel(name: L("Cancelar geração"), shortcut: cancelShortcut(.generation) == nil ? nil : "Esc").buttonStyle(StudioCalmButton())
             }
         } else if let error = state.lastError ?? state.library?.lastError {
             HStack {
                 Image(systemName: "exclamationmark.triangle").foregroundStyle(Calm.warning.color)
                 Text(error).lineLimit(2).help(error)
                 Spacer()
-                if state.providerNeedingKey != nil { Button("Conectar", action: onConfigure).buttonStyle(StudioCalmButton()) }
+                if state.providerNeedingKey != nil { Button(L("Conectar"), action: onConfigure).buttonStyle(StudioCalmButton()) }
                 Button { state.dismissError(); state.library?.lastError = nil } label: { Image(systemName: "xmark") }
-                    .miniBoxIconLabel(name: "Fechar o aviso")
+                    .miniBoxIconLabel(name: L("Fechar o aviso"))
             }
         } else if state.isMaskBrushActive {
             HStack {
-                Text("Pincel")
-                Slider(value: $state.maskBrushRadius, in: 4...120).tint(Calm.accent.color).accessibilityLabel("Tamanho do pincel")
-                Button("Limpar") { state.clearMask() }.disabled(!state.hasMask).buttonStyle(StudioCalmButton())
+                Text(L("Pincel"))
+                Slider(value: $state.maskBrushRadius, in: 4...120).tint(Calm.accent.color).accessibilityLabel(L("Tamanho do pincel"))
+                Button(L("Limpar")) { state.clearMask() }.disabled(!state.hasMask).buttonStyle(StudioCalmButton())
             }
         }
     }
 
     var calmEmpty: some View {
         VStack(spacing: metrics.space(12)) {
-            Text("Crie uma imagem").font(metrics.font(Calm.title, weight: Calm.emphasis))
-            Text("Descreva abaixo, solte um arquivo ou abra da Biblioteca.")
+            Text(L("Crie uma imagem")).font(metrics.font(Calm.title, weight: Calm.emphasis))
+            Text(L("Descreva abaixo, solte um arquivo ou abra da Biblioteca."))
                 .foregroundStyle(Calm.tertiary.color).multilineTextAlignment(.center)
             HStack(spacing: metrics.space(18)) {
-                Button("Última captura") { Task { await state.openLatestCapture() } }.buttonStyle(StudioCalmButton())
-                Button("Escolher imagem") {
+                Button(L("Última captura")) { Task { await state.openLatestCapture() } }.buttonStyle(StudioCalmButton())
+                Button(L("Escolher imagem")) {
                     ImageStudioDrop.importPanel(state: state)
                 }.buttonStyle(StudioCalmButton())
             }.disabled(state.isGenerating)
@@ -2552,10 +2552,10 @@ private extension ChatImageStudioView {
         return HStack(spacing: 0) {
             Text(state.isComparingBeforeAfter ? state.compareVersion?.label ?? "Original" : "Original")
                 .frame(maxWidth: .infinity, alignment: .leading)
-            Button { state.zoomOut() } label: { Image(systemName: "minus") }.miniBoxIconLabel(name: "Diminuir", shortcut: "⌘−")
-            Button(percent) { state.zoomToFit() }.help("Ajustar à tela · ⌘0").accessibilityLabel("Zoom \(percent)")
-            Button { state.zoomIn() } label: { Image(systemName: "plus") }.miniBoxIconLabel(name: "Aumentar", shortcut: "⌘+")
-            Text("Versão \(index) de \(state.versions.count)").frame(maxWidth: .infinity, alignment: .trailing)
+            Button { state.zoomOut() } label: { Image(systemName: "minus") }.miniBoxIconLabel(name: L("Diminuir"), shortcut: "⌘−")
+            Button(percent) { state.zoomToFit() }.help(L("Ajustar à tela · ⌘0")).accessibilityLabel("Zoom \(percent)")
+            Button { state.zoomIn() } label: { Image(systemName: "plus") }.miniBoxIconLabel(name: L("Aumentar"), shortcut: "⌘+")
+            Text(L("Versão \(index) de \(state.versions.count)")).frame(maxWidth: .infinity, alignment: .trailing)
         }
         .lineLimit(1).font(metrics.font(Calm.caption)).foregroundStyle(Calm.tertiary.color)
         .background { zoomKeys }
@@ -2569,9 +2569,9 @@ private extension ChatImageStudioView {
                 }
             }.fixedSize()
             Spacer()
-            Button("Cancelar") { state.cancelCrop() }.keyboardShortcut(cancelShortcut(.crop))
-                .miniBoxIconLabel(name: "Cancelar recorte", shortcut: cancelShortcut(.crop) == nil ? nil : "Esc").buttonStyle(MiniBoxCalmButton())
-            Button("Aplicar", action: applyCrop).keyboardShortcut(.defaultAction).help("Aplicar recorte (Enter)").disabled(state.isApplyingEdit).buttonStyle(MiniBoxCalmButton())
+            Button(L("Cancelar")) { state.cancelCrop() }.keyboardShortcut(cancelShortcut(.crop))
+                .miniBoxIconLabel(name: L("Cancelar recorte"), shortcut: cancelShortcut(.crop) == nil ? nil : "Esc").buttonStyle(MiniBoxCalmButton())
+            Button(L("Aplicar"), action: applyCrop).keyboardShortcut(.defaultAction).help(L("Aplicar recorte (Enter)")).disabled(state.isApplyingEdit).buttonStyle(MiniBoxCalmButton())
         }
     }
 
@@ -2586,15 +2586,15 @@ private extension ChatImageStudioView {
 
     func calmQuickRow(named: Bool) -> some View {
         HStack(spacing: metrics.space(4)) {
-            calmQuickButton("Remover fundo", "person.and.background.dotted", named: named) { state.removeBackground() }
+            calmQuickButton(L("Remover fundo"), "person.and.background.dotted", named: named) { state.removeBackground() }
                 .disabled(state.pro.isFindingSubject)
-            calmQuickButton("Recortar", "crop", "⌘K", named: named) { state.selectTool(.crop) }.keyboardShortcut("k", modifiers: .command)
-            calmQuickButton("Girar", "rotate.right", "⌘R", named: named) { run(.rotate(clockwise: true)) }.keyboardShortcut("r", modifiers: .command)
-            calmQuickButton("Tamanho", "arrow.up.left.and.arrow.down.right", named: named) {
+            calmQuickButton(L("Recortar"), "crop", "⌘K", named: named) { state.selectTool(.crop) }.keyboardShortcut("k", modifiers: .command)
+            calmQuickButton(L("Girar"), "rotate.right", "⌘R", named: named) { run(.rotate(clockwise: true)) }.keyboardShortcut("r", modifiers: .command)
+            calmQuickButton(L("Tamanho"), "arrow.up.left.and.arrow.down.right", named: named) {
                 resizeWidthText = state.selectedVersion.flatMap { ChatImageStudioState.pixelSize(of: $0.imageData) }.map { String(Int($0.width)) } ?? ""
                 toggle(.resize)
             }
-            calmQuickButton("Copiar", "doc.on.doc", named: named) { state.copyCurrentToClipboard() }
+            calmQuickButton(L("Copiar"), "doc.on.doc", named: named) { state.copyCurrentToClipboard() }
         }
         .fixedSize(horizontal: named, vertical: true)
     }
@@ -2608,13 +2608,13 @@ private extension ChatImageStudioView {
     @ViewBuilder var calmRail: some View {
         Button { state.selectTool(.select) } label: { StudioToolIcon(tool: .select) }
             .buttonStyle(StudioCalmButton(selected: state.pro.tool == .select))
-            .miniBoxIconLabel(name: "Mover a imagem ampliada", shortcut: "V", side: .trailing)
+            .miniBoxIconLabel(name: L("Mover a imagem ampliada"), shortcut: "V", side: .trailing)
         Button { state.selectTool(.magic) } label: { StudioToolIcon(tool: .magic) }
             .buttonStyle(StudioCalmButton(selected: state.pro.tool == .magic))
-            .miniBoxIconLabel(name: "Seleção mágica · Shift soma, Option tira", shortcut: "M", side: .trailing)
+            .miniBoxIconLabel(name: L("Seleção mágica · Shift soma, Option tira"), shortcut: "M", side: .trailing)
         Button { state.selectTool(.brush) } label: { StudioToolIcon(tool: .brush) }
             .buttonStyle(StudioCalmButton(selected: state.pro.tool == .brush))
-            .miniBoxIconLabel(name: "Pincel de seleção", shortcut: "B", side: .trailing)
+            .miniBoxIconLabel(name: L("Pincel de seleção"), shortcut: "B", side: .trailing)
         Menu {
             ForEach(ImageStudioInspectorTab.allCases) { tab in
                 Button(tab.title) { state.pro.inspectorTab = tab; inspector = true }
@@ -2623,25 +2623,25 @@ private extension ChatImageStudioView {
             ForEach([ImageStudioTool.lasso, .erase]) { tool in
                 Button("\(tool.title) · \(tool.key)") { state.selectTool(tool) }.buttonStyle(.plain).help("\(tool.title) (\(tool.key))")
             }
-            Button("Selecionar objeto principal") { state.selectSubject() }.disabled(state.pro.isFindingSubject).buttonStyle(.plain)
-            Button("Girar 90° à esquerda") { run(.rotate(clockwise: false)) }.buttonStyle(.plain)
-            Button("Espelhar na horizontal") { run(.flip(horizontal: true)) }.buttonStyle(.plain)
-            Button("Espelhar na vertical") { run(.flip(horizontal: false)) }.buttonStyle(.plain)
+            Button(L("Selecionar objeto principal")) { state.selectSubject() }.disabled(state.pro.isFindingSubject).buttonStyle(.plain)
+            Button(L("Girar 90° à esquerda")) { run(.rotate(clockwise: false)) }.buttonStyle(.plain)
+            Button(L("Espelhar na horizontal")) { run(.flip(horizontal: true)) }.buttonStyle(.plain)
+            Button(L("Espelhar na vertical")) { run(.flip(horizontal: false)) }.buttonStyle(.plain)
             Divider()
-            Button("Desfazer · ⌘Z") { state.undo() }.disabled(!state.pro.canUndo).buttonStyle(.plain)
-            Button("Refazer · ⇧⌘Z") { state.redo() }.disabled(!state.pro.canRedo).buttonStyle(.plain)
-            Button("Lado a lado") { state.selectTool(.select); state.toggleCompareMode(.sideBySide) }.disabled(!state.canCompare).buttonStyle(.plain)
-            Button(state.isSelectedFavorite ? "Tirar das favoritas" : "Favoritar") { state.toggleFavorite() }
-            Button("Renomear") { state.calmRenaming = true }.buttonStyle(.plain)
-            Button("Duplicar como nova versão") { run(.duplicate) }.keyboardShortcut("d", modifiers: .command).help("Duplicar como nova versão (⌘D)").buttonStyle(.plain)
-            Button("Mostrar no Finder") { state.revealSelectedInFinder() }.disabled(state.library == nil).buttonStyle(.plain)
-            Button("Apagar") { state.deleteSelected() }.buttonStyle(.plain)
-                .keyboardShortcut(promptFocused || state.calmRenaming ? nil : KeyboardShortcut(.delete, modifiers: .command)).help("Apagar (⌘⌫)")
+            Button(L("Desfazer · ⌘Z")) { state.undo() }.disabled(!state.pro.canUndo).buttonStyle(.plain)
+            Button(L("Refazer · ⇧⌘Z")) { state.redo() }.disabled(!state.pro.canRedo).buttonStyle(.plain)
+            Button(L("Lado a lado")) { state.selectTool(.select); state.toggleCompareMode(.sideBySide) }.disabled(!state.canCompare).buttonStyle(.plain)
+            Button(state.isSelectedFavorite ? L("Tirar das favoritas") : L("Favoritar")) { state.toggleFavorite() }
+            Button(L("Renomear")) { state.calmRenaming = true }.buttonStyle(.plain)
+            Button(L("Duplicar como nova versão")) { run(.duplicate) }.keyboardShortcut("d", modifiers: .command).help(L("Duplicar como nova versão (⌘D)")).buttonStyle(.plain)
+            Button(L("Mostrar no Finder")) { state.revealSelectedInFinder() }.disabled(state.library == nil).buttonStyle(.plain)
+            Button(L("Apagar")) { state.deleteSelected() }.buttonStyle(.plain)
+                .keyboardShortcut(promptFocused || state.calmRenaming ? nil : KeyboardShortcut(.delete, modifiers: .command)).help(L("Apagar (⌘⌫)"))
         } label: {
             Image(systemName: "ellipsis").frame(width: metrics.space(34), height: metrics.space(36))
         }
         .disabled(state.isApplyingEdit)
-        .calmDrawnMenu().fixedSize().miniBoxIconLabel(name: "Mais ferramentas", side: .trailing)
+        .calmDrawnMenu().fixedSize().miniBoxIconLabel(name: L("Mais ferramentas"), side: .trailing)
     }
 
     var calmResize: some View {
@@ -2650,10 +2650,10 @@ private extension ChatImageStudioView {
         let width = min(16_385, Double(resizeWidthText.filter(\.isNumber)) ?? 0)
         return VStack(alignment: .leading, spacing: 12) {
             HStack {
-                Text("Redimensionar").fontWeight(Calm.emphasis)
+                Text(L("Redimensionar")).fontWeight(Calm.emphasis)
                 Spacer()
                 Button { pop = nil } label: { Image(systemName: "xmark") }
-                    .keyboardShortcut(cancelShortcut(.resize)).miniBoxIconLabel(name: "Fechar redimensionamento", shortcut: cancelShortcut(.resize) == nil ? nil : "Esc", side: .bottom)
+                    .keyboardShortcut(cancelShortcut(.resize)).miniBoxIconLabel(name: L("Fechar redimensionamento"), shortcut: cancelShortcut(.resize) == nil ? nil : "Esc", side: .bottom)
             }
             HStack(spacing: 14) {
                 ForEach([0.5, 2.0], id: \.self) { factor in
@@ -2666,10 +2666,10 @@ private extension ChatImageStudioView {
                 }
             }
             HStack {
-                TextField("Largura", text: $resizeWidthText).frame(width: 100).accessibilityLabel("Largura em pixels")
+                TextField(L("Largura"), text: $resizeWidthText).frame(width: 100).accessibilityLabel(L("Largura em pixels"))
                 Text("× \(Int((width * ratio).rounded())) px")
                 Spacer()
-                Button("Aplicar") { run(.resize(CGSize(width: width, height: (width * ratio).rounded()))) }.buttonStyle(StudioCalmButton())
+                Button(L("Aplicar")) { run(.resize(CGSize(width: width, height: (width * ratio).rounded()))) }.buttonStyle(StudioCalmButton())
                     .disabled(width < 1 || width > 16_384)
             }
         }.padding(16).fixedSize().background(Calm.surface.color)
@@ -2677,23 +2677,23 @@ private extension ChatImageStudioView {
 
     var calmComposer: some View {
         let normal = state.selectedVersion != nil && !state.hasMask && !state.isMaskBrushActive && state.pro.promptRequest == nil
-        let hint = normal ? "O que você quer mudar?" : promptPlaceholder
+        let hint = normal ? L("O que você quer mudar?") : promptPlaceholder
         return VStack(alignment: .leading, spacing: metrics.space(16)) {
             HStack {
                 TextField("", text: $state.prompt, prompt: Text(hint).foregroundColor(Calm.tertiary.color))
-                    .accessibilityLabel("Pedido para o Estúdio").textFieldStyle(.plain)
+                    .accessibilityLabel(L("Pedido para o Estúdio")).textFieldStyle(.plain)
                     .focused($promptFocused).onSubmit(send)
             }
             HStack(spacing: metrics.space(10)) {
                 Menu {
                     ForEach(ImageStudioCatalog.dialModels) { model in
-                        Button(ImageStudioCatalog.dialName(model) + (state.isConfigured(model.provider) ? "" : " · desconectado")) {
+                        Button(ImageStudioCatalog.dialName(model) + (state.isConfigured(model.provider) ? "" : L(" · desconectado"))) {
                             state.selectModel(model)
                         }
                     }
-                    Button("Conectar provedor…", action: onConfigure).buttonStyle(.plain)
+                    Button(L("Conectar provedor…"), action: onConfigure).buttonStyle(.plain)
                     Divider()
-                    Menu("Atalhos criativos") {
+                    Menu(L("Atalhos criativos")) {
                         ForEach(ImageStudioPreset.all) { preset in
                             Button(preset.title) {
                                 if preset.target == .chatHTML { inspector = false; state.isLibraryPeeking = false }
@@ -2702,19 +2702,19 @@ private extension ChatImageStudioView {
                                 .disabled(state.isGenerating || (preset.target == .image && state.selectedVersion == nil && preset.id != "cinema"))
                         }
                     }
-                    Picker("Lente", selection: $state.lens) { ForEach(ImageStudioLens.allCases) { Text($0.title).tag($0) } }
-                    Picker("Luz", selection: $state.light) { ForEach(ImageStudioLight.allCases) { Text($0.title).tag($0) } }
-                    Picker("Proporção", selection: $state.aspectRatio) {
+                    Picker(L("Lente"), selection: $state.lens) { ForEach(ImageStudioLens.allCases) { Text($0.title).tag($0) } }
+                    Picker(L("Luz"), selection: $state.light) { ForEach(ImageStudioLight.allCases) { Text($0.title).tag($0) } }
+                    Picker(L("Proporção"), selection: $state.aspectRatio) {
                         ForEach(ImageStudioCatalog.aspectRatios) { Text($0.label).tag($0) }
                     }
-                    Picker("Resolução", selection: $state.resolution) {
+                    Picker(L("Resolução"), selection: $state.resolution) {
                         ForEach(MiniBoxImageResolution.allCases) { res in
                             Text(res.label).tag(res).disabled(res == .ultra4K && state.selectedModel.maxResolution != .ultra4K)
                         }
                     }
                     Text(state.estimateNote(for: state.selectedModel))
                 } label: { HStack { Text(ImageStudioCatalog.shortName(state.selectedModel)); Image(systemName: "chevron.down") } }
-                .calmDrawnMenu().fixedSize().accessibilityLabel("Modelo e direção")
+                .calmDrawnMenu().fixedSize().accessibilityLabel(L("Modelo e direção"))
                 ViewThatFits(in: .horizontal) {
                     Text(state.estimateNote(for: state.selectedModel)).font(metrics.font(Calm.caption)).foregroundStyle(Calm.tertiary.color).fixedSize()
                     Image(systemName: "info.square").accessibilityLabel(state.estimateNote(for: state.selectedModel))
@@ -2726,13 +2726,13 @@ private extension ChatImageStudioView {
                 }.miniBoxIconLabel(name: voiceLabel)
                 Button(action: send) {
                     ViewThatFits(in: .horizontal) {
-                        Label(state.selectedVersion == nil ? "Criar imagem" : "Pedir edição", systemImage: "arrow.up").fixedSize()
+                        Label(state.selectedVersion == nil ? L("Criar imagem") : L("Pedir edição"), systemImage: "arrow.up").fixedSize()
                         Image(systemName: "arrow.up")
                     }
                 }
                 .buttonStyle(StudioCalmButton(primary: true)).keyboardShortcut(.return, modifiers: .command)
                 .disabled(!canSend)
-                .miniBoxIconLabel(name: state.selectedVersion == nil ? "Criar imagem" : "Pedir edição", shortcut: "⌘↩")
+                .miniBoxIconLabel(name: state.selectedVersion == nil ? L("Criar imagem") : L("Pedir edição"), shortcut: "⌘↩")
             }.font(metrics.font(Calm.caption)).foregroundStyle(Calm.tertiary.color)
         }
         .padding(metrics.space(15))
@@ -2742,26 +2742,26 @@ private extension ChatImageStudioView {
 
     var calmExport: some View {
         VStack(alignment: .leading, spacing: metrics.space(16)) {
-            Text("Salvar e exportar").font(metrics.font(Calm.title, weight: Calm.emphasis))
-            Picker("Formato", selection: $state.exportFormat) {
+            Text(L("Salvar e exportar")).font(metrics.font(Calm.title, weight: Calm.emphasis))
+            Picker(L("Formato"), selection: $state.exportFormat) {
                 ForEach(ImageStudioExportFormat.allCases) { Text($0.title).tag($0) }
             }
-            Picker("Tamanho", selection: $state.exportScale) {
+            Picker(L("Tamanho"), selection: $state.exportScale) {
                 ForEach(ImageStudioExportScale.allCases) { Text($0.title).tag($0).help($0.detail) }
             }
             HStack {
                 Button { state.selectedVersion?.showOnDesktop(scale: metrics) } label: { Image(systemName: "rectangle.portrait.and.arrow.right") }
-                    .miniBoxIconLabel(name: "Destacar na mesa")
-                Button { state.pinCurrentToScreen() } label: { Image(systemName: "pin") }.miniBoxIconLabel(name: "Fixar na tela")
+                    .miniBoxIconLabel(name: L("Destacar na mesa"))
+                Button { state.pinCurrentToScreen() } label: { Image(systemName: "pin") }.miniBoxIconLabel(name: L("Fixar na tela"))
                 Button { state.sendCurrentToRadar() } label: { Image(systemName: "dot.radiowaves.left.and.right") }
-                    .miniBoxIconLabel(name: "Mandar ao Radar")
+                    .miniBoxIconLabel(name: L("Mandar ao Radar"))
             }
             HStack(spacing: metrics.space(16)) {
-                Button("Cancelar") { state.calmExporting = false }.keyboardShortcut(cancelShortcut(.export))
-                    .miniBoxIconLabel(name: "Cancelar exportação", shortcut: cancelShortcut(.export) == nil ? nil : "Esc").buttonStyle(StudioCalmButton())
-                Button("Salvar como…") { state.calmExporting = false; DispatchQueue.main.async { saveAs() } }.buttonStyle(StudioCalmButton())
-                Button("Salvar") { state.calmExporting = false; state.exportSelected() }
-                    .buttonStyle(StudioCalmButton(primary: true)).keyboardShortcut(.defaultAction).help("Salvar (Enter)")
+                Button(L("Cancelar")) { state.calmExporting = false }.keyboardShortcut(cancelShortcut(.export))
+                    .miniBoxIconLabel(name: L("Cancelar exportação"), shortcut: cancelShortcut(.export) == nil ? nil : "Esc").buttonStyle(StudioCalmButton())
+                Button(L("Salvar como…")) { state.calmExporting = false; DispatchQueue.main.async { saveAs() } }.buttonStyle(StudioCalmButton())
+                Button(L("Salvar")) { state.calmExporting = false; state.exportSelected() }
+                    .buttonStyle(StudioCalmButton(primary: true)).keyboardShortcut(.defaultAction).help(L("Salvar (Enter)"))
             }
         }
         .padding(metrics.space(22)).background(Calm.canvas.color)

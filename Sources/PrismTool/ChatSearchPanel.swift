@@ -59,7 +59,7 @@ struct ChatSearchPanel: View {
         .onAppear(perform: focus)
         .onChange(of: model.focusTrigger) { focus() }
         .accessibilityElement(children: .contain)
-        .accessibilityLabel("Buscar nas conversas")
+        .accessibilityLabel(L("Buscar nas conversas"))
     }
 
     private func focus() {
@@ -76,19 +76,19 @@ struct ChatSearchPanel: View {
         let field = RoundedRectangle(cornerRadius: metrics.corner(MiniBoxTheme.Radius.control), style: .continuous)
         return HStack(spacing: metrics.space(8)) {
             Image(systemName: "magnifyingglass").foregroundStyle(prismAccent)
-            TextField("Buscar nas conversas", text: $model.query).textFieldStyle(.plain)
+            TextField(L("Buscar nas conversas"), text: $model.query).textFieldStyle(.plain)
                 .foregroundStyle(MiniBoxTheme.Obsidian.ink).focused($isFocused)
                 .onSubmit { model.selected.map(onOpen) }
             if model.isSearching {
                 ProgressView().controlSize(.mini)
-                    .miniBoxTooltip("Buscando conversas…").accessibilityLabel("Buscando conversas…")
+                    .miniBoxTooltip(L("Buscando conversas…")).accessibilityLabel(L("Buscando conversas…"))
             }
             if !model.query.isEmpty {
                 Button { model.query = ""; focus() } label: {
                     Image(systemName: "xmark.circle.fill").foregroundStyle(MiniBoxTheme.Obsidian.faint)
                         .frame(width: metrics.controlHeight(28), height: metrics.controlHeight(28)).contentShape(Rectangle())
                 }
-                .buttonStyle(.plain).miniBoxIconLabel(name: "Limpar a busca", side: .bottom)
+                .buttonStyle(.plain).miniBoxIconLabel(name: L("Limpar a busca"), side: .bottom)
             }
         }
         .font(metrics.font(.callout))
@@ -103,7 +103,7 @@ struct ChatSearchPanel: View {
         HStack(spacing: metrics.space(2)) {
             ForEach(PrismSessionFilter.allCases) { option in
                 let selected = model.filter == option
-                ChatIconButton(option.symbolName, selected || option == .all ? "Mostrar tudo" : "Filtrar por " + option.title, isOn: selected) {
+                ChatIconButton(option.symbolName, selected || option == .all ? L("Mostrar tudo") : L("Filtrar por ") + option.title, isOn: selected) {
                     model.filter = model.filter == option && option != .all ? .all : option
                 }
             }
@@ -120,16 +120,16 @@ struct ChatSearchPanel: View {
     @ViewBuilder private var results: some View {
         let limit = max(metrics.controlHeight(40) * 2, maxHeight - chromeHeight)
         if model.isEmptyQuery, model.recent.isEmpty {
-            message("bubble.left", "Suas conversas aparecem aqui", "Comece uma conversa e ela fica guardada para buscar.")
+            message("bubble.left", L("Suas conversas aparecem aqui"), L("Comece uma conversa e ela fica guardada para buscar."))
         } else if !model.isEmptyQuery, model.groups.isEmpty, !model.isSearching || model.answered == model.query {
-            if model.isSearching { message("magnifyingglass", "Buscando…", " ") } else { noResults }
+            if model.isSearching { message("magnifyingglass", L("Buscando…"), " ") } else { noResults }
         } else {
             ScrollViewReader { reader in
                 ScrollView {
                     LazyVStack(alignment: .leading, spacing: metrics.space(1)) {
                         if model.isEmptyQuery { recentRows } else { groupRows }
                         if !model.isEmptyQuery, model.total > model.groups.count {
-                            Text("Mostrando \(model.groups.count) de \(model.total). Escreva mais uma palavra para afinar.")
+                            Text(L("Mostrando \(grouped: model.groups.count) de \(grouped: model.total). Escreva mais uma palavra para afinar."))
                                 .font(metrics.font(.caption)).foregroundStyle(MiniBoxTheme.Obsidian.muted)
                                 .frame(maxWidth: .infinity).padding(.vertical, metrics.space(10))
                         }
@@ -156,8 +156,8 @@ struct ChatSearchPanel: View {
                 HStack(spacing: metrics.space(8)) {
                     Image(systemName: entry.isPinned ? "pin.fill" : "bubble.left").font(metrics.font(.caption))
                         .foregroundStyle(entry.isPinned ? MiniBoxTheme.signalAmber : MiniBoxTheme.Obsidian.faint).frame(width: metrics.icon(16))
-                        .miniBoxTooltip(entry.isPinned ? "Conversa fixada" : "Conversa")
-                        .accessibilityLabel(entry.isPinned ? "Conversa fixada" : "Conversa")
+                        .miniBoxTooltip(entry.isPinned ? L("Conversa fixada") : L("Conversa"))
+                        .accessibilityLabel(entry.isPinned ? L("Conversa fixada") : L("Conversa"))
                     Text(PrismCardSession.displayTitle(entry.title)).font(metrics.font(.body).weight(.medium))
                         .foregroundStyle(MiniBoxTheme.Obsidian.ink)
                     if let folder = entry.workspaceName {
@@ -185,8 +185,8 @@ struct ChatSearchPanel: View {
                 HStack(spacing: metrics.space(8)) {
                     Image(systemName: group.isPinned ? "pin.fill" : "bubble.left.fill").font(metrics.font(.caption))
                         .foregroundStyle(group.isPinned ? MiniBoxTheme.signalAmber : prismAccent).frame(width: metrics.icon(16))
-                        .miniBoxTooltip(group.isPinned ? "Conversa fixada" : "Conversa")
-                        .accessibilityLabel(group.isPinned ? "Conversa fixada" : "Conversa")
+                        .miniBoxTooltip(group.isPinned ? L("Conversa fixada") : L("Conversa"))
+                        .accessibilityLabel(group.isPinned ? L("Conversa fixada") : L("Conversa"))
                     ChatSearchText.marked(group.title, group.titleMarks).font(metrics.font(.body).weight(.semibold))
                         .foregroundStyle(MiniBoxTheme.Obsidian.ink)
                     if let folder = group.workspaceName {
@@ -208,7 +208,7 @@ struct ChatSearchPanel: View {
                 ChatSearchRow(isSelected: model.selected?.id == hit.id, onHover: { model.selectedID = hit.id },
                               action: { onOpen(.init(id: hit.id, conversation: group.id, turn: hit.turn)) }) {
                     HStack(alignment: .firstTextBaseline, spacing: metrics.space(8)) {
-                        Text(hit.part == .question ? "Você" : hit.part == .answer ? "IA" : hit.part == .folder ? "Pasta" : "")
+                        Text(hit.part == .question ? L("Você") : hit.part == .answer ? L("IA") : hit.part == .folder ? L("Pasta") : "")
                             .font(metrics.font(.micro).weight(.semibold)).foregroundStyle(MiniBoxTheme.Obsidian.faint)
                             .fixedSize().frame(minWidth: metrics.icon(28) * metrics.text, alignment: .trailing)
                         ChatSearchText.marked(hit.excerpt, hit.marks).font(metrics.font(.callout))
@@ -224,10 +224,10 @@ struct ChatSearchPanel: View {
 
     private var noResults: some View {
         VStack(spacing: metrics.space(8)) {
-            message("magnifyingglass", "Nada com “\(model.query)”",
-                    model.filter == .all ? "Tente outra palavra." : "Tente outra palavra ou busque em todos os tipos.")
+            message("magnifyingglass", L("Nada com “\(model.query)”"),
+                    model.filter == .all ? L("Tente outra palavra.") : L("Tente outra palavra ou busque em todos os tipos."))
             if model.filter != .all {
-                Button("Buscar em todos os tipos") { model.filter = .all }.buttonStyle(ChatActionButton())
+                Button(L("Buscar em todos os tipos")) { model.filter = .all }.buttonStyle(ChatActionButton())
             }
         }
         .padding(.bottom, metrics.space(model.filter == .all ? 0 : 16))
@@ -245,10 +245,10 @@ struct ChatSearchPanel: View {
 
     private var footer: some View {
         HStack(spacing: metrics.space(14)) {
-            Text("↑↓ escolher")
-            Text(model.selected?.turn == nil ? "↩ abrir" : "↩ abrir no trecho")
+            Text(L("↑↓ escolher"))
+            Text(model.selected?.turn == nil ? L("↩ abrir") : L("↩ abrir no trecho"))
             Spacer(minLength: 0)
-            Text("esc fechar")
+            Text(L("esc fechar"))
         }
         .font(metrics.font(.caption)).foregroundStyle(MiniBoxTheme.Obsidian.faint).lineLimit(1)
         .padding(.horizontal, metrics.space(12)).frame(height: metrics.controlHeight(26))
@@ -281,7 +281,7 @@ struct ChatSearchRow<Label: View>: View {
                     if isSelected {
                         Image(systemName: "return").font(metrics.font(.caption)).foregroundStyle(MiniBoxTheme.Obsidian.muted)
                             .padding(.trailing, metrics.space(8))
-                            .miniBoxTooltip("Enter para abrir").accessibilityLabel("Enter para abrir")
+                            .miniBoxTooltip(L("Enter para abrir")).accessibilityLabel(L("Enter para abrir"))
                     }
                 }
                 .contentShape(shape)
@@ -309,17 +309,17 @@ enum ChatSearchText {
     }
 
     static func detail(_ group: ChatSearchGroup, now: Date = .now) -> String {
-        let lines = group.hitCount == 0 ? nil : "\(group.hitCount) \(group.hitCount == 1 ? "trecho" : "trechos")"
+        let lines = group.hitCount == 0 ? nil : "\(group.hitCount) \(group.hitCount == 1 ? L("trecho") : L("trechos"))"
         return [age(group.updatedAt, now: now), lines].compactMap { $0 }.joined(separator: " · ")
     }
 
     static func age(_ date: Date, now: Date = .now) -> String {
         let minutes = max(0, Int(now.timeIntervalSince(date)) / 60)
-        if minutes < 1 { return "agora" }
-        if minutes < 60 { return "há \(minutes) min" }
-        if minutes < 24 * 60 { return "há \(minutes / 60) h" }
+        if minutes < 1 { return L("agora") }
+        if minutes < 60 { return L("há \(minutes) min") }
+        if minutes < 24 * 60 { return L("há \(minutes / 60) h") }
         let days = minutes / (24 * 60)
-        if days < 7 { return days == 1 ? "ontem" : "há \(days) dias" }
-        return date.formatted(.dateTime.day().month(.abbreviated).locale(Locale(identifier: "pt_BR")))
+        if days < 7 { return days == 1 ? L("ontem") : L("há \(days) dias") }
+        return date.formatted(.dateTime.day().month(.abbreviated).locale(InterfaceLanguage.current.locale))
     }
 }

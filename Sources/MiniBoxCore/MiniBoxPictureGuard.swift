@@ -4,7 +4,7 @@ import Vision
 /// A key can be cut out of a text, and not out of a picture. One that shows a password stays on the machines of the person.
 /// Everything that sends a picture passes here: the order of the person, one chosen AI, Claude Code and the Chat.
 package enum MiniBoxPictureGuard {
-    package static let kept = "Parece haver uma senha ou chave aqui. A imagem não foi para uma IA online. Use uma IA deste Mac ou da sua rede."
+    package static let kept = L("Parece haver uma senha ou chave aqui. A imagem não foi para uma IA online. Use uma IA deste Mac ou da sua rede.")
 
     package static func check(_ pictures: [Data], text: String, for profile: MiniBoxAIProfile) async throws {
         let pictures = pictures.filter { !$0.isEmpty }

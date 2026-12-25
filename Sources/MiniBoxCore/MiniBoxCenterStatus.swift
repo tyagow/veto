@@ -90,13 +90,13 @@ public struct MiniBoxCenterStatus: Equatable, Sendable {
         case .recording:
             return Self.clock(since.map { now.timeIntervalSince($0) } ?? elapsed ?? 0)
         case .paused:
-            return elapsed.map { "Pausada · \(Self.clock($0))" } ?? "Pausada"
+            return elapsed.map { L("Pausada · \(Self.clock($0))") } ?? L("Pausada")
         case .asking:
             return label
         case .transcribing:
             // Without a share the first words of the label say what runs: "Revisando falantes".
             let words = label.components(separatedBy: " · ").first ?? ""
-            return progress.map { "Transcrevendo · \(Int(($0 * 100).rounded()))%" } ?? (words.isEmpty ? "Transcrevendo" : words)
+            return progress.map { L("Transcrevendo · \(Int(($0 * 100).rounded()))%") } ?? (words.isEmpty ? L("Transcrevendo") : words)
         }
     }
 

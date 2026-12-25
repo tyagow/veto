@@ -107,13 +107,13 @@ public final class PrismMiniApp: MiniApp {
 
     public var additionalShortcuts: [MiniAppShortcutAction] {
         [
-            MiniAppShortcutAction(id: Self.assistantActionID, title: "Falar com o assistente", symbolName: "brain.head.profile",
+            MiniAppShortcutAction(id: Self.assistantActionID, title: L("Falar com o assistente"), symbolName: "brain.head.profile",
                                   defaultHotkey: nil) { [weak self] in
                 self?.openAssistant()
             },
             MiniAppShortcutAction(
                 id: Self.anonymousActionID,
-                title: "Chat anônimo",
+                title: L("Chat anônimo"),
                 symbolName: "theatermasks.fill",
                 defaultHotkey: Self.direct(kVK_ANSI_A)
             ) { [weak self] in
@@ -121,7 +121,7 @@ public final class PrismMiniApp: MiniApp {
             },
             MiniAppShortcutAction(
                 id: Self.diagramActionID,
-                title: "Diagrama da seleção ou clipboard",
+                title: L("Diagrama da seleção ou clipboard"),
                 symbolName: "point.3.connected.trianglepath.dotted",
                 defaultHotkey: Self.direct(kVK_ANSI_D)
             ) { [weak self] in
@@ -129,7 +129,7 @@ public final class PrismMiniApp: MiniApp {
             },
             MiniAppShortcutAction(
                 id: Self.voiceChatActionID,
-                title: "Falar sobre seleção ou tela",
+                title: L("Falar sobre seleção ou tela"),
                 symbolName: "mic.fill",
                 defaultHotkey: Self.direct(kVK_ANSI_V)
             ) { [weak self] in
@@ -137,7 +137,7 @@ public final class PrismMiniApp: MiniApp {
             },
             MiniAppShortcutAction(
                 id: Self.selectionActionID,
-                title: "Explicar o texto selecionado",
+                title: L("Explicar o texto selecionado"),
                 symbolName: "text.viewfinder",
                 defaultHotkey: Self.direct(kVK_ANSI_E)
             ) { [weak self] in
@@ -145,7 +145,7 @@ public final class PrismMiniApp: MiniApp {
             },
             MiniAppShortcutAction(
                 id: Self.presentationActionID,
-                title: "Apresentar a minha tela (foto)",
+                title: L("Apresentar a minha tela (foto)"),
                 symbolName: "rectangle.3.group",
                 defaultHotkey: Self.direct(kVK_ANSI_P)
             ) { [weak self] in
@@ -153,7 +153,7 @@ public final class PrismMiniApp: MiniApp {
             },
             MiniAppShortcutAction(
                 id: Self.presentationClipboardActionID,
-                title: "Apresentar o que copiei",
+                title: L("Apresentar o que copiei"),
                 symbolName: "rectangle.on.rectangle",
                 defaultHotkey: Self.direct(kVK_ANSI_C)
             ) { [weak self] in
@@ -161,7 +161,7 @@ public final class PrismMiniApp: MiniApp {
             },
             MiniAppShortcutAction(
                 id: Self.slackClipboardActionID,
-                title: "Ler link do Slack no Chat",
+                title: L("Ler link do Slack no Chat"),
                 symbolName: "bubble.left.and.bubble.right",
                 defaultHotkey: Self.slackClipboardDefaultHotkey
             ) { [weak self] in
@@ -169,7 +169,7 @@ public final class PrismMiniApp: MiniApp {
             },
             MiniAppShortcutAction(
                 id: Self.clipboardActionID,
-                title: "Explicar o texto copiado",
+                title: L("Explicar o texto copiado"),
                 symbolName: "doc.on.clipboard",
                 defaultHotkey: HotkeyDescriptor(
                     keyCode: UInt32(kVK_ANSI_E),
@@ -180,7 +180,7 @@ public final class PrismMiniApp: MiniApp {
             },
             MiniAppShortcutAction(
                 id: Self.sendToTickerActionID,
-                title: "Mandar a seleção para o Radar",
+                title: L("Mandar a seleção para o Radar"),
                 symbolName: "dot.radiowaves.left.and.right",
                 defaultHotkey: HotkeyDescriptor(
                     keyCode: UInt32(kVK_ANSI_T),
@@ -191,7 +191,7 @@ public final class PrismMiniApp: MiniApp {
             },
             MiniAppShortcutAction(
                 id: Self.audioBriefActionID,
-                title: "Ouvir o texto selecionado",
+                title: L("Ouvir o texto selecionado"),
                 symbolName: "waveform",
                 defaultHotkey: HotkeyDescriptor(
                     keyCode: UInt32(kVK_ANSI_L),
@@ -202,7 +202,7 @@ public final class PrismMiniApp: MiniApp {
             },
             MiniAppShortcutAction(
                 id: Self.audioToggleActionID,
-                title: "Pausar ou continuar o áudio",
+                title: L("Pausar ou continuar o áudio"),
                 symbolName: "playpause.fill",
                 defaultHotkey: nil
             ) { [weak self] in
@@ -210,7 +210,7 @@ public final class PrismMiniApp: MiniApp {
             },
             MiniAppShortcutAction(
                 id: Self.toggleVisibilityActionID,
-                title: "Abrir o Chat do Veto",
+                title: L("Abrir o Chat do Veto"),
                 symbolName: "bubble.left.and.bubble.right",
                 defaultHotkey: Self.toggleVisibilityHotkey
             ) { [weak self] in
@@ -218,7 +218,7 @@ public final class PrismMiniApp: MiniApp {
             },
             MiniAppShortcutAction(
                 id: Self.reopenHistoryActionID,
-                title: "Reabrir a última conversa",
+                title: L("Reabrir a última conversa"),
                 symbolName: "clock.arrow.circlepath",
                 defaultHotkey: nil
             ) { [weak self] in
@@ -229,43 +229,43 @@ public final class PrismMiniApp: MiniApp {
 
     public var menuActions: [MiniAppMenuAction] {
         [
-            MiniAppMenuAction(id: id, title: "Chat vazio", symbolName: "bubble.left.fill", shortcutHint: "⌘⇧E") { [weak self] in
+            MiniAppMenuAction(id: id, title: L("Chat vazio"), symbolName: "bubble.left.fill", shortcutHint: "⌘⇧E") { [weak self] in
                 self?.openQuickChat()
             },
-            MiniAppMenuAction(id: Self.assistantActionID, title: "Falar com o assistente", symbolName: "brain.head.profile") { [weak self] in
+            MiniAppMenuAction(id: Self.assistantActionID, title: L("Falar com o assistente"), symbolName: "brain.head.profile") { [weak self] in
                 self?.openAssistant()
             },
-            MiniAppMenuAction(id: Self.anonymousActionID, title: "Chat anônimo", symbolName: "theatermasks.fill",
+            MiniAppMenuAction(id: Self.anonymousActionID, title: L("Chat anônimo"), symbolName: "theatermasks.fill",
                               shortcutHint: "⌥⇧A") { [weak self] in
                 self?.openAnonymousChat()
             },
-            MiniAppMenuAction(id: Self.diagramActionID, title: "Diagrama da seleção ou clipboard",
+            MiniAppMenuAction(id: Self.diagramActionID, title: L("Diagrama da seleção ou clipboard"),
                               symbolName: "point.3.connected.trianglepath.dotted", shortcutHint: "⌥⇧D") { [weak self] in
                 self?.drawClipboard()
             },
-            MiniAppMenuAction(id: Self.voiceChatActionID, title: "Falar sobre seleção ou tela", symbolName: "mic.fill",
+            MiniAppMenuAction(id: Self.voiceChatActionID, title: L("Falar sobre seleção ou tela"), symbolName: "mic.fill",
                               shortcutHint: "⌥⇧V") { [weak self] in
                 self?.talkAboutClipboard()
             },
-            MiniAppMenuAction(id: Self.selectionActionID, title: "Explicar o texto selecionado", symbolName: "text.viewfinder",
+            MiniAppMenuAction(id: Self.selectionActionID, title: L("Explicar o texto selecionado"), symbolName: "text.viewfinder",
                               shortcutHint: "⌥⇧E") { [weak self] in
                 self?.analyzeSelectedText()
             },
-            MiniAppMenuAction(id: Self.presentationActionID, title: "Apresentar a minha tela (foto)", symbolName: "rectangle.3.group",
+            MiniAppMenuAction(id: Self.presentationActionID, title: L("Apresentar a minha tela (foto)"), symbolName: "rectangle.3.group",
                               shortcutHint: "⌥⇧P") { [weak self] in
                 self?.presentOnFullScreen(.screen)
             },
-            MiniAppMenuAction(id: Self.presentationClipboardActionID, title: "Apresentar o que copiei", symbolName: "rectangle.on.rectangle",
+            MiniAppMenuAction(id: Self.presentationClipboardActionID, title: L("Apresentar o que copiei"), symbolName: "rectangle.on.rectangle",
                               shortcutHint: "⌥⇧C") { [weak self] in
                 self?.presentOnFullScreen(.clipboard)
             },
-            MiniAppMenuAction(id: Self.slackClipboardActionID, title: "Ler link do Slack no Chat", symbolName: "bubble.left.and.bubble.right",
+            MiniAppMenuAction(id: Self.slackClipboardActionID, title: L("Ler link do Slack no Chat"), symbolName: "bubble.left.and.bubble.right",
                               shortcutHint: "⌥⇧S") { [weak self] in
                 self?.openSlackLinkFromClipboard()
             },
             MiniAppMenuAction(
                 id: Self.sendToTickerActionID,
-                title: "Mandar a seleção para o Radar",
+                title: L("Mandar a seleção para o Radar"),
                 symbolName: "dot.radiowaves.left.and.right",
                 shortcutHint: "⌃⇧T"
             ) { [weak self] in
@@ -273,7 +273,7 @@ public final class PrismMiniApp: MiniApp {
             },
             MiniAppMenuAction(
                 id: Self.audioBriefActionID,
-                title: "Ouvir o texto selecionado",
+                title: L("Ouvir o texto selecionado"),
                 symbolName: "waveform",
                 shortcutHint: "⌥⇧L"
             ) { [weak self] in
@@ -281,7 +281,7 @@ public final class PrismMiniApp: MiniApp {
             },
             MiniAppMenuAction(
                 id: Self.clipboardActionID,
-                title: "Explicar o texto copiado",
+                title: L("Explicar o texto copiado"),
                 symbolName: "doc.on.clipboard",
                 shortcutHint: "⌃⇧E"
             ) { [weak self] in
@@ -289,7 +289,7 @@ public final class PrismMiniApp: MiniApp {
             },
             MiniAppMenuAction(
                 id: Self.toggleVisibilityActionID,
-                title: "Abrir o Chat do Veto",
+                title: L("Abrir o Chat do Veto"),
                 symbolName: "bubble.left.and.bubble.right",
                 shortcutHint: "⌥⌘E"
             ) { [weak self] in
@@ -297,21 +297,21 @@ public final class PrismMiniApp: MiniApp {
             },
             MiniAppMenuAction(
                 id: Self.reopenHistoryActionID,
-                title: "Reabrir a última conversa",
+                title: L("Reabrir a última conversa"),
                 symbolName: "clock.arrow.circlepath"
             ) { [weak self] in
                 _ = self?.reopenLastSession()
             },
             MiniAppMenuAction(
                 id: "prism.open-file",
-                title: "Abrir arquivo ou transcrição…",
+                title: L("Abrir arquivo ou transcrição…"),
                 symbolName: "doc.text.magnifyingglass"
             ) { [weak self] in
                 self?.openTranscriptOrFile()
             },
             MiniAppMenuAction(
                 id: Self.audioToggleActionID,
-                title: "Pausar ou continuar o áudio",
+                title: L("Pausar ou continuar o áudio"),
                 symbolName: "playpause.fill"
             ) { [weak self] in
                 self?.toggleAudioPlayback()
@@ -446,16 +446,16 @@ public final class PrismMiniApp: MiniApp {
                 if sourceKind == .clipboard {
                     if !SelectedTextIngestor.isAccessibilityTrusted {
                         ToastHUD.shared.show(
-                            title: "Resumindo do clipboard",
-                            subtitle: "Ative Acessibilidade para capturar seleções sem copiar",
+                            title: L("Resumindo do clipboard"),
+                            subtitle: L("Ative Acessibilidade para capturar seleções sem copiar"),
                             symbolName: "doc.on.clipboard.fill",
                             accent: MiniBoxTheme.signalAmber,
-                            actionTitle: "Abrir Acessibilidade",
+                            actionTitle: L("Abrir Acessibilidade"),
                             onAction: { Permissions.openAccessibilitySettings() }
                         )
                     } else {
                         ToastHUD.shared.show(
-                            title: "Sem texto selecionado · usando clipboard",
+                            title: L("Sem texto selecionado · usando clipboard"),
                             symbolName: "doc.on.clipboard",
                             accent: self.accentColor,
                             duration: 2.0
@@ -481,7 +481,7 @@ public final class PrismMiniApp: MiniApp {
             self.launchToken &+= 1
             self.explainCard.present(
                 session: ChatCoordinator.blank(),
-                sourceBadge: "Pergunta rápida",
+                sourceBadge: L("Pergunta rápida"),
                 near: pointer,
                 selectionRect: nil,
                 context: .quick,
@@ -489,17 +489,17 @@ public final class PrismMiniApp: MiniApp {
             )
             if !SelectedTextIngestor.isAccessibilityTrusted {
                 ToastHUD.shared.show(
-                    title: "Sem acesso ao texto selecionado",
-                    subtitle: "Ative \(PresentationHost.name) em Ajustes › Privacidade › Acessibilidade",
+                    title: L("Sem acesso ao texto selecionado"),
+                    subtitle: L("Ative \(PresentationHost.name) em Ajustes › Privacidade › Acessibilidade"),
                     symbolName: "hand.raised",
                     accent: MiniBoxTheme.signalAmber,
-                    actionTitle: "Abrir Acessibilidade",
+                    actionTitle: L("Abrir Acessibilidade"),
                     onAction: { Permissions.openAccessibilitySettings() }
                 )
             } else {
                 ToastHUD.shared.show(
-                    title: "Nada selecionado ou copiado",
-                    subtitle: "Marque ou copie um texto antes de apertar ⌥⇧E",
+                    title: L("Nada selecionado ou copiado"),
+                    subtitle: L("Marque ou copie um texto antes de apertar ⌥⇧E"),
                     symbolName: "text.viewfinder",
                     accent: MiniBoxTheme.signalAmber,
                     duration: 2.4
@@ -513,7 +513,7 @@ public final class PrismMiniApp: MiniApp {
         if sourceKind == .clipboard, !app.lowercased().contains("clipboard") {
             return app.isEmpty ? "Clipboard" : "\(app) · Clipboard"
         }
-        return app.isEmpty ? "Seleção" : app
+        return app.isEmpty ? L("Seleção") : app
     }
 
     private enum ContextSourceKind {
@@ -582,8 +582,8 @@ public final class PrismMiniApp: MiniApp {
         MiniBoxWindowPolicy.shared.recordInvocationPointer(pointer)
         guard let clip = SelectedTextIngestor.captureClipboardTextOrFile() else {
             ToastHUD.shared.show(
-                title: "Nada para ler no que você copiou",
-                subtitle: "Copie um texto, um link do YouTube ou um arquivo .srt, .vtt ou .txt, e aperte ⌃⇧E",
+                title: L("Nada para ler no que você copiou"),
+                subtitle: L("Copie um texto, um link do YouTube ou um arquivo .srt, .vtt ou .txt, e aperte ⌃⇧E"),
                 symbolName: "doc.on.clipboard",
                 accent: MiniBoxTheme.signalAmber
             )
@@ -617,8 +617,8 @@ public final class PrismMiniApp: MiniApp {
 
             guard let rawCandidate else {
                 ToastHUD.shared.show(
-                    title: "Nenhum link do Slack copiado",
-                    subtitle: "No Slack, clique em ⋯ → Copy link e aperte \(Self.slackClipboardDefaultHotkey.displayString)",
+                    title: L("Nenhum link do Slack copiado"),
+                    subtitle: L("No Slack, clique em ⋯ → Copy link e aperte \(Self.slackClipboardDefaultHotkey.displayString)"),
                     symbolName: "bubble.left.and.bubble.right",
                     accent: MiniBoxTheme.signalAmber
                 )
@@ -628,8 +628,8 @@ public final class PrismMiniApp: MiniApp {
             let extracted = MiniBoxSlackLink.extractAll(from: rawCandidate)
             guard !extracted.links.isEmpty else {
                 ToastHUD.shared.show(
-                    title: "Nenhum link do Slack copiado",
-                    subtitle: "No Slack, clique em ⋯ → Copy link e aperte \(Self.slackClipboardDefaultHotkey.displayString)",
+                    title: L("Nenhum link do Slack copiado"),
+                    subtitle: L("No Slack, clique em ⋯ → Copy link e aperte \(Self.slackClipboardDefaultHotkey.displayString)"),
                     symbolName: "bubble.left.and.bubble.right",
                     accent: MiniBoxTheme.signalAmber
                 )
@@ -641,11 +641,11 @@ public final class PrismMiniApp: MiniApp {
                     MiniBoxSlackTokenStore.requestOpenSettings()
                 }
                 ToastHUD.shared.show(
-                    title: "Slack não conectado",
-                    subtitle: "Adicione sua chave em Ajustes → Chat → Slack",
+                    title: L("Slack não conectado"),
+                    subtitle: L("Adicione sua chave em Ajustes → Chat → Slack"),
                     symbolName: "key.fill",
                     accent: MiniBoxTheme.signalAmber,
-                    actionTitle: "Configurar Slack",
+                    actionTitle: L("Configurar Slack"),
                     onAction: openSettings
                 )
                 return
@@ -661,8 +661,8 @@ public final class PrismMiniApp: MiniApp {
     public func distillSelectionToTickerStream() {
         guard MiniBoxHandoff.shared.canBroadcastToTicker else {
             ToastHUD.shared.show(
-                title: "O Radar está desligado",
-                subtitle: "Ligue nos ajustes do Veto",
+                title: L("O Radar está desligado"),
+                subtitle: L("Ligue nos ajustes do Veto"),
                 symbolName: "dot.radiowaves.left.and.right",
                 accent: MiniBoxTheme.signalAmber
             )
@@ -680,8 +680,8 @@ public final class PrismMiniApp: MiniApp {
 
             guard var ingested = captured, !ingested.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
                 ToastHUD.shared.show(
-                    title: "Nada para mandar ao Radar",
-                    subtitle: "Marque um texto ou copie um link, e aperte ⌃⇧T",
+                    title: L("Nada para mandar ao Radar"),
+                    subtitle: L("Marque um texto ou copie um link, e aperte ⌃⇧T"),
                     symbolName: "text.cursor",
                     accent: MiniBoxTheme.signalAmber
                 )
@@ -690,7 +690,7 @@ public final class PrismMiniApp: MiniApp {
 
             let ttl = Self.configuredTickerTTLMinutes()
             ToastHUD.shared.show(
-                title: "Resumindo para o Radar…",
+                title: L("Resumindo para o Radar…"),
                 subtitle: "Will stream for \(Self.formatTTL(ttl)) without opening a window",
                 symbolName: "dot.radiowaves.left.and.right",
                 accent: self.accentColor,
@@ -755,8 +755,8 @@ public final class PrismMiniApp: MiniApp {
 
             if delivered {
                 ToastHUD.shared.show(
-                    title: "Está no Radar por \(Self.formatTTL(ttl))",
-                    subtitle: "\(distilled.headline) · guardado no Chat",
+                    title: L("Está no Radar por \(Self.formatTTL(ttl))"),
+                    subtitle: L("\(distilled.headline) · guardado no Chat"),
                     symbolName: "dot.radiowaves.left.and.right",
                     accent: MiniBoxTheme.signalGreen,
                     duration: 3.5
@@ -788,8 +788,8 @@ public final class PrismMiniApp: MiniApp {
 
     public func openTranscriptOrFile() {
         let panel = NSOpenPanel()
-        panel.title = "Abrir documento no Chat"
-        panel.prompt = "Abrir"
+        panel.title = L("Abrir documento no Chat")
+        panel.prompt = L("Abrir")
         panel.canChooseFiles = true
         panel.canChooseDirectories = false
         panel.allowsMultipleSelection = false
@@ -856,7 +856,7 @@ public final class PrismMiniApp: MiniApp {
         MiniBoxWindowPolicy.shared.recordInvocationPointer(pointer)
         launchToken &+= 1
         guard !router.presentSaved(id, near: pointer) else { return }
-        ToastHUD.shared.show(title: "Não achei esta conversa", subtitle: "Ela pode ter sido apagada", symbolName: "bubble.left",
+        ToastHUD.shared.show(title: L("Não achei esta conversa"), subtitle: L("Ela pode ter sido apagada"), symbolName: "bubble.left",
                              accent: MiniBoxTheme.signalAmber)
     }
 
@@ -881,7 +881,7 @@ public final class PrismMiniApp: MiniApp {
             return true
         }
         ToastHUD.shared.show(
-            title: "Nenhuma conversa ainda",
+            title: L("Nenhuma conversa ainda"),
             subtitle: "Select text and press ⌘⇧E to create your first session",
             symbolName: "clock.arrow.circlepath",
             accent: MiniBoxTheme.signalAmber
@@ -970,8 +970,8 @@ public final class PrismMiniApp: MiniApp {
             }
             guard let captured else {
                 ToastHUD.shared.show(
-                    title: "Nada para ouvir agora",
-                    subtitle: "Marque ou copie um texto antes de apertar ⌥⇧L",
+                    title: L("Nada para ouvir agora"),
+                    subtitle: L("Marque ou copie um texto antes de apertar ⌥⇧L"),
                     symbolName: "waveform",
                     accent: MiniBoxTheme.signalAmber
                 )
@@ -980,8 +980,8 @@ public final class PrismMiniApp: MiniApp {
 
             if sourceKind == .screen && captured.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
                 ToastHUD.shared.show(
-                    title: "Sem texto legível na tela",
-                    subtitle: "Selecione ou copie um trecho para ouvir o resumo",
+                    title: L("Sem texto legível na tela"),
+                    subtitle: L("Selecione ou copie um trecho para ouvir o resumo"),
                     symbolName: "waveform",
                     accent: MiniBoxTheme.signalAmber
                 )
@@ -990,16 +990,16 @@ public final class PrismMiniApp: MiniApp {
 
             if sourceKind == .clipboard, !SelectedTextIngestor.isAccessibilityTrusted {
                 ToastHUD.shared.show(
-                    title: "Resumindo do clipboard",
-                    subtitle: "Ative Acessibilidade para ler seleções diretas",
+                    title: L("Resumindo do clipboard"),
+                    subtitle: L("Ative Acessibilidade para ler seleções diretas"),
                     symbolName: "waveform",
                     accent: AudioBriefTheme.accent,
-                    actionTitle: "Abrir Acessibilidade",
+                    actionTitle: L("Abrir Acessibilidade"),
                     onAction: { Permissions.openAccessibilitySettings() }
                 )
             } else if sourceKind == .screen {
                 ToastHUD.shared.show(
-                    title: "Ouvindo texto visível da tela",
+                    title: L("Ouvindo texto visível da tela"),
                     subtitle: captured.sourceAppName,
                     symbolName: "waveform",
                     accent: AudioBriefTheme.accent,
@@ -1038,7 +1038,7 @@ public final class PrismMiniApp: MiniApp {
         if let voice = chat.live.values.compactMap(\.summaryVoice).first(where: \.ownsPlayback) { return voice.togglePlayback() }
         guard speechEngine.state == .idle else { return }
         guard let record = audioConfig.history.first else {
-            ToastHUD.shared.show(title: "Nenhum áudio ativo", subtitle: "Selecione um texto e aperte ⌥⇧L para ouvir",
+            ToastHUD.shared.show(title: L("Nenhum áudio ativo"), subtitle: L("Selecione um texto e aperte ⌥⇧L para ouvir"),
                                  symbolName: "waveform.circle", accent: AudioBriefTheme.accent)
             return
         }

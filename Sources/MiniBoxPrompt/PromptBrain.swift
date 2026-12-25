@@ -13,8 +13,8 @@ struct PromptBrain: Identifiable, Equatable, Codable, Sendable {
 
     var isPrivate: Bool { profile.map(MiniBoxPrivateEndpoint.isPrivate) ?? MiniBoxAIOrder.readers().allSatisfy(\.isPrivate) }
 
-    static let here = PromptBrain(id: "here", name: "Automático", group: "A sua ordem, em Ajustes")
-    static let privately = "Fica nos seus Macs"
+    static let here = PromptBrain(id: "here", name: L("Automático"), group: L("A sua ordem, em Ajustes"))
+    static let privately = L("Fica nos seus Macs")
 
     init(id: String, name: String, group: String, profile: MiniBoxAIProfile? = nil) { self.id = id; self.name = name; self.group = group; self.profile = profile }
 

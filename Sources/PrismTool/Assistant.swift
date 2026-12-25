@@ -4,10 +4,10 @@ import Observation
 
 /// The private assistant: one conversation that goes on, with what the app knows now and what the person told it.
 enum Assistant {
-    static let suggestions = ["O que precisa de mim agora?", "O que mudou hoje?", "Em que estou trabalhando esta semana?", "O que você sabe sobre mim?"]
+    static let suggestions = [L("O que precisa de mim agora?"), L("O que mudou hoje?"), L("Em que estou trabalhando esta semana?"), L("O que você sabe sobre mim?")]
 
     static let context = MiniBoxChatContext(
-        id: "veto:assistente", sourceAppID: "prism", sourceItemID: "assistente", kind: .assistant, title: "Assistente",
+        id: "veto:assistente", sourceAppID: "prism", sourceItemID: "assistente", kind: .assistant, title: L("Assistente"),
         body: "", privacy: .privateOnly, suggestions: suggestions)
 
     /// The part that stays the same between questions, so that the server reuses what it already read.
@@ -32,7 +32,7 @@ enum Assistant {
         passos numerados. Para pendências, checklist. Destaque em negrito o dado que decide. Se a resposta for simples, \
         responda diretamente. Não repita em prosa o que já está visível.
         - Ajuste a profundidade ao assunto. Inclua no começo tudo que for necessário para agir, inclusive exceções, \
-        prazos e conflitos. Se houver contexto de apoio útil, coloque-o depois de um título Markdown "## Detalhes". \
+        prazos e conflitos. Se houver contexto de apoio útil, coloque-o depois de um título Markdown "## \(InterfaceLanguage.current == .english ? "Details" : "Detalhes")". \
         Essa parte aparece recolhida. Se o pedido já for por detalhes, mostre-os diretamente. Não repita a conclusão.
         - Em prioridades, considere impacto, urgência e quem fica bloqueado. Se for uma pergunta de agenda, considere \
         conflitos e o horário atual. Só trate como pendência um pedido ou bloqueio comprovado. Um convite não é confirmação.
@@ -62,7 +62,7 @@ enum Assistant {
 
     /// The part that changes with each question. It goes with the question, at the end.
     static func message(question: String, now: String?, found: String, saved: String? = nil, date: Date = Date()) -> String {
-        let day = date.formatted(.dateTime.weekday(.wide).day().month(.wide).year().hour().minute().locale(Locale(identifier: "pt_BR")))
+        let day = date.formatted(.dateTime.weekday(.wide).day().month(.wide).year().hour().minute().locale(InterfaceLanguage.current.locale))
         var parts = ["AGORA: \(day)" + (now.map { $0.isEmpty ? "\nO app não tem nada aberto." : "\n" + $0 } ?? "")]
         if !found.isEmpty { parts.append("ACHADOS NO APP PARA ESTA MENSAGEM\n" + found) }
         if let saved { parts.append("O app acabou de guardar, a pedido da pessoa: “\(saved)”. Confirme em uma frase.") }
@@ -169,9 +169,12 @@ public final class AssistantMemory {
     /// "Lembre que eu prefiro respostas curtas" → "eu prefiro respostas curtas". A question is never an order to keep.
     nonisolated static func requested(in message: String) -> String? {
         let text = message.trimmingCharacters(in: .whitespacesAndNewlines)
+        let portuguese = #"^(por favor,?\s+)?(se\s+)?(lembr[ea]|guard[ea]|anot[ea]|memoriz[ea])(-se)?(\s+a[ií])?(\s+(de\s+)?que\s+|\s*:\s*)"#
+        // Only the English interface listens for these.
+        let english = #"^(please,?\s+)?(remember|note|save|memorize)(\s+that\s+|\s*:\s*)"#
         guard !text.hasSuffix("?"), !text.contains("\n"), text.count < 400,
-              let range = text.range(of: #"^(por favor,?\s+)?(se\s+)?(lembr[ea]|guard[ea]|anot[ea]|memoriz[ea])(-se)?(\s+a[ií])?(\s+(de\s+)?que\s+|\s*:\s*)"#,
-                                     options: [.regularExpression, .caseInsensitive]) else { return nil }
+              let range = text.range(of: portuguese, options: [.regularExpression, .caseInsensitive])
+                ?? (InterfaceLanguage.current == .english ? text.range(of: english, options: [.regularExpression, .caseInsensitive]) : nil) else { return nil }
         let fact = text[range.upperBound...].trimmingCharacters(in: .whitespacesAndNewlines)
         return fact.count > 3 ? fact : nil
     }
@@ -225,9 +228,9 @@ struct AssistantSources {
     }
 
     static func when(_ date: Date, now: Date = Date()) -> String {
-        let time = date.formatted(.dateTime.day().month(.abbreviated).hour().minute().locale(Locale(identifier: "pt_BR")))
+        let time = date.formatted(.dateTime.day().month(.abbreviated).hour().minute().locale(InterfaceLanguage.current.locale))
         let days = Calendar.current.dateComponents([.day], from: Calendar.current.startOfDay(for: date), to: Calendar.current.startOfDay(for: now)).day ?? 0
-        return days == 0 ? "hoje, \(time)" : days == 1 ? "ontem, \(time)" : days > 1 ? "há \(days) dias, \(time)" : time
+        return days == 0 ? L("hoje, \(time)") : days == 1 ? L("ontem, \(time)") : days > 1 ? L("há \(days) dias, \(time)") : time
     }
 
     /// "[F1]" and "[F1, F2]" become links. A code that was never read disappears, and so does one that is still arriving.
@@ -280,7 +283,7 @@ struct AssistantLoop {
     func run(canSearch: Bool,
              ask: @MainActor (_ system: String, _ message: String, _ tools: PrismWebTools?) async throws -> PrismExecutionResult
     ) async throws -> (result: PrismExecutionResult, text: String) {
-        onStep("Lendo o que o app sabe")
+        onStep(L("Lendo o que o app sabe"))
         knowledge.prepare()
         let saved = AssistantMemory.requested(in: question).flatMap { memory.remember($0) }
         let paths = memory.profilePaths, room = isRoomy ? 14_000 : 5_000
@@ -354,12 +357,12 @@ struct AssistantLoop {
             let chosen = items.filter { wanted.isEmpty || MiniBoxKnowledgeSearch.fold(names[$0.source] ?? "") == wanted || $0.source == wanted }
             let days = arguments["dias"].flatMap(Double.init).map { min(max($0, 1), 3_650) }
             let since = days.map { Calendar.current.startOfDay(for: Date().addingTimeInterval(-($0 - 1) * 86_400)) }
-            onStep(words.isEmpty ? "Vendo o mais recente" : "Procurando “\(words.prefix(60))”")
+            onStep(words.isEmpty ? L("Vendo o mais recente") : L("Procurando “\(words.prefix(60))”"))
             let hits = await search(words, in: chosen, limit: 6, since: since, excerpt: 600)
             return hits.isEmpty ? "Nada encontrado com essas palavras." : sources.block(hits)
         case "abrir_no_veto":
             guard let item = sources.item(arguments["codigo"] ?? "") else { return "Este código não existe. Use um código que apareceu antes, como F1." }
-            onStep("Lendo “\(item.title.prefix(60))”")
+            onStep(L("Lendo “\(item.title.prefix(60))”"))
             let terms = MiniBoxKnowledgeSearch.terms(question), room = isRoomy ? 12_000 : 4_000
             let text = await Task.detached { MiniBoxKnowledgeSearch.excerpt(item.text, terms: terms, limit: room) }.value
             return "\(sources.code(item)) \(names[item.source] ?? item.source) · \(item.title) · \(AssistantSources.when(item.date))\n\(text.isEmpty ? "Este item não tem mais texto." : text)"

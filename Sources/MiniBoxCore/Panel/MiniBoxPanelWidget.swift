@@ -105,7 +105,7 @@ public struct MiniBoxPanelQuestion: Equatable {
     public let choices: [MiniBoxPanelChoice]
     let onDismiss: (@MainActor () -> Void)?
 
-    public init(title: String, consequence: String, dismiss: String = "Não, voltar", choices: [MiniBoxPanelChoice]) {
+    public init(title: String, consequence: String, dismiss: String = L("Não, voltar"), choices: [MiniBoxPanelChoice]) {
         self.init(title: title, consequence: consequence, dismiss: dismiss, choices: choices, onDismiss: nil)
     }
 

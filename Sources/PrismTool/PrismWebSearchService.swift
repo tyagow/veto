@@ -114,7 +114,7 @@ public actor PrismWebSearchService {
         config.timeoutIntervalForRequest = 4.5
         config.timeoutIntervalForResource = 7.0
         config.httpAdditionalHeaders = [
-            "Accept-Language": "pt-BR,pt;q=0.9,en-US;q=0.8,en;q=0.7"
+            "Accept-Language": InterfaceLanguage.current == .english ? "en-US,en;q=0.9,pt-BR;q=0.8,pt;q=0.7" : "pt-BR,pt;q=0.9,en-US;q=0.8,en;q=0.7"
         ]
         self.session = URLSession(configuration: config)
     }
@@ -133,12 +133,12 @@ public actor PrismWebSearchService {
 
         let cacheKey = trimmed.lowercased()
         if let entry = cache[cacheKey], Date().timeIntervalSince(entry.storedAt) < cacheTTLSeconds {
-            onStatus?("🌐 Fontes em cache (\(entry.bundle.sources.count))…")
+            onStatus?(L("🌐 Fontes em cache (\(entry.bundle.sources.count))…"))
             return entry.bundle
         }
 
         let start = ContinuousClock.now
-        onStatus?("🌐 Buscando na web…")
+        onStatus?(L("🌐 Buscando na web…"))
 
         var provider = "DuckDuckGo"
         var rawSources: [PrismWebSource] = []
@@ -186,7 +186,7 @@ public actor PrismWebSearchService {
         // Parallel page content fetch for top results that don't already carry rich excerpts
         let enriched: [PrismWebSource]
         if enrichTopPages > 0 && provider != "Exa" {
-            onStatus?("🌐 Lendo \(min(enrichTopPages, rawSources.count)) fontes…")
+            onStatus?(L("🌐 Lendo \(min(enrichTopPages, rawSources.count)) fontes…"))
             enriched = await enrichSourcesInParallel(rawSources, limit: enrichTopPages)
         } else {
             enriched = rawSources

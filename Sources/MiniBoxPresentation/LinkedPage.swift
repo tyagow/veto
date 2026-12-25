@@ -129,13 +129,13 @@ enum GitHubPage {
             let number = parts[3]
             switch parts[2] {
             case "pull" where number.allSatisfy(\.isNumber):
-                self.init(kind: .pull, title: "Pull request \(number) de \(repository)", arguments: ["pr", "view", number, "-R", "github.com/" + repository, "--json", "title,state,isDraft,author,body,additions,deletions,changedFiles,files,reviewDecision,mergeable,statusCheckRollup,comments,reviews"])
+                self.init(kind: .pull, title: L("Pull request \(number) de \(repository)"), arguments: ["pr", "view", number, "-R", "github.com/" + repository, "--json", "title,state,isDraft,author,body,additions,deletions,changedFiles,files,reviewDecision,mergeable,statusCheckRollup,comments,reviews"])
             case "issues" where number.allSatisfy(\.isNumber):
-                self.init(kind: .issue, title: "Issue \(number) de \(repository)", arguments: ["issue", "view", number, "-R", "github.com/" + repository, "--json", "title,state,author,body,assignees,comments"])
+                self.init(kind: .issue, title: L("Issue \(number) de \(repository)"), arguments: ["issue", "view", number, "-R", "github.com/" + repository, "--json", "title,state,author,body,assignees,comments"])
             case "commit" where number.wholeMatch(of: /[0-9a-fA-F]{7,40}/) != nil:
-                self.init(kind: .commit, title: "Commit \(number.prefix(7)) de \(repository)", arguments: ["api", "repos/\(repository)/commits/\(number)"])
+                self.init(kind: .commit, title: L("Commit \(number.prefix(7)) de \(repository)"), arguments: ["api", "repos/\(repository)/commits/\(number)"])
             case "actions" where number == "runs" && parts.count > 4 && parts[4].allSatisfy(\.isNumber):
-                self.init(kind: .run, title: "Execução de testes de \(repository)", arguments: ["run", "view", parts[4], "-R", "github.com/" + repository, "--json", "name,displayTitle,status,conclusion,headBranch,jobs"])
+                self.init(kind: .run, title: L("Execução de testes de \(repository)"), arguments: ["run", "view", parts[4], "-R", "github.com/" + repository, "--json", "name,displayTitle,status,conclusion,headBranch,jobs"])
             case "blob" where parts.count > 4 && !unreadable.contains((parts.last! as NSString).pathExtension.lowercased()):
                 let path = parts[4...].map { $0.addingPercentEncoding(withAllowedCharacters: .alphanumerics.union(CharacterSet(charactersIn: "-._~"))) ?? $0 }.joined(separator: "/")
                 self.init(kind: .file, title: parts.last!, arguments: ["api", "repos/\(repository)/contents/\(path)?ref=\(number)", "-H", "Accept: application/vnd.github.raw+json"])
@@ -168,44 +168,44 @@ enum GitHubPage {
         var reviewDecision: String?, mergeable: String?
         var statusCheckRollup: [Check]?, comments: [Note]?, reviews: [Note]?, files: [File]?, assignees: [Person]?, jobs: [Job]?, commit: Commit?
 
-        private static let words = ["OPEN": "aberto", "CLOSED": "fechado sem juntar", "MERGED": "já juntado", "APPROVED": "aprovado", "CHANGES_REQUESTED": "pediram mudanças", "REVIEW_REQUIRED": "falta uma revisão",
-                                    "COMMENTED": "comentou", "DISMISSED": "revisão retirada", "PENDING": "em andamento", "FAILURE": "falhou", "SUCCESS": "passou", "CANCELLED": "cancelado", "SKIPPED": "pulado", "TIMED_OUT": "passou do tempo",
-                                    "ERROR": "falhou", "IN_PROGRESS": "em andamento", "QUEUED": "na fila", "COMPLETED": "terminou", "NEUTRAL": "passou", "ACTION_REQUIRED": "espera uma ação"]
+        private static let words = ["OPEN": L("aberto"), "CLOSED": L("fechado sem juntar"), "MERGED": L("já juntado"), "APPROVED": L("aprovado"), "CHANGES_REQUESTED": L("pediram mudanças"), "REVIEW_REQUIRED": L("falta uma revisão"),
+                                    "COMMENTED": L("comentou"), "DISMISSED": L("revisão retirada"), "PENDING": L("em andamento"), "FAILURE": L("falhou"), "SUCCESS": L("passou"), "CANCELLED": L("cancelado"), "SKIPPED": L("pulado"), "TIMED_OUT": L("passou do tempo"),
+                                    "ERROR": L("falhou"), "IN_PROGRESS": L("em andamento"), "QUEUED": L("na fila"), "COMPLETED": L("terminou"), "NEUTRAL": L("passou"), "ACTION_REQUIRED": L("espera uma ação")]
         private func said(_ code: String?) -> String { code.map { Self.words[$0.uppercased()] ?? $0.lowercased() } ?? "" }
 
         func lines(_ kind: Ask.Kind) -> [String] {
             var out: [String] = []
             func add(_ name: String, _ value: String?) { if let value, !value.isEmpty { out.append("\(name): \(value)") } }
-            add("Situação", isDraft == true ? "rascunho" : kind == .issue && state?.uppercased() == "CLOSED" ? "fechada" : kind == .issue ? "aberta" : said((conclusion?.isEmpty == false ? conclusion : nil) ?? state ?? status))
-            add("Autor", author?.login ?? commit?.author?.name)
-            add("Responsáveis", assignees?.compactMap(\.login).joined(separator: ", "))
-            add("Revisão", said(reviewDecision))
-            if mergeable?.uppercased() == "CONFLICTING" { out.append("Tem conflito com a versão principal.") }
+            add(L("Situação"), isDraft == true ? L("rascunho") : kind == .issue && state?.uppercased() == "CLOSED" ? L("fechada") : kind == .issue ? L("aberta", use: "issue") : said((conclusion?.isEmpty == false ? conclusion : nil) ?? state ?? status))
+            add(L("Autor"), author?.login ?? commit?.author?.name)
+            add(L("Responsáveis"), assignees?.compactMap(\.login).joined(separator: ", "))
+            add(L("Revisão"), said(reviewDecision))
+            if mergeable?.uppercased() == "CONFLICTING" { out.append(L("Tem conflito com a versão principal.")) }
             if let checks = statusCheckRollup, !checks.isEmpty {
-                let results = checks.map { ($0.name ?? $0.context ?? "Teste", said($0.conclusion?.isEmpty == false ? $0.conclusion : $0.state ?? $0.status)) }
-                let bad = results.filter { ["falhou", "cancelado", "passou do tempo", "espera uma ação"].contains($0.1) }, waiting = results.filter { ["em andamento", "na fila"].contains($0.1) }
-                add("Testes", "\(results.count - bad.count - waiting.count) de \(results.count) passaram ou foram pulados" + (waiting.isEmpty ? "" : ", \(waiting.count) em andamento"))
+                let results = checks.map { ($0.name ?? $0.context ?? L("Teste"), said($0.conclusion?.isEmpty == false ? $0.conclusion : $0.state ?? $0.status)) }
+                let bad = results.filter { [L("falhou"), L("cancelado"), L("passou do tempo"), L("espera uma ação")].contains($0.1) }, waiting = results.filter { [L("em andamento"), L("na fila")].contains($0.1) }
+                add(L("Testes"), L("\(results.count - bad.count - waiting.count) de \(results.count) passaram ou foram pulados") + (waiting.isEmpty ? "" : L(", \(waiting.count) em andamento")))
                 for check in bad.prefix(12) { out.append("- \(check.0): \(check.1)") }
             }
-            if let changedFiles { add("Tamanho", "\(changedFiles) \(changedFiles == 1 ? "arquivo" : "arquivos"), \(additions ?? 0) \(additions == 1 ? "linha" : "linhas") a mais e \(deletions ?? 0) a menos") }
-            add("Ramo", headBranch)
-            if let text = body ?? commit?.message, !text.isEmpty { out += ["", "## Descrição", text.replacing(/<!--[\s\S]*?-->/, with: "")] }
+            if let changedFiles { add(L("Tamanho"), L("\(changedFiles) \(changedFiles == 1 ? L("arquivo") : L("arquivos")), \(additions ?? 0) \(additions == 1 ? L("linha") : L("linhas")) a mais e \(deletions ?? 0) a menos")) }
+            add(L("Ramo"), headBranch)
+            if let text = body ?? commit?.message, !text.isEmpty { out += ["", L("## Descrição"), text.replacing(/<!--[\s\S]*?-->/, with: "")] }
             if let jobs, !jobs.isEmpty {
-                out += ["", "## Partes"]
+                out += ["", L("## Partes")]
                 for job in jobs {
                     let broken = job.steps?.filter { $0.conclusion == "failure" }.compactMap(\.name).joined(separator: ", ") ?? ""
-                    out.append("- \(job.name ?? "Parte"): \(said(job.conclusion?.isEmpty == false ? job.conclusion : job.status))" + (broken.isEmpty ? "" : " em \(broken)"))
+                    out.append("- \(job.name ?? L("Parte")): \(said(job.conclusion?.isEmpty == false ? job.conclusion : job.status))" + (broken.isEmpty ? "" : L(" em \(broken)")))
                 }
             }
-            for (name, notes) in [("Revisões", reviews ?? []), ("Comentários", comments ?? [])] {
+            for (name, notes) in [(L("Revisões"), reviews ?? []), (L("Comentários"), comments ?? [])] {
                 let kept = notes.filter { $0.body?.isEmpty == false || ["APPROVED", "CHANGES_REQUESTED"].contains($0.state ?? "") }
                 guard !kept.isEmpty else { continue }
                 out += ["", "## " + name]
                 // The last ones say where it stands.
-                for note in kept.suffix(12) { out.append("\(note.author?.login ?? "Alguém")\(note.state.map { " (\(said($0)))" } ?? ""): \(note.body.map { String($0.prefix(1_500)) } ?? "")") }
+                for note in kept.suffix(12) { out.append("\(note.author?.login ?? L("Alguém"))\(note.state.map { " (\(said($0)))" } ?? ""): \(note.body.map { String($0.prefix(1_500)) } ?? "")") }
             }
             if let files, !files.isEmpty {
-                out += ["", "## Arquivos"]
+                out += ["", L("## Arquivos")]
                 for file in files.prefix(40) { out.append("- \(file.path ?? file.filename ?? ""): +\(file.additions ?? 0) -\(file.deletions ?? 0)") }
             }
             return out

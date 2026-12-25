@@ -161,7 +161,7 @@ public enum VisualSceneCompiler {
             let next = VisualSceneCompilationResult(document: current.document, evidence: current.evidence,
                                                     spec: scene, lens: target, start: start)
             if next.metrics.passesAntiSlopGate { return next }
-            fallback.spec.whisperCue = "Faltam dados verificáveis para esta lente."
+            fallback.spec.whisperCue = L("Faltam dados verificáveis para esta lente.")
         }
         return fallback
     }

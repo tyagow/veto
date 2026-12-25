@@ -8,12 +8,12 @@ struct SpatialLesson: Equatable, Sendable {
 
         var title: String {
             switch self {
-            case .hand: "Mostre a mão para a câmera"
-            case .fingers: "Levante dois dedos"
-            case .others: "Quase: feche os outros dedos"
-            case .steady: "Isso. Segure parado um instante"
-            case .lean: "Agora mova um pouco para o lado"
-            case .done: "Pronto. É assim que se anda"
+            case .hand: L("Mostre a mão para a câmera")
+            case .fingers: L("Levante dois dedos")
+            case .others: L("Quase: feche os outros dedos")
+            case .steady: L("Isso. Segure parado um instante")
+            case .lean: L("Agora mova um pouco para o lado")
+            case .done: L("Pronto. É assim que se anda")
             }
         }
 
@@ -28,7 +28,7 @@ struct SpatialLesson: Equatable, Sendable {
         }
     }
 
-    static let help = "A fileira segue a ponta dos dedos. Um dedo de distância anda 1 item. Parou, parou."
+    static let help = L("A fileira segue a ponta dos dedos. Um dedo de distância anda 1 item. Parou, parou.")
     /// A step must last this long before the words change, so that a doubtful frame does not make them flicker.
     static let calm = 0.3
 

@@ -4,7 +4,7 @@ import SwiftUI
 /// Never `arrow.up.left.and.arrow.down.right`: that picture means "fill the window" (Teatro's own green button,
 /// the detached Radar's Maximizar).
 public enum MiniBoxTheaterEntry {
-    public static let title = "Teatro"
+    public static let title = L("Teatro")
     public static let symbol = "theatermasks"
     public static let keycap = "⌘⇧T"
 }

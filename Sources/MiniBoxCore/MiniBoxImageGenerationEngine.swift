@@ -145,7 +145,7 @@ public struct MiniBoxImageModel: Identifiable, Codable, Equatable, Hashable, Sen
             id: "gemini-2.5-flash-image",
             provider: .gemini,
             displayName: "Gemini 2.5 Flash Image",
-            summary: "Geração e edição rápida com alta fidelidade",
+            summary: L("Geração e edição rápida com alta fidelidade"),
             supportsEdit: true,
             supportsMask: true,
             maxRes: "2K",
@@ -155,7 +155,7 @@ public struct MiniBoxImageModel: Identifiable, Codable, Equatable, Hashable, Sen
             id: "gemini-3.1-flash-image-preview",
             provider: .gemini,
             displayName: "Gemini 3.1 Flash Image",
-            summary: "Edição e geração ágil com suporte a 4K",
+            summary: L("Edição e geração ágil com suporte a 4K"),
             supportsEdit: true,
             supportsMask: true,
             maxRes: "4K",
@@ -165,7 +165,7 @@ public struct MiniBoxImageModel: Identifiable, Codable, Equatable, Hashable, Sen
             id: "gemini-3-pro-image-preview",
             provider: .gemini,
             displayName: "Gemini 3 Pro Image",
-            summary: "Máxima qualidade, composição complexa e 4K",
+            summary: L("Máxima qualidade, composição complexa e 4K"),
             supportsEdit: true,
             supportsMask: true,
             maxRes: "4K",
@@ -177,7 +177,7 @@ public struct MiniBoxImageModel: Identifiable, Codable, Equatable, Hashable, Sen
             id: "higgsfield/soul/v1.0/text-to-image",
             provider: .higgsfield,
             displayName: "Higgsfield Soul v1.0",
-            summary: "Fotorrealismo ultra-cinematográfico",
+            summary: L("Fotorrealismo ultra-cinematográfico"),
             supportsEdit: true,
             supportsMask: false,
             maxRes: "2K"
@@ -186,7 +186,7 @@ public struct MiniBoxImageModel: Identifiable, Codable, Equatable, Hashable, Sen
             id: "flux-pro",
             provider: .higgsfield,
             displayName: "Higgsfield · Flux Pro",
-            summary: "Fotorrealismo e direção editorial",
+            summary: L("Fotorrealismo e direção editorial"),
             supportsEdit: false,
             supportsMask: false,
             maxRes: "2K"
@@ -195,7 +195,7 @@ public struct MiniBoxImageModel: Identifiable, Codable, Equatable, Hashable, Sen
             id: "recraft",
             provider: .higgsfield,
             displayName: "Higgsfield · Recraft",
-            summary: "Design gráfico, vetores e ilustração limpa",
+            summary: L("Design gráfico, vetores e ilustração limpa"),
             supportsEdit: false,
             supportsMask: false,
             maxRes: "2K"
@@ -204,7 +204,7 @@ public struct MiniBoxImageModel: Identifiable, Codable, Equatable, Hashable, Sen
             id: "ideogram",
             provider: .higgsfield,
             displayName: "Higgsfield · Ideogram",
-            summary: "Tipografia nítida integrada à imagem",
+            summary: L("Tipografia nítida integrada à imagem"),
             supportsEdit: false,
             supportsMask: false,
             maxRes: "2K"
@@ -214,7 +214,7 @@ public struct MiniBoxImageModel: Identifiable, Codable, Equatable, Hashable, Sen
             id: "antigravity",
             provider: .antigravity,
             displayName: "Antigravity",
-            summary: "Usa sua conta do Antigravity · sem chave",
+            summary: L("Usa sua conta do Antigravity · sem chave"),
             supportsEdit: true,
             maxRes: "Auto"
         ),
@@ -224,7 +224,7 @@ public struct MiniBoxImageModel: Identifiable, Codable, Equatable, Hashable, Sen
             id: "gpt-image-1.5",
             provider: .openAI,
             displayName: "OpenAI GPT Image 1.5",
-            summary: "Geração e edição precisa com máscara",
+            summary: L("Geração e edição precisa com máscara"),
             supportsEdit: true,
             supportsMask: true,
             maxRes: "2K"
@@ -384,28 +384,28 @@ public enum MiniBoxImageGenerationError: Error, LocalizedError, Equatable, Senda
     public var errorDescription: String? {
         switch self {
         case .emptyPrompt:
-            return "Descreva a imagem ou edição desejada."
+            return L("Descreva a imagem ou edição desejada.")
         case .missingCredentials(let provider):
             switch provider {
             case .antigravity:
-                return "O Antigravity (agy) não está instalado. Veja como instalar em Ajustes → IA."
+                return L("O Antigravity (agy) não está instalado. Veja como instalar em Ajustes → IA.")
             case .gemini:
-                return "Conecte um gerador de imagens em Ajustes → IA."
+                return L("Conecte um gerador de imagens em Ajustes → IA.")
             case .higgsfield:
-                return "Conecte o Higgsfield pelo navegador em Ajustes → IA."
+                return L("Conecte o Higgsfield pelo navegador em Ajustes → IA.")
             case .openAI:
-                return "Conecte um gerador de imagens em Ajustes → IA."
+                return L("Conecte um gerador de imagens em Ajustes → IA.")
             }
         case .invalidCredentials(let provider):
             switch provider {
             case .antigravity:
-                return "Entre na sua conta do Antigravity em Ajustes → IA e tente de novo."
+                return L("Entre na sua conta do Antigravity em Ajustes → IA e tente de novo.")
             case .higgsfield:
-                return "Credenciais Higgsfield inválidas (verifique Key ID e Secret em open.higgsfield.ai)"
+                return L("Credenciais Higgsfield inválidas (verifique Key ID e Secret em open.higgsfield.ai)")
             case .gemini:
-                return "Chave Google Gemini inválida ou sem permissão para geração de imagens."
+                return L("Chave Google Gemini inválida ou sem permissão para geração de imagens.")
             case .openAI:
-                return "Chave OpenAI inválida ou sem permissão para geração de imagens."
+                return L("Chave OpenAI inválida ou sem permissão para geração de imagens.")
             }
         case .httpError(let provider, let statusCode, let detail):
             if let detail, !detail.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
@@ -413,31 +413,31 @@ public enum MiniBoxImageGenerationError: Error, LocalizedError, Equatable, Senda
             }
             switch (provider, statusCode) {
             case (.higgsfield, 404):
-                return "Modelo ou requisição não encontrado no Higgsfield (HTTP 404)."
+                return L("Modelo ou requisição não encontrado no Higgsfield (HTTP 404).")
             case (.higgsfield, 423):
-                return "Conta ou recurso bloqueado no Higgsfield (HTTP 423). Verifique créditos em open.higgsfield.ai."
+                return L("Conta ou recurso bloqueado no Higgsfield (HTTP 423). Verifique créditos em open.higgsfield.ai.")
             case (.higgsfield, 503):
-                return "Serviço Higgsfield temporariamente indisponível (HTTP 503). Tente novamente em instantes."
+                return L("Serviço Higgsfield temporariamente indisponível (HTTP 503). Tente novamente em instantes.")
             case (_, 429):
-                return "Limite de requisições atingido em \(provider.displayName) (HTTP 429). Aguarde um momento."
+                return L("Limite de requisições atingido em \(provider.displayName) (HTTP 429). Aguarde um momento.")
             case (_, 503):
-                return "\(provider.displayName) está temporariamente indisponível (HTTP 503)."
+                return L("\(provider.displayName) está temporariamente indisponível (HTTP 503).")
             default:
-                return "Erro HTTP \(statusCode) em \(provider.displayName)."
+                return L("Erro HTTP \(statusCode) em \(provider.displayName).")
             }
         case .invalidResponse(let message):
             return message
         case .noImageReturned(let note):
             if let note, !note.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-                return "Nenhuma imagem retornada pelo modelo: \(note)"
+                return L("Nenhuma imagem retornada pelo modelo: \(note)")
             }
-            return "O provedor respondeu sem dados de imagem."
+            return L("O provedor respondeu sem dados de imagem.")
         case .jobFailed(let provider, let detail):
-            return "Falha ao renderizar em \(provider.displayName): \(detail)"
+            return L("Falha ao renderizar em \(provider.displayName): \(detail)")
         case .timedOut(let provider, let seconds):
-            return "Tempo esgotado (\(seconds)s) aguardando renderização em \(provider.displayName)."
+            return L("Tempo esgotado (\(seconds)s) aguardando renderização em \(provider.displayName).")
         case .cancelled:
-            return "Geração de imagem cancelada."
+            return L("Geração de imagem cancelada.")
         case .unsupportedOperation(let message):
             return message
         }
@@ -474,10 +474,10 @@ public enum MiniBoxImageCredentialSource: Equatable, Sendable {
 
     public var label: String {
         switch self {
-        case .keychain: return "Salvo no Keychain"
-        case .miniBoxAI: return "Chave salva no MiniBox"
+        case .keychain: return L("Salvo no Keychain")
+        case .miniBoxAI: return L("Chave salva no MiniBox")
         case .environment(let name): return "ENV · \(name)"
-        case .none: return "Não configurado"
+        case .none: return L("Não configurado")
         }
     }
 }
@@ -863,7 +863,7 @@ public struct URLSessionMiniBoxImageTransport: MiniBoxImageHTTPTransport {
     public func data(for request: URLRequest) async throws -> (Data, HTTPURLResponse) {
         let (data, response) = try await session.data(for: request)
         guard let http = response as? HTTPURLResponse else {
-            throw MiniBoxImageGenerationError.invalidResponse("Resposta HTTP inválida do servidor.")
+            throw MiniBoxImageGenerationError.invalidResponse(L("Resposta HTTP inválida do servidor."))
         }
         return (data, http)
     }
@@ -943,11 +943,11 @@ public final class MiniBoxImageGenerationEngine: Sendable {
 
         switch (provider, credentials) {
         case (.gemini, .apiKey(let apiKey)):
-            onProgress?(MiniBoxImageProgress(phase: .submitting, message: "Enviando para Google Gemini…"))
+            onProgress?(MiniBoxImageProgress(phase: .submitting, message: L("Enviando para Google Gemini…")))
             return try await runGemini(normalized, apiKey: apiKey, started: started, onProgress: onProgress)
 
         case (.higgsfield, .higgsfield(let keyID, let keySecret)):
-            onProgress?(MiniBoxImageProgress(phase: .submitting, message: "Enviando para Higgsfield…"))
+            onProgress?(MiniBoxImageProgress(phase: .submitting, message: L("Enviando para Higgsfield…")))
             return try await runHiggsfield(
                 normalized,
                 keyID: keyID,
@@ -957,7 +957,7 @@ public final class MiniBoxImageGenerationEngine: Sendable {
             )
 
         case (.openAI, .apiKey(let apiKey)):
-            onProgress?(MiniBoxImageProgress(phase: .submitting, message: "Enviando para OpenAI…"))
+            onProgress?(MiniBoxImageProgress(phase: .submitting, message: L("Enviando para OpenAI…")))
             return try await runOpenAI(normalized, apiKey: apiKey, started: started, onProgress: onProgress)
 
         default:
@@ -970,8 +970,8 @@ public final class MiniBoxImageGenerationEngine: Sendable {
         if provider == .antigravity {
             let status = await MiniBoxCLI.antigravity.probe(path: store.antigravitySearchPath, interactive: true)
             let message = switch status.state {
-            case .connected: "Antigravity conectado."
-            case .unknown: "Não foi possível confirmar o acesso ao Antigravity."
+            case .connected: L("Antigravity conectado.")
+            case .unknown: L("Não foi possível confirmar o acesso ao Antigravity.")
             case .missing: MiniBoxImageGenerationError.missingCredentials(provider).localizedDescription
             case .signedOut: MiniBoxImageGenerationError.invalidCredentials(provider).localizedDescription
             }
@@ -992,13 +992,13 @@ public final class MiniBoxImageGenerationEngine: Sendable {
             let code = response.statusCode
 
             switch provider {
-            case .antigravity: throw MiniBoxImageGenerationError.unsupportedOperation("O Antigravity não usa chave de API.")
+            case .antigravity: throw MiniBoxImageGenerationError.unsupportedOperation(L("O Antigravity não usa chave de API."))
             case .gemini:
                 if (200..<300).contains(code) {
                     return MiniBoxImageConnectionStatus(
                         provider: .gemini,
                         isConnected: true,
-                        message: "Google Gemini Image conectado.",
+                        message: L("Google Gemini Image conectado."),
                         httpStatus: code
                     )
                 }
@@ -1013,7 +1013,7 @@ public final class MiniBoxImageGenerationEngine: Sendable {
                 return MiniBoxImageConnectionStatus(
                     provider: .gemini,
                     isConnected: false,
-                    message: Self.extractServerErrorDetail(from: data) ?? "Falha ao validar Gemini (HTTP \(code)).",
+                    message: Self.extractServerErrorDetail(from: data) ?? L("Falha ao validar Gemini (HTTP \(code))."),
                     httpStatus: code
                 )
 
@@ -1023,7 +1023,7 @@ public final class MiniBoxImageGenerationEngine: Sendable {
                     return MiniBoxImageConnectionStatus(
                         provider: .higgsfield,
                         isConnected: true,
-                        message: "Credenciais Higgsfield AI válidas.",
+                        message: L("Credenciais Higgsfield AI válidas."),
                         httpStatus: code
                     )
                 }
@@ -1039,7 +1039,7 @@ public final class MiniBoxImageGenerationEngine: Sendable {
                     return MiniBoxImageConnectionStatus(
                         provider: .higgsfield,
                         isConnected: false,
-                        message: "Conta Higgsfield bloqueada ou sem créditos (HTTP 423).",
+                        message: L("Conta Higgsfield bloqueada ou sem créditos (HTTP 423)."),
                         httpStatus: code
                     )
                 }
@@ -1047,14 +1047,14 @@ public final class MiniBoxImageGenerationEngine: Sendable {
                     return MiniBoxImageConnectionStatus(
                         provider: .higgsfield,
                         isConnected: false,
-                        message: "Serviço Higgsfield temporariamente indisponível (HTTP 503).",
+                        message: L("Serviço Higgsfield temporariamente indisponível (HTTP 503)."),
                         httpStatus: code
                     )
                 }
                 return MiniBoxImageConnectionStatus(
                     provider: .higgsfield,
                     isConnected: false,
-                    message: Self.extractServerErrorDetail(from: data) ?? "Falha ao validar Higgsfield (HTTP \(code)).",
+                    message: Self.extractServerErrorDetail(from: data) ?? L("Falha ao validar Higgsfield (HTTP \(code))."),
                     httpStatus: code
                 )
 
@@ -1063,7 +1063,7 @@ public final class MiniBoxImageGenerationEngine: Sendable {
                     return MiniBoxImageConnectionStatus(
                         provider: .openAI,
                         isConnected: true,
-                        message: "OpenAI Image conectado.",
+                        message: L("OpenAI Image conectado."),
                         httpStatus: code
                     )
                 }
@@ -1078,7 +1078,7 @@ public final class MiniBoxImageGenerationEngine: Sendable {
                 return MiniBoxImageConnectionStatus(
                     provider: .openAI,
                     isConnected: false,
-                    message: Self.extractServerErrorDetail(from: data) ?? "Falha ao validar OpenAI (HTTP \(code)).",
+                    message: Self.extractServerErrorDetail(from: data) ?? L("Falha ao validar OpenAI (HTTP \(code))."),
                     httpStatus: code
                 )
             }
@@ -1093,7 +1093,7 @@ public final class MiniBoxImageGenerationEngine: Sendable {
             return MiniBoxImageConnectionStatus(
                 provider: provider,
                 isConnected: false,
-                message: "Erro de rede ao testar \(provider.displayName): \(error.localizedDescription)",
+                message: L("Erro de rede ao testar \(provider.displayName): \(error.localizedDescription)"),
                 httpStatus: nil
             )
         }
@@ -1132,7 +1132,7 @@ public final class MiniBoxImageGenerationEngine: Sendable {
         \(request.prompt)
         """
         let start = Date()
-        onProgress?(.init(phase: .submitting, message: "Enviando para o Antigravity…"))
+        onProgress?(.init(phase: .submitting, message: L("Enviando para o Antigravity…")))
         var ids = Set<String>()
         var success = false, rendering = false
         let result: (code: Int32, text: String)
@@ -1146,7 +1146,7 @@ public final class MiniBoxImageGenerationEngine: Sendable {
                     switch event["event"] as? String {
                     case "init":
                         if let id = event["conversation_id"] as? String { ids.insert(id) }
-                        onProgress?(.init(phase: .queued, message: "Preparando a imagem…"))
+                        onProgress?(.init(phase: .queued, message: L("Preparando a imagem…")))
                     case "step_update":
                         guard let step = event["step_update"] as? JSON else { return }
                         let info = step["subagent_info"] as? JSON
@@ -1155,7 +1155,7 @@ public final class MiniBoxImageGenerationEngine: Sendable {
                         }
                         if !rendering, step["state"] as? String == "ACTIVE" {
                             rendering = true
-                            onProgress?(.init(phase: .rendering, message: "Gerando no Antigravity…"))
+                            onProgress?(.init(phase: .rendering, message: L("Gerando no Antigravity…")))
                         }
                     case "result":
                         let final = event["result"] as? JSON
@@ -1176,13 +1176,13 @@ public final class MiniBoxImageGenerationEngine: Sendable {
             if ["timed out", "timeout", "deadline exceeded"].contains(where: output.contains) {
                 throw Failure.timedOut(provider: .antigravity, seconds: 240)
             }
-            throw Failure.jobFailed(provider: .antigravity, detail: "Confira a conexão e tente de novo.")
+            throw Failure.jobFailed(provider: .antigravity, detail: L("Confira a conexão e tente de novo."))
         }
 
         MiniBoxCLI.antigravity.recordLogin(.connected, path: store.antigravitySearchPath)
         // A denied copy command can follow a successful generation. Only inspect this run's conversations.
         try checkNotCancelled()
-        onProgress?(.init(phase: .downloading, message: "Abrindo a imagem…"))
+        onProgress?(.init(phase: .downloading, message: L("Abrindo a imagem…")))
         var newest: (url: URL, date: Date)?
         for id in ids where !id.isEmpty && id.allSatisfy({ $0.isLetter || $0.isNumber || "-_".contains($0) }) {
             let folder = antigravityBrain.appendingPathComponent(id)
@@ -1197,9 +1197,9 @@ public final class MiniBoxImageGenerationEngine: Sendable {
         }
         guard let file = newest?.url, let data = try? Data(contentsOf: file),
               CGImageSourceCreateWithData(data as CFData, nil) != nil else {
-            throw Failure.noImageReturned("o Antigravity terminou sem criar uma imagem nova.")
+            throw Failure.noImageReturned(L("o Antigravity terminou sem criar uma imagem nova."))
         }
-        onProgress?(.init(phase: .completed, message: "Imagem pronta."))
+        onProgress?(.init(phase: .completed, message: L("Imagem pronta.")))
         return .init(imageData: data, mimeType: Self.detectImageMimeType(data), provider: .antigravity,
                      modelID: request.model.id, elapsedSeconds: -start.timeIntervalSinceNow)
     }
@@ -1213,12 +1213,12 @@ public final class MiniBoxImageGenerationEngine: Sendable {
         onProgress: (@Sendable (MiniBoxImageProgress) -> Void)?
     ) async throws -> MiniBoxImageEditResult {
         let urlRequest = try Self.buildGeminiRequest(request, apiKey: apiKey)
-        onProgress?(MiniBoxImageProgress(phase: .rendering, message: "Gerando no Google Gemini…"))
+        onProgress?(MiniBoxImageProgress(phase: .rendering, message: L("Gerando no Google Gemini…")))
         let (data, response) = try await perform(urlRequest)
         try validateHTTPStatus(response.statusCode, data: data, provider: .gemini)
 
         let parsed = try Self.parseGeminiResponse(data)
-        onProgress?(MiniBoxImageProgress(phase: .completed, message: "Imagem pronta"))
+        onProgress?(MiniBoxImageProgress(phase: .completed, message: L("Imagem pronta")))
         return MiniBoxImageEditResult(
             imageData: parsed.imageData,
             mimeType: parsed.mimeType,
@@ -1238,7 +1238,7 @@ public final class MiniBoxImageGenerationEngine: Sendable {
             .trimmingCharacters(in: .whitespacesAndNewlines)
             .addingPercentEncoding(withAllowedCharacters: .urlPathAllowed) ?? request.model.id
         guard let url = URL(string: "\(geminiBaseURL)/\(encodedModel):generateContent") else {
-            throw MiniBoxImageGenerationError.invalidResponse("URL do modelo Gemini inválida.")
+            throw MiniBoxImageGenerationError.invalidResponse(L("URL do modelo Gemini inválida."))
         }
 
         var urlRequest = URLRequest(url: url, timeoutInterval: 180)
@@ -1310,7 +1310,7 @@ public final class MiniBoxImageGenerationEngine: Sendable {
         _ data: Data
     ) throws -> (imageData: Data, mimeType: String, textNote: String?) {
         guard let root = try JSONSerialization.jsonObject(with: data) as? [String: Any] else {
-            throw MiniBoxImageGenerationError.invalidResponse("Resposta JSON inválida do Google Gemini.")
+            throw MiniBoxImageGenerationError.invalidResponse(L("Resposta JSON inválida do Google Gemini."))
         }
 
         var foundImageData: Data?
@@ -1358,17 +1358,17 @@ public final class MiniBoxImageGenerationEngine: Sendable {
         onProgress: (@Sendable (MiniBoxImageProgress) -> Void)?
     ) async throws -> MiniBoxImageEditResult {
         guard request.sourceImageData == nil, request.maskImageData == nil, request.referenceImages.isEmpty else {
-            throw MiniBoxImageGenerationError.unsupportedOperation("A conexão do Higgsfield aceita texto e referências por URL. Para editar arquivos locais, escolha outro gerador.")
+            throw MiniBoxImageGenerationError.unsupportedOperation(L("A conexão do Higgsfield aceita texto e referências por URL. Para editar arquivos locais, escolha outro gerador."))
         }
         let start = ContinuousClock.now
-        onProgress?(.init(phase: .submitting, message: "Consultando o Higgsfield…"))
+        onProgress?(.init(phase: .submitting, message: L("Consultando o Higgsfield…")))
         let client = MiniBoxMCPClient(.higgsfield)
         let tools = try await client.tools()
         guard let generate = tools.first(where: {
             let name = $0.id.lowercased()
             return name.contains("image") && (name.contains("generate") || name.contains("create")) && !name.contains("video")
         }) ?? tools.first(where: { ["generate", "generate_media", "create_generation"].contains($0.id) }) else {
-            throw MiniBoxImageGenerationError.unsupportedOperation("Esta conta não oferece geração de imagens. Teste o Higgsfield em Ajustes → IA.")
+            throw MiniBoxImageGenerationError.unsupportedOperation(L("Esta conta não oferece geração de imagens. Teste o Higgsfield em Ajustes → IA."))
         }
         guard let profile else { throw MiniBoxMCPClient.Failure.invalid }
         let instruction = """
@@ -1398,7 +1398,7 @@ public final class MiniBoxImageGenerationEngine: Sendable {
                 poll = (status, try await MiniBoxMCPClient.arguments(for: status, instruction: "Check generation ID \(id)", profile: profile))
             }
             guard let (tool, params) = poll else { throw MiniBoxMCPClient.Failure.noImage }
-            onProgress?(.init(phase: .rendering, message: "Gerando no Higgsfield…"))
+            onProgress?(.init(phase: .rendering, message: L("Gerando no Higgsfield…")))
             try await sleep(.seconds(4))
             data = try await client.call(tool, arguments: params)
         }
@@ -1440,7 +1440,7 @@ public final class MiniBoxImageGenerationEngine: Sendable {
 
         // Handle synchronous immediate image return if provided directly
         if let immediateData = submission.inlineImageData {
-            onProgress?(MiniBoxImageProgress(phase: .completed, message: "Imagem pronta", requestID: submission.requestID))
+            onProgress?(MiniBoxImageProgress(phase: .completed, message: L("Imagem pronta"), requestID: submission.requestID))
             return MiniBoxImageEditResult(
                 imageData: immediateData,
                 mimeType: Self.detectImageMimeType(immediateData),
@@ -1451,9 +1451,9 @@ public final class MiniBoxImageGenerationEngine: Sendable {
             )
         }
         if let immediateURL = submission.imageURL {
-            onProgress?(MiniBoxImageProgress(phase: .downloading, message: "Baixando imagem…", requestID: submission.requestID))
+            onProgress?(MiniBoxImageProgress(phase: .downloading, message: L("Baixando imagem…"), requestID: submission.requestID))
             let downloaded = try await downloadImage(from: immediateURL, provider: .higgsfield)
-            onProgress?(MiniBoxImageProgress(phase: .completed, message: "Imagem pronta", requestID: submission.requestID))
+            onProgress?(MiniBoxImageProgress(phase: .completed, message: L("Imagem pronta"), requestID: submission.requestID))
             return MiniBoxImageEditResult(
                 imageData: downloaded.data,
                 mimeType: downloaded.mimeType,
@@ -1466,10 +1466,10 @@ public final class MiniBoxImageGenerationEngine: Sendable {
         }
 
         guard let requestID = submission.requestID, !requestID.isEmpty else {
-            throw MiniBoxImageGenerationError.invalidResponse("Higgsfield não retornou request_id para acompanhar a geração.")
+            throw MiniBoxImageGenerationError.invalidResponse(L("Higgsfield não retornou request_id para acompanhar a geração."))
         }
 
-        onProgress?(MiniBoxImageProgress(phase: .queued, message: "Na fila…", attempt: 0, requestID: requestID))
+        onProgress?(MiniBoxImageProgress(phase: .queued, message: L("Na fila…"), attempt: 0, requestID: requestID))
 
         var attempt = 0
         var simulatedElapsed: Duration = .zero
@@ -1505,12 +1505,12 @@ public final class MiniBoxImageGenerationEngine: Sendable {
             let poll = try Self.parseHiggsfieldStatusResponse(statusData)
             switch poll.state {
             case .queued:
-                onProgress?(MiniBoxImageProgress(phase: .queued, message: "Na fila…", attempt: attempt, requestID: requestID))
+                onProgress?(MiniBoxImageProgress(phase: .queued, message: L("Na fila…"), attempt: attempt, requestID: requestID))
 
             case .rendering:
                 onProgress?(MiniBoxImageProgress(
                     phase: .rendering,
-                    message: "Renderizando no Higgsfield…",
+                    message: L("Renderizando no Higgsfield…"),
                     attempt: attempt,
                     requestID: requestID
                 ))
@@ -1519,7 +1519,7 @@ public final class MiniBoxImageGenerationEngine: Sendable {
                 if let inlineData = poll.inlineImageData {
                     onProgress?(MiniBoxImageProgress(
                         phase: .completed,
-                        message: "Imagem pronta",
+                        message: L("Imagem pronta"),
                         attempt: attempt,
                         requestID: requestID
                     ))
@@ -1537,14 +1537,14 @@ public final class MiniBoxImageGenerationEngine: Sendable {
                 }
                 onProgress?(MiniBoxImageProgress(
                     phase: .downloading,
-                    message: "Baixando imagem…",
+                    message: L("Baixando imagem…"),
                     attempt: attempt,
                     requestID: requestID
                 ))
                 let downloaded = try await downloadImage(from: imageURL, provider: .higgsfield)
                 onProgress?(MiniBoxImageProgress(
                     phase: .completed,
-                    message: "Imagem pronta",
+                    message: L("Imagem pronta"),
                     attempt: attempt,
                     requestID: requestID
                 ))
@@ -1584,7 +1584,7 @@ public final class MiniBoxImageGenerationEngine: Sendable {
             .trimmingCharacters(in: .whitespacesAndNewlines)
             .trimmingCharacters(in: CharacterSet(charactersIn: "/"))
         guard !endpoint.isEmpty, let url = URL(string: "\(higgsfieldBaseURL)/\(endpoint)") else {
-            throw MiniBoxImageGenerationError.invalidResponse("Endpoint Higgsfield inválido.")
+            throw MiniBoxImageGenerationError.invalidResponse(L("Endpoint Higgsfield inválido."))
         }
 
         var urlRequest = URLRequest(url: url, timeoutInterval: 60)
@@ -1621,7 +1621,7 @@ public final class MiniBoxImageGenerationEngine: Sendable {
             .trimmingCharacters(in: .whitespacesAndNewlines)
             .addingPercentEncoding(withAllowedCharacters: .urlPathAllowed) ?? requestID
         guard !encodedID.isEmpty, let url = URL(string: "\(higgsfieldBaseURL)/requests/\(encodedID)/status") else {
-            throw MiniBoxImageGenerationError.invalidResponse("request_id do Higgsfield inválido.")
+            throw MiniBoxImageGenerationError.invalidResponse(L("request_id do Higgsfield inválido."))
         }
         var urlRequest = URLRequest(url: url, timeoutInterval: 30)
         urlRequest.httpMethod = "GET"
@@ -1651,7 +1651,7 @@ public final class MiniBoxImageGenerationEngine: Sendable {
 
     private static func parseHiggsfieldSubmitResponse(_ data: Data) throws -> HiggsfieldSubmitParsed {
         guard let root = try JSONSerialization.jsonObject(with: data) as? [String: Any] else {
-            throw MiniBoxImageGenerationError.invalidResponse("Resposta JSON inválida ao iniciar geração no Higgsfield.")
+            throw MiniBoxImageGenerationError.invalidResponse(L("Resposta JSON inválida ao iniciar geração no Higgsfield."))
         }
         let nested = root["data"] as? [String: Any]
         let requestID = (root["request_id"] as? String)
@@ -1668,7 +1668,7 @@ public final class MiniBoxImageGenerationEngine: Sendable {
 
     private static func parseHiggsfieldStatusResponse(_ data: Data) throws -> HiggsfieldStatusParsed {
         guard let root = try JSONSerialization.jsonObject(with: data) as? [String: Any] else {
-            throw MiniBoxImageGenerationError.invalidResponse("Resposta de status inválida do Higgsfield.")
+            throw MiniBoxImageGenerationError.invalidResponse(L("Resposta de status inválida do Higgsfield."))
         }
         let rawStatus = ((root["status"] as? String) ?? (root["state"] as? String) ?? "")
             .trimmingCharacters(in: .whitespacesAndNewlines)
@@ -1749,13 +1749,13 @@ public final class MiniBoxImageGenerationEngine: Sendable {
             urlRequest = try Self.buildOpenAIGenerationRequest(request, apiKey: apiKey)
         }
 
-        onProgress?(MiniBoxImageProgress(phase: .rendering, message: "Gerando na OpenAI…"))
+        onProgress?(MiniBoxImageProgress(phase: .rendering, message: L("Gerando na OpenAI…")))
         let (data, response) = try await perform(urlRequest)
         try validateHTTPStatus(response.statusCode, data: data, provider: .openAI)
 
         let parsed = try Self.parseOpenAIResponse(data)
         if let imageData = parsed.imageData {
-            onProgress?(MiniBoxImageProgress(phase: .completed, message: "Imagem pronta"))
+            onProgress?(MiniBoxImageProgress(phase: .completed, message: L("Imagem pronta")))
             return MiniBoxImageEditResult(
                 imageData: imageData,
                 mimeType: Self.detectImageMimeType(imageData),
@@ -1766,9 +1766,9 @@ public final class MiniBoxImageGenerationEngine: Sendable {
             )
         }
         if let imageURL = parsed.imageURL {
-            onProgress?(MiniBoxImageProgress(phase: .downloading, message: "Baixando imagem…"))
+            onProgress?(MiniBoxImageProgress(phase: .downloading, message: L("Baixando imagem…")))
             let downloaded = try await downloadImage(from: imageURL, provider: .openAI)
-            onProgress?(MiniBoxImageProgress(phase: .completed, message: "Imagem pronta"))
+            onProgress?(MiniBoxImageProgress(phase: .completed, message: L("Imagem pronta")))
             return MiniBoxImageEditResult(
                 imageData: downloaded.data,
                 mimeType: downloaded.mimeType,
@@ -1788,7 +1788,7 @@ public final class MiniBoxImageGenerationEngine: Sendable {
         apiKey: String
     ) throws -> URLRequest {
         guard let url = URL(string: "\(openAIBaseURL)/images/generations") else {
-            throw MiniBoxImageGenerationError.invalidResponse("URL OpenAI inválida.")
+            throw MiniBoxImageGenerationError.invalidResponse(L("URL OpenAI inválida."))
         }
         var urlRequest = URLRequest(url: url, timeoutInterval: 180)
         urlRequest.httpMethod = "POST"
@@ -1819,11 +1819,11 @@ public final class MiniBoxImageGenerationEngine: Sendable {
     ) throws -> URLRequest {
         guard let sourceData = request.sourceImageData, !sourceData.isEmpty else {
             throw MiniBoxImageGenerationError.unsupportedOperation(
-                "Edição na OpenAI exige uma imagem base além da máscara."
+                L("Edição na OpenAI exige uma imagem base além da máscara.")
             )
         }
         guard let url = URL(string: "\(openAIBaseURL)/images/edits") else {
-            throw MiniBoxImageGenerationError.invalidResponse("URL OpenAI inválida.")
+            throw MiniBoxImageGenerationError.invalidResponse(L("URL OpenAI inválida."))
         }
 
         var urlRequest = URLRequest(url: url, timeoutInterval: 180)
@@ -1884,7 +1884,7 @@ public final class MiniBoxImageGenerationEngine: Sendable {
         guard let root = try JSONSerialization.jsonObject(with: data) as? [String: Any],
               let items = root["data"] as? [[String: Any]],
               let first = items.first else {
-            throw MiniBoxImageGenerationError.invalidResponse("Resposta JSON inválida da OpenAI.")
+            throw MiniBoxImageGenerationError.invalidResponse(L("Resposta JSON inválida da OpenAI."))
         }
         let revised = (first["revised_prompt"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines)
         if let base64 = first["b64_json"] as? String,
@@ -1907,7 +1907,7 @@ public final class MiniBoxImageGenerationEngine: Sendable {
         switch (provider, credentials) {
         case (.gemini, .apiKey(let apiKey)):
             guard let url = URL(string: "\(geminiBaseURL)/gemini-2.5-flash-image") else {
-                throw MiniBoxImageGenerationError.invalidResponse("URL Gemini inválida.")
+                throw MiniBoxImageGenerationError.invalidResponse(L("URL Gemini inválida."))
             }
             var req = URLRequest(url: url, timeoutInterval: 15)
             req.httpMethod = "GET"
@@ -1916,7 +1916,7 @@ public final class MiniBoxImageGenerationEngine: Sendable {
 
         case (.higgsfield, .higgsfield(let keyID, let keySecret)):
             guard let url = URL(string: "\(higgsfieldBaseURL)/requests/health-check/status") else {
-                throw MiniBoxImageGenerationError.invalidResponse("URL Higgsfield inválida.")
+                throw MiniBoxImageGenerationError.invalidResponse(L("URL Higgsfield inválida."))
             }
             var req = URLRequest(url: url, timeoutInterval: 15)
             req.httpMethod = "GET"
@@ -1925,7 +1925,7 @@ public final class MiniBoxImageGenerationEngine: Sendable {
 
         case (.openAI, .apiKey(let apiKey)):
             guard let url = URL(string: "\(openAIBaseURL)/models") else {
-                throw MiniBoxImageGenerationError.invalidResponse("URL OpenAI inválida.")
+                throw MiniBoxImageGenerationError.invalidResponse(L("URL OpenAI inválida."))
             }
             var req = URLRequest(url: url, timeoutInterval: 15)
             req.httpMethod = "GET"
@@ -1962,7 +1962,7 @@ public final class MiniBoxImageGenerationEngine: Sendable {
             throw MiniBoxImageGenerationError.httpError(
                 provider: provider,
                 statusCode: response.statusCode,
-                detail: "Falha ao baixar a imagem gerada (HTTP \(response.statusCode))."
+                detail: L("Falha ao baixar a imagem gerada (HTTP \(response.statusCode)).")
             )
         }
         let headerMime = response.value(forHTTPHeaderField: "Content-Type")?

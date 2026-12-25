@@ -21,7 +21,7 @@ public struct MiniBoxImageStudioHandoff: Identifiable, Equatable, Sendable {
         self.id = id
         self.imagePNGData = imagePNGData
         let label = sourceLabel.trimmingCharacters(in: .whitespacesAndNewlines)
-        self.sourceLabel = label.isEmpty ? "Imagem" : label
+        self.sourceLabel = label.isEmpty ? L("Imagem") : label
         let prompt = initialPrompt?.trimmingCharacters(in: .whitespacesAndNewlines)
         self.initialPrompt = (prompt?.isEmpty ?? true) ? nil : prompt
         self.createdAt = createdAt

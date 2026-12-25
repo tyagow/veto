@@ -34,14 +34,24 @@ enum PrismModelSwitcherSearch {
         case cli = "CLIs"
         case cloud = "Nuvem"
 
+        var title: String {
+            switch self {
+            case .all: L("Todos")
+            case .otherMac: L("Outro Mac")
+            case .mac: L("Neste Mac")
+            case .pi, .cli: rawValue
+            case .cloud: L("Nuvem")
+            }
+        }
+
         var sectionTitle: String {
             switch self {
-            case .all: "Todos"
-            case .otherMac: "\(MiniBoxPrivateEndpoint.preferredFlashProfile().map { MiniBoxAIOrder.name(of: $0) } ?? "Outro Mac") · Rede Privada"
-            case .mac: "Neste Mac · Local"
+            case .all: L("Todos")
+            case .otherMac: L("\(MiniBoxPrivateEndpoint.preferredFlashProfile().map { MiniBoxAIOrder.name(of: $0) } ?? L("Outro Mac")) · Rede Privada")
+            case .mac: L("Neste Mac · Local")
             case .pi: "Pi · CLI"
-            case .cli: "Outros CLIs"
-            case .cloud: "Nuvem · API"
+            case .cli: L("Outros CLIs")
+            case .cloud: L("Nuvem · API")
             }
         }
 
@@ -74,7 +84,7 @@ enum PrismModelSwitcherSearch {
         var tier: MiniBoxSplashTier?
         var missingKey = false
         /// Only what is missing: the settings have no field for the key of most of these providers.
-        var keyHint: String? { missingKey ? "Falta a chave de \(backend.shortName)" : nil }
+        var keyHint: String? { missingKey ? L("Falta a chave de \(backend.shortName)") : nil }
         var isRecent = false
         /// A server on another Mac of the user, such as a larger one. It is not a cloud.
         var isOwnServer = false
@@ -89,7 +99,7 @@ enum PrismModelSwitcherSearch {
             if backend.usesHTTP { return .cloud }
             return .cli
         }
-        var provider: String { isOwnServer ? MiniBoxPrivateEndpoint.preferredFlashProfile().map { MiniBoxAIOrder.name(of: $0) } ?? "Outro Mac" : isLocalDeepPi ? "Neste Mac" : backend.shortName }
+        var provider: String { isOwnServer ? MiniBoxPrivateEndpoint.preferredFlashProfile().map { MiniBoxAIOrder.name(of: $0) } ?? L("Outro Mac") : isLocalDeepPi ? L("Neste Mac") : backend.shortName }
         var quant: String? { isLocalDeepPi ? "Q8→Q4" : MiniBoxAIProfile.quantTag(model.id) }
         var name: String { isOwnServer ? Self.shortName(model.id) : model.displayName }
 
@@ -115,7 +125,7 @@ enum PrismModelSwitcherSearch {
         static var localDeepPi: Row {
             var row = Row(
                 backend: .piCLI,
-                model: .init(id: MiniBoxAIProfile.localDeepPiModelID, displayName: "Pi Agêntico")
+                model: .init(id: MiniBoxAIProfile.localDeepPiModelID, displayName: L("Pi Agêntico"))
             )
             row.isLocalDeepPi = true
             return row
@@ -154,7 +164,7 @@ enum PrismModelSwitcherSearch {
             if (term.count >= 2 && !quant.isEmpty && quant.contains(term))
                 || (term.count >= 3 && names.suffix(2).contains(where: { $0.contains(term) }))
                 || providerWords.contains(where: { $0.hasPrefix(term) })
-                || row.category.rawValue.lowercased().contains(term) { return (2, row) }
+                || row.category.rawValue.lowercased().contains(term) || row.category.title.lowercased().contains(term) { return (2, row) }
             return nil
         }.sorted { $0.0 < $1.0 }.map(\.1)
     }
@@ -309,13 +319,13 @@ struct PrismModelCommandOverlay: View {
     private var searchHeader: some View {
         HStack(spacing: metrics.space(9)) {
             Image(systemName: "magnifyingglass").foregroundStyle(.secondary)
-            TextField("Buscar modelo, provedor ou CLI", text: $query, prompt: Text(""))
+            TextField(L("Buscar modelo, provedor ou CLI"), text: $query, prompt: Text(""))
                 .textFieldStyle(.plain)
                 .font(metrics.font(13, weight: .medium))
                 .focused($focus, equals: .search)
                 .overlay(alignment: .leading) {
                     if query.isEmpty {
-                        Text("Buscar modelo ou origem… (outro mac, pi, codex, opus)")
+                        Text(L("Buscar modelo ou origem… (outro mac, pi, codex, opus)"))
                             .font(metrics.font(13, weight: .medium))
                             .foregroundStyle(.secondary).lineLimit(1).minimumScaleFactor(0.35)
                             .allowsHitTesting(false).accessibilityHidden(true)
@@ -325,7 +335,7 @@ struct PrismModelCommandOverlay: View {
             Button(action: dismiss) {
                 Image(systemName: "xmark").frame(width: metrics.controlHeight(28), height: metrics.controlHeight(28))
                     .background(MiniBoxTheme.Obsidian.pressed, in: Circle()).contentShape(Circle())
-            }.miniBoxIconLabel(name: "Fechar", shortcut: "Esc", side: .bottom)
+            }.miniBoxIconLabel(name: L("Fechar"), shortcut: "Esc", side: .bottom)
         }
         .padding(.horizontal, metrics.space(16)).padding(.vertical, metrics.space(12))
     }
@@ -393,7 +403,7 @@ struct PrismModelCommandOverlay: View {
                         }
                     }
                     if rows.isEmpty {
-                        Text("Nenhum modelo encontrado em \(category.rawValue)")
+                        Text(L("Nenhum modelo encontrado em \(category.title)"))
                             .foregroundStyle(.secondary).padding()
                             .frame(maxWidth: .infinity)
                     }
@@ -433,13 +443,13 @@ struct PrismModelCommandOverlay: View {
 
     private func recentStrip(_ rows: [Search.Row], selected: String?) -> some View {
         VStack(alignment: .leading, spacing: metrics.space(4)) {
-            Text("Recentes").font(metrics.font(.caption)).foregroundStyle(.secondary)
+            Text(L("Recentes")).font(metrics.font(.caption)).foregroundStyle(.secondary)
             HStack(spacing: metrics.space(6)) {
                 ForEach(rows) { row in
                     let quantSuffix = row.quant.map { " · \($0)" } ?? ""
                     let label = row.isLocalDeepPi
-                        ? "Pi Agêntico"
-                        : row.tier.map { $0 == .fast ? "Neste Mac · Qwen4 Q4" : "Neste Mac · Qwen3.8 27B" }
+                        ? L("Pi Agêntico")
+                        : row.tier.map { $0 == .fast ? L("Neste Mac · Qwen4 Q4") : L("Neste Mac · Qwen3.8 27B") }
                         ?? "\(row.provider) · \(row.name)\(quantSuffix)"
                     Button { apply(row) } label: {
                         HStack(spacing: metrics.space(4)) {
@@ -447,7 +457,7 @@ struct PrismModelCommandOverlay: View {
                                 .font(metrics.iconFont(10, weight: .semibold))
                                 .foregroundStyle(row.category.accentColor)
                             Text(label).lineLimit(1).truncationMode(.middle)
-                            if row.id == selected { Image(systemName: "return").accessibilityLabel("Enter para escolher") }
+                            if row.id == selected { Image(systemName: "return").accessibilityLabel(L("Enter para escolher")) }
                         }
                         .font(metrics.font(11, weight: .semibold))
                         .padding(.horizontal, metrics.space(8))
@@ -456,7 +466,7 @@ struct PrismModelCommandOverlay: View {
                         .overlay(Capsule().strokeBorder(row.id == selected ? prismAccent.opacity(0.4) : .clear))
                     }
                     .disabled(!canSelect(row))
-                    .miniBoxTooltip(row.id == selected ? label + " · Enter para escolher" : label)
+                    .miniBoxTooltip(row.id == selected ? label + L(" · Enter para escolher") : label)
                     .accessibilityAddTraits(row.id == selected ? .isSelected : [])
                 }
             }
@@ -482,15 +492,15 @@ struct PrismModelCommandOverlay: View {
                             HStack(spacing: metrics.space(5)) {
                                 Image(systemName: "bolt.fill")
                                     .foregroundStyle(MiniBoxTheme.signalAmber)
-                                Text("\(MiniBoxSplashTier.fast.displayName) · Direto")
+                                Text(L("\(MiniBoxSplashTier.fast.displayName) · Direto"))
                                     .font(metrics.font(13, weight: .semibold))
                                 Spacer(minLength: 0)
                                 if fastResident {
                                     Circle().fill(MiniBoxTheme.signalGreen).frame(width: 7, height: 7)
-                                        .accessibilityLabel("Modelo carregado neste Mac")
+                                        .accessibilityLabel(L("Modelo carregado neste Mac"))
                                 }
                             }
-                            Text("Neste Mac · \(fastQuant) · imediato · 1M ctx")
+                            Text(L("Neste Mac · \(fastQuant) · imediato · 1M ctx"))
                                 .font(metrics.font(.caption)).foregroundStyle(.secondary)
                         }
                         .lineLimit(1).minimumScaleFactor(0.5)
@@ -499,7 +509,7 @@ struct PrismModelCommandOverlay: View {
                 }
                 .id(fastRow.id)
                 .disabled(!fastInstalled || splash.switchingTo != nil)
-                .miniBoxTooltip(fastResident ? "Carregado neste Mac · " + MiniBoxSplashTier.fast.summary : MiniBoxSplashTier.fast.summary)
+                .miniBoxTooltip(fastResident ? L("Carregado neste Mac · ") + MiniBoxSplashTier.fast.summary : MiniBoxSplashTier.fast.summary)
 
                 Button { apply(deepPiRow) } label: {
                     MiniBoxPopoverCard(isSelected: selected == deepPiRow.id || deepPiActive, accent: prismAccent) {
@@ -507,15 +517,15 @@ struct PrismModelCommandOverlay: View {
                             HStack(spacing: metrics.space(5)) {
                                 Image(systemName: "brain")
                                     .foregroundStyle(MiniBoxTheme.PlaceAccent.chat.color)
-                                Text("Pi Agêntico")
+                                Text(L("Pi Agêntico"))
                                     .font(metrics.font(13, weight: .semibold))
                                 Spacer(minLength: 0)
                                 if deepPiActive {
                                     Circle().fill(MiniBoxTheme.signalGreen).frame(width: 7, height: 7)
-                                        .accessibilityLabel("Motor Pi Agêntico ativo")
+                                        .accessibilityLabel(L("Motor Pi Agêntico ativo"))
                                 }
                             }
-                            Text(ownServer != nil ? "Na pasta · várias etapas · só leitura" : "A3B \(fastQuant) · várias etapas · só leitura")
+                            Text(ownServer != nil ? L("Na pasta · várias etapas · só leitura") : L("A3B \(fastQuant) · várias etapas · só leitura"))
                                 .font(metrics.font(.caption)).foregroundStyle(.secondary)
                         }
                         .lineLimit(1).minimumScaleFactor(0.5)
@@ -525,12 +535,12 @@ struct PrismModelCommandOverlay: View {
                 .id(deepPiRow.id)
                 .disabled(!deepPiAvailable || splash.switchingTo != nil)
                 .miniBoxTooltip(deepPiAvailable
-                    ? "Pi roda neste Mac na pasta aberta do Chat (lê o AGENTS.md e os arquivos, e não altera nem executa nada), com o seu outro Mac, ou com A3B \(fastQuant) neste quando ele não responde"
-                    : "Requer Pi CLI e Splash local instalados")
+                    ? L("Pi roda neste Mac na pasta aberta do Chat (lê o AGENTS.md e os arquivos, e não altera nem executa nada), com o seu outro Mac, ou com A3B \(fastQuant) neste quando ele não responde")
+                    : L("Requer Pi CLI e Splash local instalados"))
             }
             Text(splash.statusMessage ?? (ownServer != nil
-                ? "Direto roda neste Mac · Pi Agêntico usa o seu outro Mac, ou A3B \(fastQuant) neste"
-                : "Neste Mac · mesmo A3B \(fastQuant), direto ou em loop agêntico"))
+                ? L("Direto roda neste Mac · Pi Agêntico usa o seu outro Mac, ou A3B \(fastQuant) neste")
+                : L("Neste Mac · mesmo A3B \(fastQuant), direto ou em loop agêntico")))
                 .font(metrics.font(.caption)).foregroundStyle(.secondary)
         }
         .padding(.bottom, metrics.space(4))
@@ -544,7 +554,7 @@ struct PrismModelCommandOverlay: View {
         let detail = row.keyHint ?? (modelID.isEmpty ? row.provider : modelID)
         let symbol = row.category.symbolName
         let originTint = row.category.accentColor
-        let badge = row.missingKey ? "Sem chave" : current ? "Ativo" : row.category.rawValue
+        let badge = row.missingKey ? L("Sem chave") : current ? L("Ativo") : row.category.title
         return HStack(spacing: metrics.space(6)) {
             Button { apply(row) } label: {
                 HStack(spacing: metrics.space(8)) {
@@ -578,13 +588,13 @@ struct PrismModelCommandOverlay: View {
                         .padding(.horizontal, metrics.space(8)).padding(.vertical, metrics.space(2))
                         .background((current ? MiniBoxTheme.signalGreen : originTint).opacity(0.14), in: Capsule())
                         .fixedSize()
-                    if selected { Image(systemName: "return").foregroundStyle(.secondary).accessibilityLabel("Enter para escolher") }
+                    if selected { Image(systemName: "return").foregroundStyle(.secondary).accessibilityLabel(L("Enter para escolher")) }
                 }
                 .lineLimit(1)
                 .frame(maxWidth: .infinity, minHeight: metrics.controlHeight(36))
                 .contentShape(Rectangle())
             }
-            .miniBoxTooltip(detail + (selected ? " · Enter para escolher" : ""))
+            .miniBoxTooltip(detail + (selected ? L(" · Enter para escolher") : ""))
             .accessibilityAddTraits(selected ? .isSelected : [])
             if backend.usesHTTP {
                 let loading = state(for: profile(for: backend)).isLoading
@@ -597,7 +607,7 @@ struct PrismModelCommandOverlay: View {
                 }
                 .frame(width: metrics.controlHeight(24), height: metrics.controlHeight(24))
                 .disabled(loading)
-                .miniBoxIconLabel(name: loading ? "Atualizando modelos de \(backend.shortName)…" : "Atualizar modelos de \(backend.shortName)")
+                .miniBoxIconLabel(name: loading ? L("Atualizando modelos de \(backend.shortName)…") : L("Atualizar modelos de \(backend.shortName)"))
             }
         }
         .padding(.horizontal, metrics.space(8))
@@ -649,9 +659,9 @@ struct PrismModelCommandOverlay: View {
                 if backend == .openAICompatible {
                     field("Endpoint URL", text: draft.endpointURL, target: .endpoint)
                 } else if backend == .customCLI {
-                    field("Comando CLI que lê stdin", text: draft.customCommand, target: .command)
+                    field(L("Comando CLI que lê stdin"), text: draft.customCommand, target: .command)
                 }
-                field("ID do modelo", text: draft.model, target: .model)
+                field(L("ID do modelo"), text: draft.model, target: .model)
             }
             .padding(.horizontal, metrics.space(14))
         }
@@ -685,7 +695,7 @@ struct PrismModelCommandOverlay: View {
     private var effortStrip: some View {
         let levels: [(PrismEffort, String)] = [(.low, PrismEffort.low.label), (.medium, PrismEffort.medium.label), (.high, PrismEffort.high.label), (.xhigh, PrismEffort.xhigh.label)]
         return HStack(spacing: metrics.space(6)) {
-            Image(systemName: "brain").foregroundStyle(.secondary).miniBoxTooltip("Quanto pensar").accessibilityLabel("Quanto pensar")
+            Image(systemName: "brain").foregroundStyle(.secondary).miniBoxTooltip(L("Quanto pensar")).accessibilityLabel(L("Quanto pensar"))
             ForEach(levels, id: \.0) { effort, label in
                 MiniBoxPopoverSegment(label, selected: active.effort == effort, accent: prismAccent) {
                     var profile = active
@@ -702,28 +712,28 @@ struct PrismModelCommandOverlay: View {
             Button {
                 if custom == nil { edit(active) } else { custom = nil; focus = .search }
             } label: {
-                Label(metrics.text > 1.35 ? "ID / URL" : "ID / Endpoint customizado",
+                Label(metrics.text > 1.35 ? "ID / URL" : L("ID / Endpoint customizado"),
                       systemImage: custom == nil ? "plus" : "minus")
             }
             Spacer(minLength: 0)
             if session.profileOverride != nil {
-                Button(metrics.text > 1.35 ? "Padrão" : "Usar padrão de \(session.chatMode.title)") {
+                Button(metrics.text > 1.35 ? L("Padrão") : L("Usar padrão de \(session.chatMode.title)")) {
                     session.setProfileOverride(nil)
                     custom = nil
                     focus = .search
                 }
-                .help("Remove a escolha manual e volta para o motor padrão do modo \(session.chatMode.title)")
+                .help(L("Remove a escolha manual e volta para o motor padrão do modo \(session.chatMode.title)"))
             }
             Button {
                 let tier = session.chatMode.routingTier
                 let current = session.resolvedExecutionProfile(for: tier)
                 PrismConfigStore.shared.routing[tier] = current
-                ToastHUD.shared.show(title: "Padrão de \(session.chatMode.title) atualizado", subtitle: current.badgeLabel,
+                ToastHUD.shared.show(title: L("Padrão de \(session.chatMode.title) atualizado"), subtitle: current.badgeLabel,
                                      symbolName: "checkmark.circle.fill", accent: prismAccent)
             } label: { Image(systemName: "star") }
             .disabled(custom != nil)
-            .miniBoxIconLabel(name: "Salvar como padrão do modo \(session.chatMode.title)")
-            Button("Concluído", action: finish).buttonStyle(ChatPrimaryButton()).help("Concluído (⌘M / Esc)")
+            .miniBoxIconLabel(name: L("Salvar como padrão do modo \(session.chatMode.title)"))
+            Button(L("Concluído"), action: finish).buttonStyle(ChatPrimaryButton()).help(L("Concluído (⌘M / Esc)"))
         }
         .font(metrics.font(12, weight: .medium))
         .lineLimit(1).minimumScaleFactor(0.5)

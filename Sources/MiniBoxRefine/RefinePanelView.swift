@@ -63,7 +63,7 @@ struct RefinePanelView: View {
         HStack(spacing: metrics.space(8)) {
             Image(systemName: "wand.and.stars")
                 .foregroundStyle(Calm.accentInk.color)
-            Text("Refinar")
+            Text(L("Refinar"))
                 .font(metrics.font(Calm.body, weight: .semibold))
             Text("·")
                 .foregroundStyle(Calm.tertiary.color)
@@ -72,7 +72,7 @@ struct RefinePanelView: View {
                 .foregroundStyle(Calm.secondary.color)
                 .lineLimit(1)
             if state.wordCount > 0 {
-                Text("\(state.wordCount) \(state.wordCount == 1 ? "palavra" : "palavras")")
+                Text("\(state.wordCount) \(state.wordCount == 1 ? L("palavra") : L("palavras"))")
                     .font(metrics.font(Calm.caption))
                     .foregroundStyle(Calm.tertiary.color)
                     .monospacedDigit()
@@ -87,7 +87,7 @@ struct RefinePanelView: View {
                     .foregroundStyle(state.stage == .history ? Calm.accentInk.color : Calm.secondary.color)
             }
             .buttonStyle(.plain)
-            .miniBoxIconLabel(name: "Histórico recente (\(store.history.count))", side: .bottom)
+            .miniBoxIconLabel(name: L("Histórico recente (\(store.history.count))"), side: .bottom)
 
             Button {
                 controller.dismiss()
@@ -98,7 +98,7 @@ struct RefinePanelView: View {
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .miniBoxIconLabel(name: "Fechar", shortcut: "Esc", side: .bottom)
+            .miniBoxIconLabel(name: L("Fechar"), shortcut: "Esc", side: .bottom)
         }
         .padding(.horizontal, metrics.space(14))
         .padding(.vertical, metrics.space(10))
@@ -106,10 +106,10 @@ struct RefinePanelView: View {
     }
 
     private var engineMenu: some View {
-        MiniBoxMenuPicker("Onde a IA roda", selection: Binding(get: { state.engineOverride == .fastLocal ? .fastLocal : nil }, set: {
+        MiniBoxMenuPicker(L("Onde a IA roda"), selection: Binding(get: { state.engineOverride == .fastLocal ? .fastLocal : nil }, set: {
             state.engineOverride = $0
             store.globalEngineOverride = $0
-        }), options: [nil, .fastLocal] as [RefineEnginePreference?], showsTitle: false) { (choice: RefineEnginePreference?) in choice == nil ? "IA automática" : "Neste Mac" }
+        }), options: [nil, .fastLocal] as [RefineEnginePreference?], showsTitle: false) { (choice: RefineEnginePreference?) in choice == nil ? L("IA automática") : L("Neste Mac") }
     }
 
     // MARK: - Step 1: Pick Template / Dictate / Ad-hoc
@@ -131,7 +131,7 @@ struct RefinePanelView: View {
                 TextField(
                     "",
                     text: $state.query,
-                    prompt: Text("Aperte 0–6, busque template ou digite uma instrução livre…")
+                    prompt: Text(L("Aperte 0–6, busque template ou digite uma instrução livre…"))
                         .foregroundStyle(Calm.tertiary.color)
                 )
                 .textFieldStyle(.plain)
@@ -153,7 +153,7 @@ struct RefinePanelView: View {
                             .frame(width: metrics.controlHeight(24), height: metrics.controlHeight(24))
                     }
                     .buttonStyle(.plain)
-                    .miniBoxIconLabel(name: "Limpar busca")
+                    .miniBoxIconLabel(name: L("Limpar busca"))
                 }
                 Button {
                     state.stage = .editor(RefineTemplate(
@@ -164,7 +164,7 @@ struct RefinePanelView: View {
                         systemPrompt: ""
                     ))
                 } label: {
-                    Label("Novo", systemImage: "plus")
+                    Label(L("Novo"), systemImage: "plus")
                         .font(metrics.font(Calm.caption).weight(.semibold))
                         .foregroundStyle(Calm.secondary.color)
                         .padding(.horizontal, metrics.space(8))
@@ -172,7 +172,7 @@ struct RefinePanelView: View {
                         .background(Calm.raised.color, in: RoundedRectangle(cornerRadius: Calm.corner))
                 }
                 .buttonStyle(.plain)
-                .help("Criar template customizado")
+                .help(L("Criar template customizado"))
             }
             .padding(.horizontal, metrics.space(14))
             .padding(.vertical, metrics.space(10))
@@ -198,14 +198,14 @@ struct RefinePanelView: View {
                     }
 
                     if !builtIns.isEmpty {
-                        sectionTitle("Templates rápidos")
+                        sectionTitle(L("Templates rápidos"))
                         ForEach(builtIns) { template in
                             templateRow(template)
                         }
                     }
 
                     if !customs.isEmpty {
-                        sectionTitle("Meus templates")
+                        sectionTitle(L("Meus templates"))
                         ForEach(customs) { template in
                             templateRow(template)
                         }
@@ -217,15 +217,15 @@ struct RefinePanelView: View {
 
             Rectangle().fill(Calm.hairline.color).frame(height: 1)
             HStack(spacing: metrics.space(12)) {
-                Text("0 com contexto")
+                Text(L("0 com contexto"))
                 Text("·")
-                Text("1–6 abrir preview")
+                Text(L("1–6 abrir preview"))
                 Text("·")
-                Text("⇧1–6 modo Turbo")
+                Text(L("⇧1–6 modo Turbo"))
                 Text("·")
-                Text("⌘D ditar")
+                Text(L("⌘D ditar"))
                 Spacer(minLength: 0)
-                Text("Esc fechar")
+                Text(L("Esc fechar"))
             }
             .font(metrics.font(Calm.caption))
             .foregroundStyle(Calm.tertiary.color)
@@ -242,7 +242,7 @@ struct RefinePanelView: View {
                     TextField(
                         "",
                         text: $state.inputText,
-                        prompt: Text(listening ? "Pode falar sua ideia…" : "Cole, digite ou dite o texto para refinar…")
+                        prompt: Text(listening ? L("Pode falar sua ideia…") : L("Cole, digite ou dite o texto para refinar…"))
                             .foregroundStyle(Calm.tertiary.color),
                         axis: .vertical
                     )
@@ -255,7 +255,7 @@ struct RefinePanelView: View {
                     VStack(spacing: metrics.space(4)) {
                         dictateButton(listening: listening)
                         if !state.effectiveInput.isEmpty && !listening {
-                            Button("Pronto") {
+                            Button(L("Pronto")) {
                                 state.isEditingInput = false
                                 searchFocused = true
                             }
@@ -281,7 +281,7 @@ struct RefinePanelView: View {
                             .foregroundStyle(Calm.secondary.color)
                     }
                     .buttonStyle(.plain)
-                    .miniBoxIconLabel(name: "Editar texto de entrada")
+                    .miniBoxIconLabel(name: L("Editar texto de entrada"))
                     dictateButton(listening: listening)
                 }
             }
@@ -304,7 +304,7 @@ struct RefinePanelView: View {
                 Image(systemName: listening ? "stop.fill" : "mic.fill")
                     .foregroundStyle(listening ? Calm.recording.color : Calm.accentInk.color)
                 if listening {
-                    Text("Parar")
+                    Text(L("Parar"))
                         .font(metrics.font(Calm.caption).weight(.semibold))
                         .foregroundStyle(Calm.recording.color)
                 }
@@ -314,7 +314,7 @@ struct RefinePanelView: View {
             .background((listening ? Calm.recording.color : Calm.accentInk.color).opacity(0.14), in: RoundedRectangle(cornerRadius: Calm.corner))
         }
         .buttonStyle(.plain)
-        .miniBoxIconLabel(name: listening ? "Parar ditado" : "Ditar ideia por voz", shortcut: "⌘D")
+        .miniBoxIconLabel(name: listening ? L("Parar ditado") : L("Ditar ideia por voz"), shortcut: "⌘D")
     }
 
     private func sectionTitle(_ title: String) -> some View {
@@ -333,9 +333,9 @@ struct RefinePanelView: View {
             HStack(spacing: metrics.space(10)) {
                 Image(systemName: "folder.badge.gearshape").foregroundStyle(Calm.accentInk.color).frame(width: metrics.icon(18))
                 VStack(alignment: .leading, spacing: 1) {
-                    Text("Com contexto").font(metrics.font(Calm.body, weight: .semibold)).foregroundStyle(Calm.primary.color)
-                    Text(run == nil ? "Acha o projeto desta janela, lê os arquivos e a conversa, e escreve com o que achou. Só lê."
-                         : run?.status == .working ? "Está trabalhando. Clique para ver." : "Está pronto. Clique para ver.")
+                    Text(L("Com contexto")).font(metrics.font(Calm.body, weight: .semibold)).foregroundStyle(Calm.primary.color)
+                    Text(run == nil ? L("Acha o projeto desta janela, lê os arquivos e a conversa, e escreve com o que achou. Só lê.")
+                         : run?.status == .working ? L("Está trabalhando. Clique para ver.") : L("Está pronto. Clique para ver."))
                         .font(metrics.font(Calm.caption)).foregroundStyle(Calm.secondary.color).lineLimit(2).multilineTextAlignment(.leading)
                 }
                 Spacer(minLength: 0)
@@ -358,7 +358,7 @@ struct RefinePanelView: View {
                     .foregroundStyle(Calm.accentInk.color)
                     .frame(width: metrics.icon(18))
                 VStack(alignment: .leading, spacing: 1) {
-                    Text("Aplicar instrução livre")
+                    Text(L("Aplicar instrução livre"))
                         .font(metrics.font(Calm.body, weight: .semibold))
                         .foregroundStyle(Calm.primary.color)
                     Text("“\(instruction)”")
@@ -396,18 +396,18 @@ struct RefinePanelView: View {
                 Button {
                     state.stage = .pick
                 } label: {
-                    Label("Voltar", systemImage: "chevron.left")
+                    Label(L("Voltar"), systemImage: "chevron.left")
                         .font(metrics.font(Calm.caption).weight(.medium))
                         .foregroundStyle(Calm.secondary.color)
                 }
                 .buttonStyle(.plain)
                 Spacer()
-                Text("Histórico")
+                Text(L("Histórico"))
                     .font(metrics.font(Calm.caption).weight(.semibold))
                     .foregroundStyle(Calm.secondary.color)
                 Spacer()
                 if !store.history.isEmpty {
-                    Button("Limpar") { store.clearHistory() }
+                    Button(L("Limpar")) { store.clearHistory() }
                         .buttonStyle(.plain)
                         .font(metrics.font(Calm.caption))
                         .foregroundStyle(Calm.tertiary.color)
@@ -422,7 +422,7 @@ struct RefinePanelView: View {
                     Image(systemName: "clock")
                         .font(metrics.iconFont(20))
                         .foregroundStyle(Calm.tertiary.color)
-                    Text("Nenhum refinamento salvo ainda")
+                    Text(L("Nenhum refinamento salvo ainda"))
                         .foregroundStyle(Calm.secondary.color)
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -448,7 +448,7 @@ struct RefinePanelView: View {
                                         .lineLimit(2)
                                 }
                                 Spacer(minLength: 0)
-                                Button("Copiar") { controller.copyAndClose(item.refinedText) }.buttonStyle(.miniBoxSecondary)
+                                Button(L("Copiar")) { controller.copyAndClose(item.refinedText) }.buttonStyle(.miniBoxSecondary)
                             }
                             .padding(metrics.space(10))
                             .background(Calm.raised.color.opacity(0.55),
@@ -525,7 +525,7 @@ private struct RefineTemplateListRow: View {
                         .foregroundStyle(Calm.warning.color)
                 }
                 .buttonStyle(.plain)
-                .miniBoxIconLabel(name: "Modo Turbo (refinar e colar sem preview)")
+                .miniBoxIconLabel(name: L("Modo Turbo (refinar e colar sem preview)"))
 
                 Button(action: onEdit) {
                     Image(systemName: "slider.horizontal.3")
@@ -533,7 +533,7 @@ private struct RefineTemplateListRow: View {
                         .foregroundStyle(Calm.secondary.color)
                 }
                 .buttonStyle(.plain)
-                .miniBoxIconLabel(name: "Editar template \(template.name)")
+                .miniBoxIconLabel(name: L("Editar template \(template.name)"))
             }
         }
         .background(hovering ? Calm.rowHover.color : .clear, in: shape)

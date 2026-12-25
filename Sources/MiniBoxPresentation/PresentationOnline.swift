@@ -23,8 +23,8 @@ package enum PresentationOnline {
         return planner
     }
 
-    static let secret = "Parece haver uma senha ou chave aqui. Não enviei nada. ⌥⇧P lê só com a IA deste Mac ou da sua rede."
-    static let onlyOnline = "Parece haver uma senha ou chave aqui, e a sua lista só tem IAs online. Não enviei nada."
+    static let secret = L("Parece haver uma senha ou chave aqui. Não enviei nada. ⌥⇧P lê só com a IA deste Mac ou da sua rede.")
+    static let onlyOnline = L("Parece haver uma senha ou chave aqui, e a sua lista só tem IAs online. Não enviei nada.")
 
     static func holdsSecret(_ source: PresentationSource) -> Bool {
         let text = source.name + "\n" + source.originalText
@@ -47,13 +47,13 @@ package enum PresentationOnline {
     }
 
     static func reason(_ error: Error) -> String {
-        let local = " ⌥⇧P lê com as IAs da sua lista."
-        if (error as? URLError)?.code == .timedOut { return "O Claude demorou demais." + local }
+        let local = L(" ⌥⇧P lê com as IAs da sua lista.")
+        if (error as? URLError)?.code == .timedOut { return L("O Claude demorou demais.") + local }
         return switch error as? MiniBoxAIRunnerError {
-        case .executableNotFound: "O Claude Code não está instalado." + local
+        case .executableNotFound: L("O Claude Code não está instalado.") + local
         case .localFailed(let words): words
-        case .emptyResponse: "O Claude respondeu, mas sem separar os assuntos." + local
-        default: "O Claude não respondeu. Veja a internet, o login do Claude Code ou o limite da assinatura." + local
+        case .emptyResponse: L("O Claude respondeu, mas sem separar os assuntos.") + local
+        default: L("O Claude não respondeu. Veja a internet, o login do Claude Code ou o limite da assinatura.") + local
         }
     }
 }

@@ -144,9 +144,9 @@ private struct StoryToneStyle {
 
     init(_ tone: SourcePhrase.Tone) {
         switch tone {
-        case .positive: (ink, symbol, label) = (P.emerald.color, "checkmark.circle.fill", "Ponto positivo")
-        case .negative: (ink, symbol, label) = (P.coral.color, "exclamationmark.triangle.fill", "Ponto de atenção")
-        case .neutral: (ink, symbol, label) = (P.muted.color, "circle.fill", "Informação")
+        case .positive: (ink, symbol, label) = (P.emerald.color, "checkmark.circle.fill", L("Ponto positivo"))
+        case .negative: (ink, symbol, label) = (P.coral.color, "exclamationmark.triangle.fill", L("Ponto de atenção"))
+        case .neutral: (ink, symbol, label) = (P.muted.color, "circle.fill", L("Informação"))
         }
     }
 }
@@ -165,7 +165,7 @@ private struct StoryLeadBar: View {
         if interactive {
             Button { ctx.select(phrase.span) } label: { bar }
                 .buttonStyle(.plain)
-                .miniBoxIconLabel(name: "Mostrar esta frase no texto")
+                .miniBoxIconLabel(name: L("Mostrar esta frase no texto"))
                 .onHover { ctx.hover(phrase.span, $0) }
                 .opacity(progress)
                 .offset(y: 10 * (1 - progress))
@@ -223,7 +223,7 @@ struct ScoreRingBlock: View {
                     HStack(alignment: .center, spacing: metrics.space(24)) { ring(t); facts(t) }
                 }
                 if let next = spec.next {
-                    StoryLeadBar(label: "PRÓXIMO", phrase: next, ctx: ctx, progress: CanvasIntroCurve.part(t, 0.72, 0.2))
+                    StoryLeadBar(label: L("PRÓXIMO"), phrase: next, ctx: ctx, progress: CanvasIntroCurve.part(t, 0.72, 0.2))
                 }
             }
         }
@@ -337,7 +337,7 @@ struct ChoiceCardsBlock: View {
                     HStack(alignment: .top, spacing: metrics.space(14)) { cards(t, mode) }
                 }
                 if let rationale = spec.rationale {
-                    StoryLeadBar(label: mode == .readOnly ? "O RELATÓRIO RECOMENDA" : "RECOMENDAÇÃO", phrase: rationale, ctx: ctx,
+                    StoryLeadBar(label: mode == .readOnly ? L("O RELATÓRIO RECOMENDA") : L("RECOMENDAÇÃO"), phrase: rationale, ctx: ctx,
                                  progress: CanvasIntroCurve.part(t, 0.74, 0.2), interactive: mode != .readOnly)
                 }
                 if mode == .buttons, let answer { answerButtons(answer).opacity(CanvasIntroCurve.part(t, 0.8, 0.2)) }
@@ -354,7 +354,7 @@ struct ChoiceCardsBlock: View {
     /// The card's own answers, as text buttons, when its options are not the report's.
     private func answerButtons(_ answer: VisualCanvasAnswer) -> some View {
         VStack(alignment: .leading, spacing: metrics.space(8)) {
-            Text("O card pede uma resposta").font(metrics.font(.callout).weight(.semibold)).foregroundStyle(P.ink.color)
+            Text(L("O card pede uma resposta")).font(metrics.font(.callout).weight(.semibold)).foregroundStyle(P.ink.color)
             CanvasFlowLayout(spacing: metrics.space(8), lineSpacing: metrics.space(8)) {
                 ForEach(Array(answer.choices.enumerated()), id: \.offset) { i, choice in
                     if i == 0 {
@@ -382,11 +382,11 @@ struct ChoiceCardsBlock: View {
         }
         if case .options(let map) = mode, let id = map[option.name], let answer {
             placed(AnyView(
-                Button { answer.choose(id) } label: { face(option, t: t, index: index, sendLabel: "Escolher \(option.name)") }
+                Button { answer.choose(id) } label: { face(option, t: t, index: index, sendLabel: L("Escolher \(option.name)")) }
                     .buttonStyle(.plain)
                     .onHover { hovered = $0 ? option.name : (hovered == option.name ? nil : hovered) }
-                    .miniBoxIconLabel(name: "Envia \(option.name) como a sua resposta")
-                    .accessibilityLabel("Escolher \(option.name)")
+                    .miniBoxIconLabel(name: L("Envia \(option.name) como a sua resposta"))
+                    .accessibilityLabel(L("Escolher \(option.name)"))
             ))
         } else {
             placed(AnyView(
@@ -403,8 +403,8 @@ struct ChoiceCardsBlock: View {
         let positive = MiniBoxTheme.actionToken(for: .positive)
         let primary = MiniBoxTheme.actionToken(for: .primary)
         let isHover = sendLabel != nil && hovered == option.name
-        let tag = sendLabel == nil ? (!decided ? "OPÇÃO" : isPick ? "O RELATÓRIO RECOMENDA" : "ALTERNATIVA")
-            : (!decided ? "OPÇÃO" : isPick ? "RECOMENDADO" : "ALTERNATIVA")
+        let tag = sendLabel == nil ? (!decided ? L("OPÇÃO") : isPick ? L("O RELATÓRIO RECOMENDA") : L("ALTERNATIVA"))
+            : (!decided ? L("OPÇÃO") : isPick ? L("RECOMENDADO") : L("ALTERNATIVA"))
         return VStack(alignment: .leading, spacing: metrics.space(10)) {
             HStack(alignment: .center) {
                 Text(tag)
@@ -541,7 +541,7 @@ struct StepTrackBlock: View {
         }
         .buttonStyle(.plain)
         .onHover { ctx.hover(spec.steps[i].span, $0) }
-        .accessibilityLabel("Passo \(i + 1): \(spec.steps[i].text)")
+        .accessibilityLabel(L("Passo \(i + 1): \(spec.steps[i].text)"))
     }
 
     private func horizontal(_ t: Double) -> some View {

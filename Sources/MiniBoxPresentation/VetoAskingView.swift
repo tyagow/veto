@@ -5,11 +5,11 @@ import SwiftUI
 extension PresentationStageModel {
     /// While the reader asks, the buttons below act on the question.
     func askingFooter(isSmall: Bool = false) -> VetoFooter {
-        let titles = ["Perguntar", "Parar", "Tentar de novo"]
+        let titles = [L("Perguntar"), L("Parar"), L("Tentar de novo")]
         // What is written waits for its turn, so the button sends it even while another answer is coming.
         let stops = asking.isRunning && asking.draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
-        var secondary = [VetoAction("Continuar na conversa", perform: askReading)]
-        if !isSmall, let turn = asking.answered { secondary.append(VetoAction("Copiar resposta") { self.take(self.copied(turn), "Resposta copiada") }) }
+        var secondary = [VetoAction(L("Continuar na conversa"), perform: askReading)]
+        if !isSmall, let turn = asking.answered { secondary.append(VetoAction(L("Copiar resposta", use: "answer")) { self.take(self.copied(turn), L("Resposta copiada")) }) }
         return VetoFooter(VetoAction(isSmall ? Array(titles.prefix(2)) : titles, index: stops ? 1 : asking.canRetry && !isSmall ? 2 : 0) {
             if stops { self.asking.stop() } else { self.submitQuestion() }
         }, secondary: secondary)
@@ -83,8 +83,8 @@ private struct VetoAskingPage: View {
     }
 
     private var placeholder: String {
-        if let last = asking.current { return last.isRunning ? "Escreva a próxima pergunta" : "Pergunte mais" }
-        return model.currentTopic == nil ? "Pergunte sobre este texto" : "Pergunte sobre este tema"
+        if let last = asking.current { return last.isRunning ? L("Escreva a próxima pergunta") : L("Pergunte mais") }
+        return model.currentTopic == nil ? L("Pergunte sobre este texto") : L("Pergunte sobre este tema")
     }
 
     var body: some View {
@@ -156,8 +156,8 @@ private struct VetoAskingPage: View {
 
     private var start: some View {
         VStack(alignment: .leading, spacing: 0) {
-            VetoText("O que você quer saber?", role: .title, id: "asking.title").accessibilityAddTraits(.isHeader)
-            VetoText("A resposta vem só deste texto, com o trecho que a prova.", role: .item, id: "asking.promise")
+            VetoText(L("O que você quer saber?"), role: .title, id: "asking.title").accessibilityAddTraits(.isHeader)
+            VetoText(L("A resposta vem só deste texto, com o trecho que a prova."), role: .item, id: "asking.promise")
                 .foregroundStyle(palette.quiet.color).fixedSize(horizontal: false, vertical: true).padding(.top, 6).padding(.bottom, 20)
             ForEach(Array(asking.suggestions.enumerated()), id: \.offset) { index, question in
                 let isPicked = asking.picked == index
@@ -172,7 +172,7 @@ private struct VetoAskingPage: View {
                     .padding(.vertical, 15).frame(minHeight: 44).contentShape(Rectangle())
                     .overlay(alignment: .top) { palette.rule.color.frame(height: 1) }
                 }
-                .buttonStyle(VetoPress()).miniBoxIconLabel(name: "Perguntar: " + question).accessibilityAddTraits(isPicked ? .isSelected : [])
+                .buttonStyle(VetoPress()).miniBoxIconLabel(name: L("Perguntar: ") + question).accessibilityAddTraits(isPicked ? .isSelected : [])
             }
         }
     }
@@ -188,7 +188,7 @@ private struct VetoAskingPage: View {
             }
             .padding(.vertical, 12).frame(minHeight: 44).contentShape(Rectangle())
             .overlay(alignment: .bottom) { palette.rule.color.frame(height: 1) }
-        }.buttonStyle(VetoPress()).miniBoxIconLabel(name: "Abrir a resposta: " + turn.question)
+        }.buttonStyle(VetoPress()).miniBoxIconLabel(name: L("Abrir a resposta: ") + turn.question)
     }
 
     private func open(_ turn: VetoTurn) -> some View {
@@ -216,7 +216,7 @@ private struct VetoAskingPage: View {
     @ViewBuilder private func answer(_ turn: VetoTurn) -> some View {
         VStack(alignment: .leading, spacing: 12) {
             if turn.state == .waiting {
-                VetoBusy(model.readingBusy ? "Terminando a leitura antes de responder" : "Procurando a resposta no texto", role: .item, id: "asking.wait", speed: VetoSpeedLabel())
+                VetoBusy(model.readingBusy ? L("Terminando a leitura antes de responder") : L("Procurando a resposta no texto"), role: .item, id: "asking.wait", speed: VetoSpeedLabel())
                 VStack(alignment: .leading, spacing: 16) {
                     VetoGhost(width: 520, order: 1)
                     VetoGhost(width: 460, order: 2)
@@ -226,15 +226,15 @@ private struct VetoAskingPage: View {
                 VetoText(reason, role: .title, id: "asking.error").fixedSize(horizontal: false, vertical: true)
             } else if turn.answer.outcome == .said {
                 words(turn.answer.text)
-                if turn.state == .stopped { note("Você parou esta resposta.") }
+                if turn.state == .stopped { note(L("Você parou esta resposta.")) }
             } else {
-                VetoText(turn.answer.outcome == .unproven ? VetoTurn.unproven : turn.isPartial ? "Não achei isso no texto." : VetoTurn.absent, role: .title, id: "asking.absent")
+                VetoText(turn.answer.outcome == .unproven ? VetoTurn.unproven : turn.isPartial ? L("Não achei isso no texto.") : VetoTurn.absent, role: .title, id: "asking.absent")
                     .fixedSize(horizontal: false, vertical: true)
                 if !turn.answer.text.isEmpty { words(turn.answer.text) }
-                if turn.answer.outcome == .unproven { note("Por isso ela não aparece aqui.") }
+                if turn.answer.outcome == .unproven { note(L("Por isso ela não aparece aqui.")) }
             }
             if turn.isRunning, turn.state != .waiting { VetoSpeedLabel() }
-            if turn.isPartial, turn.state == .done { note("O texto é muito longo. Li as partes mais próximas da pergunta.") }
+            if turn.isPartial, turn.state == .done { note(L("O texto é muito longo. Li as partes mais próximas da pergunta.")) }
         }
     }
 
@@ -254,7 +254,7 @@ private struct VetoAskingPage: View {
     private func proof(_ turn: VetoTurn) -> some View {
         let isFound = !turn.answer.lines.isEmpty, isOver = !turn.isRunning
         let numbers = isFound ? turn.answer.lines : isOver ? [] : turn.nearest
-        let title = !isFound ? "Trecho mais próximo da pergunta" : turn.answer.outcome == .said ? "No original" : "O mais perto que ele chega"
+        let title = !isFound ? L("Trecho mais próximo da pergunta") : turn.answer.outcome == .said ? L("No original") : L("O mais perto que ele chega")
         return VStack(alignment: .leading, spacing: 12) {
             if !numbers.isEmpty {
                 VetoText(title, role: .caption, id: "asking.proof.title", weight: .semibold).foregroundStyle(palette.quiet.color)
@@ -264,7 +264,7 @@ private struct VetoAskingPage: View {
                 VetoGhost(width: 360, order: 3)
                 VetoGhost(width: 300, order: 4)
             } else if turn.state == .done, model.source?.lines.isEmpty == true, let picture = model.picture {
-                VetoText("Lido da imagem", role: .caption, id: "asking.proof.title", weight: .semibold).foregroundStyle(palette.quiet.color)
+                VetoText(L("Lido da imagem"), role: .caption, id: "asking.proof.title", weight: .semibold).foregroundStyle(palette.quiet.color)
                 Image(nsImage: picture).resizable().scaledToFit()
             }
         }

@@ -150,7 +150,7 @@ struct ChatActionItem: Identifiable {
     var calmWhenOn: Bool = false
     let action: () -> Void
 
-    var helpText: String { isSuggested ? "Usar \(title)?" : title }
+    var helpText: String { isSuggested ? L("Usar \(title)?") : title }
 }
 
 /// Quiet Obsidian ghost icon row with crisp `1 × 16` `white 0.07` dividers between logical groups.
@@ -243,7 +243,7 @@ struct ComposerModelPillButton: View {
     @State private var isHovering = false
 
     var body: some View {
-        let status = isChanging ? "Carregando…" : isReady ? "Modelo disponível" : "Modelo não carregado"
+        let status = isChanging ? L("Carregando…") : isReady ? L("Modelo disponível") : L("Modelo não carregado")
         Button(action: action) {
             HStack(spacing: metrics.space(6)) {
                 if isChanging {
@@ -253,7 +253,7 @@ struct ComposerModelPillButton: View {
                         .fill(isReady ? MiniBoxTheme.signalGreen : MiniBoxTheme.Obsidian.faint.opacity(0.55))
                         .frame(width: 6, height: 6)
                 }
-                Text(isChanging ? "Carregando…" : badge)
+                Text(isChanging ? L("Carregando…") : badge)
                     .lineLimit(1)
                     .truncationMode(.middle)
                 Image(systemName: "chevron.down")
@@ -275,7 +275,7 @@ struct ComposerModelPillButton: View {
             .contentShape(Capsule())
         }
         .buttonStyle(.plain)
-        .miniBoxTooltip("\(badge) · \(status) · Trocar modelo · ⌘M")
+        .miniBoxTooltip(L("\(badge) · \(status) · Trocar modelo · ⌘M"))
         .accessibilityLabel("\(badge) · \(status)")
         .onHover { isHovering = $0 }
     }
@@ -383,10 +383,10 @@ extension PrismChatMode {
     /// The field shows this while the pointer is on the icon, so the user sees what the mode does before the click.
     var promise: String {
         switch self {
-        case .fast: return "Pergunte qualquer coisa…"
-        case .web: return "Pesquisar na web, com fontes…"
-        case .visual: return "O que você quer ver em um diagrama?"
-        case .deep: return "Pergunte algo que precisa de análise…"
+        case .fast: return L("Pergunte qualquer coisa…")
+        case .web: return L("Pesquisar na web, com fontes…")
+        case .visual: return L("O que você quer ver em um diagrama?")
+        case .deep: return L("Pergunte algo que precisa de análise…")
         }
     }
 

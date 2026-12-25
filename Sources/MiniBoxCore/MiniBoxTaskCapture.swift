@@ -223,8 +223,8 @@ public final class MiniBoxTaskCaptureService {
                     voiceHandler()
                 } else {
                     ToastHUD.shared.show(
-                        title: "Nada selecionado ou copiado",
-                        subtitle: "Selecione um pedido ou aperte ⌥⇧N para ditar por voz",
+                        title: L("Nada selecionado ou copiado"),
+                        subtitle: L("Selecione um pedido ou aperte ⌥⇧N para ditar por voz"),
                         symbolName: "checklist",
                         accent: MiniBoxTheme.signalAmber
                     )
@@ -244,7 +244,7 @@ public final class MiniBoxTaskCaptureService {
     public func captureFromVoiceTranscript(_ transcript: String, store: MiniBoxTaskStore = .shared) {
         let cleaned = transcript.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !cleaned.isEmpty else { return }
-        extractAndSaveText(cleaned, source: .voice, sourceAppName: "Voz", store: store)
+        extractAndSaveText(cleaned, source: .voice, sourceAppName: L("Voz"), store: store)
     }
 
     public func captureFromText(
@@ -265,7 +265,7 @@ public final class MiniBoxTaskCaptureService {
     ) {
         guard let jpegData = MiniBoxTaskExtractor.optimizeImageForVision(image) else {
             ToastHUD.shared.show(
-                title: "Não consegui preparar a captura",
+                title: L("Não consegui preparar a captura"),
                 symbolName: "exclamationmark.triangle.fill",
                 accent: MiniBoxTheme.signalAmber
             )
@@ -273,7 +273,7 @@ public final class MiniBoxTaskCaptureService {
         }
 
         ToastHUD.shared.show(
-            title: "Extraindo tarefa da imagem…",
+            title: L("Extraindo tarefa da imagem…"),
             subtitle: sourceAppName,
             symbolName: "checklist",
             accent: MiniBoxTheme.Focus.ring
@@ -301,12 +301,12 @@ public final class MiniBoxTaskCaptureService {
                 )
                 drafts = MiniBoxTaskExtractor.parseDrafts(
                     from: result.text,
-                    fallbackText: hintText ?? "Revisar captura de \(sourceAppName)"
+                    fallbackText: hintText ?? L("Revisar captura de \(sourceAppName)")
                 )
             } catch {
                 let fallbackTitle = hintText?.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty == false
                     ? hintText!
-                    : "Revisar captura (\(sourceAppName))"
+                    : L("Revisar captura (\(sourceAppName))")
                 drafts = [MiniBoxExtractedTaskDraft(title: fallbackTitle)]
             }
 
@@ -369,7 +369,7 @@ public final class MiniBoxTaskCaptureService {
         guard !cleaned.isEmpty else { return }
 
         ToastHUD.shared.show(
-            title: "Salvando em Tarefas…",
+            title: L("Salvando em Tarefas…"),
             subtitle: sourceAppName.isEmpty ? source.label : sourceAppName,
             symbolName: "checklist",
             accent: MiniBoxTheme.Focus.ring
@@ -416,12 +416,12 @@ public final class MiniBoxTaskCaptureService {
     private func presentSavedToast(for created: [MiniBoxTask], store: MiniBoxTaskStore) {
         guard let first = created.first else { return }
         let ids = created.map(\.id)
-        let title = created.count == 1 ? first.title : "\(created.count) tarefas salvas em Tarefas"
+        let title = created.count == 1 ? first.title : L("\(created.count) tarefas salvas em Tarefas")
         let metaParts = [first.promisedTo, first.dueText, created.count == 1 ? first.sourceDisplay : nil]
             .compactMap { $0 }
             .filter { !$0.isEmpty }
         let subtitle = created.count == 1
-            ? (metaParts.isEmpty ? "Radar › Tarefas" : metaParts.joined(separator: " · "))
+            ? (metaParts.isEmpty ? L("Radar › Tarefas") : metaParts.joined(separator: " · "))
             : created.prefix(2).map(\.title).joined(separator: " · ")
 
         let allToday = created.allSatisfy { $0.status == .today }
@@ -436,7 +436,7 @@ public final class MiniBoxTaskCaptureService {
             let todayHandler: @MainActor () -> Void = { [weak store] in
                 store?.promoteToToday(ids)
                 ToastHUD.shared.show(
-                    title: ids.count == 1 ? "No foco de Hoje" : "\(ids.count) tarefas no foco de Hoje",
+                    title: ids.count == 1 ? L("No foco de Hoje") : L("\(ids.count) tarefas no foco de Hoje"),
                     symbolName: "star.fill",
                     accent: MiniBoxTheme.Focus.ring
                 )
@@ -446,7 +446,7 @@ public final class MiniBoxTaskCaptureService {
                 subtitle: subtitle,
                 symbolName: "checkmark.circle.fill",
                 accent: MiniBoxTheme.signalGreen,
-                actionTitle: "Hoje",
+                actionTitle: L("Hoje"),
                 onAction: todayHandler
             )
         }

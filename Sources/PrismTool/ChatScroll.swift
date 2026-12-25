@@ -71,13 +71,13 @@ struct PrismStickyScroll<Content: View>: View {
                                 HStack(spacing: metrics.space(5)) {
                                     Image(systemName: "arrow.down")
                                     if turn?.isRunning == true {
-                                        Text("Nova resposta")
+                                        Text(L("Nova resposta"))
                                         Image(systemName: "circle.fill")
                                             .font(metrics.iconFont(6))
                                             .foregroundStyle(prismAccent)
                                             .symbolEffect(.pulse, options: .repeating)
                                     } else {
-                                        Text("Ir para o final")
+                                        Text(L("Ir para o final"))
                                     }
                                 }
                             }
@@ -90,7 +90,7 @@ struct PrismStickyScroll<Content: View>: View {
                                 .foregroundStyle(MiniBoxTheme.Obsidian.muted)
                                 .frame(width: metrics.controlHeight(24), height: metrics.controlHeight(24)).contentShape(Circle())
                         }
-                        .miniBoxIconLabel(name: autoScrollOnFinish ? "Pausar rolagem automática" : "Seguir novas respostas")
+                        .miniBoxIconLabel(name: autoScrollOnFinish ? L("Pausar rolagem automática") : L("Seguir novas respostas"))
                     }
                     .buttonStyle(.plain)
                     .font(calm ? metrics.font(MiniBoxTheme.Calm.caption) : metrics.font(.caption).weight(.medium))

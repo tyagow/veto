@@ -13,7 +13,7 @@ final class ChatWindow {
     init(presentation: PresentationLauncher, openSettings: @escaping () -> Void) {
         let app = PrismMiniApp(presentation: presentation, hasImageStudio: false)
         self.app = app
-        shell = MiniBoxShellWindow(title: "Chat", key: "apresentacao.chat") { AnyView(ChatWindowView(app: app, openSettings: openSettings)) }
+        shell = MiniBoxShellWindow(title: L("Chat"), key: "apresentacao.chat") { AnyView(ChatWindowView(app: app, openSettings: openSettings)) }
         app.onOpenMainWindow = { [weak self] in self?.show() }
         // A click in another app never closes the quick answer: only the person does.
         app.keepsCardOpen = true

@@ -90,7 +90,7 @@ final class CommandPaletteModel {
         query = historyQuery
     }
 
-    var emptyTitle: String { isFiltered ? "Onde eu procurei" : "O que você ler aparece aqui" }
+    var emptyTitle: String { isFiltered ? L("Onde eu procurei") : L("O que você ler aparece aqui") }
 
     func openSelection(_ run: (MiniBoxSearchResult) -> Void) {
         if layout == .history { finishTyping() }
@@ -99,7 +99,7 @@ final class CommandPaletteModel {
 
     func askAction(_ ask: (@MainActor (MiniBoxSearchResult) -> Void)?) -> VetoAction? {
         guard layout == .history, let item = selected, item.category != .action, let ask else { return nil }
-        return VetoAction("Perguntar sobre isto") { ask(item) }
+        return VetoAction(L("Perguntar sobre isto")) { ask(item) }
     }
 
     var showsMoreHistory = false
@@ -194,8 +194,8 @@ final class CommandPaletteModel {
 
     /// A few words for the reading: "Refinados · Ontem", or the row that answers it.
     func name(of found: SearchReading) -> String {
-        if let id = found.rowID { return (results + search.choices()).first { $0.id == id }.map { $0.title.components(separatedBy: ":")[0] } ?? "Usar" }
-        return [found.category?.rawValue, found.period?.name].compactMap { $0 }.joined(separator: " · ")
+        if let id = found.rowID { return (results + search.choices()).first { $0.id == id }.map { $0.title.components(separatedBy: ":")[0] } ?? L("Usar") }
+        return [found.category?.title, found.period?.name].compactMap { $0 }.joined(separator: " · ")
     }
 
     /// Results that took longer to find take their place in the list.
@@ -221,13 +221,13 @@ final class CommandPaletteModel {
             let recent = Array(all.filter { $0.category != .action }.enumerated()
                 .sorted { ($0.element.date ?? .distantPast, $1.offset) > ($1.element.date ?? .distantPast, $0.offset) }.map(\.element).prefix(5))
             let used = Set((first + recent).map(\.id))
-            sections = [Section(title: "Comece por aqui", items: first), Section(title: "Recentes", items: recent),
-                        Section(title: "Tudo", items: all.filter { !used.contains($0.id) })]
+            sections = [Section(title: L("Comece por aqui"), items: first), Section(title: L("Recentes"), items: recent),
+                        Section(title: L("Tudo"), items: all.filter { !used.contains($0.id) })]
         }
         sections.removeAll { $0.items.isEmpty }
         if layout == .history && isFiltered && sections.isEmpty {
             let totals = VetoSearchCoverage.counts(search.search(query: "", limit: .max))
-            coverage = totals.isEmpty ? "O histórico está vazio" : "Procurei em: " + totals.map { "\($0.0.rawValue) \($0.1)" }.joined(separator: " · ")
+            coverage = totals.isEmpty ? L("O histórico está vazio") : L("Procurei em: ") + totals.map { "\($0.0.title) \($0.1)" }.joined(separator: " · ")
         }
         if !keepsSelection || selected == nil { selectedID = results.first?.id }
         preview = selected?.preview?()
@@ -241,7 +241,7 @@ final class CommandPaletteModel {
             let title = MiniBoxMoment.group(item.date!, now: now)
             if found.last?.title == title { found[found.count - 1] = Section(title: title, items: found[found.count - 1].items + [item]) } else { found.append(Section(title: title, items: [item])) }
         }
-        return found + [Section(title: "Fazer", items: all.filter { $0.date == nil })]
+        return found + [Section(title: L("Fazer"), items: all.filter { $0.date == nil })]
     }
 
     /// Takes the selected one out of the history. The next one is selected.
@@ -291,7 +291,7 @@ final class CommandPaletteModel {
             if category == nil, reading.period == nil { return (all, "") }
         }
         let rest = byDate(opened(""))
-        return (rest + actions, words.isEmpty || rest.isEmpty ? "" : "Nada com “\(words.joined(separator: " "))”. O resto:")
+        return (rest + actions, words.isEmpty || rest.isEmpty ? "" : L("Nada com “\(words.joined(separator: " "))”. O resto:"))
     }
 
     func move(_ step: Int) {
@@ -433,7 +433,7 @@ public final class CommandPaletteController: NSObject, NSWindowDelegate {
         let panel = CommandPalettePanel(contentRect: frame,
                              styleMask: (isBare ? MiniBoxWindowPolicy.style : MiniBoxWindowPolicy.style.subtracting(.fullSizeContentView)).union(.nonactivatingPanel),
                              backing: .buffered, defer: false)
-        panel.title = isBare ? "Histórico" : "Buscar em tudo"
+        panel.title = isBare ? L("Histórico") : L("Buscar em tudo")
         MiniBoxWindowShellHost.prepare(panel, followSystemAppearance: isBare)
         panel.delegate = self
         let host = NSHostingView(rootView: CommandPaletteView(model: model, onRun: { [weak self] in self?.run($0) },
@@ -536,11 +536,11 @@ struct CommandPaletteView: View {
     private var field: some View {
         HStack(spacing: metrics.space(12)) {
             Image(systemName: "magnifyingglass").font(metrics.iconFont(17, weight: .semibold)).foregroundStyle(Ink.muted)
-            TextField("O que você quer fazer?", text: $model.query).textFieldStyle(.plain)
+            TextField(L("O que você quer fazer?"), text: $model.query).textFieldStyle(.plain)
                 .font(metrics.font(18)).foregroundStyle(Ink.ink).focused($isFocused)
             if !model.query.isEmpty {
                 Button { model.query = ""; focus() } label: { Image(systemName: "xmark.circle.fill").font(metrics.font(15)).foregroundStyle(Ink.faint) }
-                    .buttonStyle(.plain).miniBoxIconLabel(name: "Limpar", side: .bottom)
+                    .buttonStyle(.plain).miniBoxIconLabel(name: L("Limpar"), side: .bottom)
             }
         }
         .padding(.horizontal, metrics.space(18)).frame(height: metrics.controlHeight(56))
@@ -549,8 +549,8 @@ struct CommandPaletteView: View {
 
     private var categories: some View {
         HStack(spacing: metrics.space(6)) {
-            chip("Tudo", nil, count: model.counts.values.reduce(0, +))
-            ForEach(model.categories) { chip($0.rawValue, $0, count: model.counts[$0, default: 0]) }
+            chip(L("Tudo"), nil, count: model.counts.values.reduce(0, +))
+            ForEach(model.categories) { chip($0.title, $0, count: model.counts[$0, default: 0]) }
             Spacer(minLength: 0)
         }
         .padding(.horizontal, metrics.space(14)).padding(.top, metrics.space(10))
@@ -593,20 +593,20 @@ struct CommandPaletteView: View {
 
     private var nothing: some View {
         VStack(spacing: metrics.space(8)) {
-            Text(model.query.isEmpty ? "Nada aqui ainda" : "Nada com “\(model.query)”")
+            Text(model.query.isEmpty ? L("Nada aqui ainda") : L("Nada com “\(model.query)”"))
                 .font(metrics.font(17, weight: .bold)).foregroundStyle(Ink.ink)
-            Text("Tente outra palavra.").font(metrics.font(.body)).foregroundStyle(Ink.muted)
+            Text(L("Tente outra palavra.")).font(metrics.font(.body)).foregroundStyle(Ink.muted)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 
     private var footer: some View {
         HStack(spacing: metrics.space(14)) {
-            Text("↑↓ escolher")
-            Text(model.selectedID?.hasPrefix("prism.quickchat.") == true ? "↩ enviar" : "↩ abrir")
-            Text("Tab filtrar")
+            Text(L("↑↓ escolher"))
+            Text(model.selectedID?.hasPrefix("prism.quickchat.") == true ? L("↩ enviar") : L("↩ abrir"))
+            Text(L("Tab filtrar"))
             Spacer(minLength: 0)
-            Text(model.isFiltered ? "Esc voltar" : "Esc fechar")
+            Text(model.isFiltered ? L("Esc voltar") : L("Esc fechar"))
         }
         .font(metrics.font(.caption)).foregroundStyle(Ink.faint).lineLimit(1)
         .padding(.horizontal, metrics.space(18)).frame(height: metrics.controlHeight(34))

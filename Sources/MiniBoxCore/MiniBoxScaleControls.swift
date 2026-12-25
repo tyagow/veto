@@ -182,11 +182,11 @@ public struct MiniBoxScaleButton: View {
             .font(metrics.font(.callout).weight(.semibold)).buttonStyle(.plain)
             .padding(.horizontal, metrics.space(6)).frame(minHeight: metrics.controlHeight(24))
             .background(.primary.opacity(0.08), in: Capsule())
-            .miniBoxIconLabel(name: "Ajustar tamanho", shortcut: "⌘+ / ⌘− / ⌘0", side: .bottom)
+            .miniBoxIconLabel(name: L("Ajustar tamanho"), shortcut: "⌘+ / ⌘− / ⌘0", side: .bottom)
             .popover(isPresented: $open) { controls }
     }
 
-    private static let presets = [("Compacto", 90), ("Padrão", 100), ("Leitura", 125), ("Foco", 150), ("Cinema", 180)]
+    private static let presets = [(L("Compacto"), 90), (L("Padrão"), 100), (L("Leitura"), 125), (L("Foco"), 150), (L("Cinema"), 180)]
     private func setText(_ value: Double) { store.set(readingScale: value) }
 
     private var controls: some View {
@@ -194,9 +194,9 @@ public struct MiniBoxScaleButton: View {
         let percentage = Int((value.text * 100).rounded())
         let accent = Color.indigo
         return MiniBoxPopoverShell(size: .standard) {
-            MiniBoxPopoverHeader(icon: "textformat.size", accent: accent, title: "Aparência",
-                                 subtitle: "Vale para todo o \(MiniBoxHost.name)", badge: "\(percentage)%")
-            MiniBoxPopoverSection(title: "Tamanho do texto", trailing: {
+            MiniBoxPopoverHeader(icon: "textformat.size", accent: accent, title: L("Aparência"),
+                                 subtitle: L("Vale para todo o \(MiniBoxHost.name)"), badge: "\(percentage)%")
+            MiniBoxPopoverSection(title: L("Tamanho do texto"), trailing: {
                 Text("⌘−   ⌘0   ⌘+").font(value.font(.caption)).foregroundStyle(.secondary)
             }) {
                 let columns = value.text > 1.4 ? 3 : 5
@@ -216,15 +216,15 @@ public struct MiniBoxScaleButton: View {
                 HStack {
                     Button { setText(value.text - 0.05) } label: { Image(systemName: "minus").font(value.iconFont(11)) }
                         .buttonStyle(.miniBoxSecondary)
-                        .miniBoxIconLabel(name: "Diminuir o texto", shortcut: "⌘−", side: .bottom)
+                        .miniBoxIconLabel(name: L("Diminuir o texto"), shortcut: "⌘−", side: .bottom)
                     Slider(value: Binding(get: { store.metrics.text }, set: { setText($0) }),
-                           in: MiniBoxDisplayScale.range).accessibilityLabel("Tamanho do texto")
+                           in: MiniBoxDisplayScale.range).accessibilityLabel(L("Tamanho do texto"))
                     Button { setText(value.text + 0.05) } label: { Image(systemName: "plus").font(value.iconFont(11)) }
                         .buttonStyle(.miniBoxSecondary)
-                        .miniBoxIconLabel(name: "Aumentar o texto", shortcut: "⌘+", side: .bottom)
+                        .miniBoxIconLabel(name: L("Aumentar o texto"), shortcut: "⌘+", side: .bottom)
                 }
             }
-            MiniBoxPopoverSection(title: "Espaçamento") {
+            MiniBoxPopoverSection(title: L("Espaçamento")) {
                 HStack(spacing: value.space(6)) {
                     ForEach(MiniBoxVisualDensity.allCases, id: \.self) { density in
                         MiniBoxPopoverSegment(density.label, selected: value.density == density, accent: accent) {
@@ -236,22 +236,22 @@ public struct MiniBoxScaleButton: View {
                     HStack(spacing: value.space(10)) {
                         VStack(alignment: .leading, spacing: value.space(3)) {
                             Text(MiniBoxHost.name).font(value.font(.headline))
-                            Text("Texto e controles").font(value.font(.callout)).foregroundStyle(.secondary)
+                            Text(L("Texto e controles")).font(value.font(.callout)).foregroundStyle(.secondary)
                         }
                         Spacer()
-                        Text("Abrir").font(value.font(.callout)).padding(.horizontal, value.space(10))
+                        Text(L("Abrir")).font(value.font(.callout)).padding(.horizontal, value.space(10))
                             .frame(minHeight: value.controlHeight(26)).background(accent.opacity(0.25), in: Capsule())
                     }.padding(value.space(14))
                 }
             }
             HStack {
-                Text("Auto-ajustar à janela")
+                Text(L("Auto-ajustar à janela"))
                 Spacer()
-                Toggle("Auto-ajustar à janela", isOn: Binding(get: { store.preference.autoScaleWithWindow },
+                Toggle(L("Auto-ajustar à janela"), isOn: Binding(get: { store.preference.autoScaleWithWindow },
                     set: { store.set(autoScaleWithWindow: $0) })).toggleStyle(.miniBoxSwitch)
             }
             MiniBoxPopoverFooter {
-                Button("Restaurar padrão") { store.replace(with: .init()) }
+                Button(L("Restaurar padrão")) { store.replace(with: .init()) }
                 Spacer(minLength: 0)
             }.buttonStyle(.plain)
         }
@@ -299,6 +299,6 @@ public struct MiniBoxSplitDivider: View {
                     start = nil
                     state.setListRatio(state.listRatio)
                 })
-            .help("Arraste para ajustar a largura")
+            .help(L("Arraste para ajustar a largura"))
     }
 }

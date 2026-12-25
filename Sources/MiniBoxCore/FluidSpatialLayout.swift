@@ -24,12 +24,12 @@ public enum FluidLensKind: String, Equatable, Hashable, Codable, Sendable {
 
     public var title: String {
         switch self {
-        case .visualMock: "Protótipo"
-        case .localPrototype: "Protótipo ao vivo"
-        case .metrics: "Números"
-        case .chart: "Gráfico"
-        case .diagram: "Diagrama"
-        case .codeDiff: "Alterações"
+        case .visualMock: L("Protótipo")
+        case .localPrototype: L("Protótipo ao vivo")
+        case .metrics: L("Números")
+        case .chart: L("Gráfico")
+        case .diagram: L("Diagrama")
+        case .codeDiff: L("Alterações")
         }
     }
 

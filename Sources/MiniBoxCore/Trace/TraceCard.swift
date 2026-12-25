@@ -77,7 +77,7 @@ struct MiniBoxCenterTraceCard: View {
                 if let front = model.traceFront {
                     Image(nsImage: front.icon).resizable().scaledToFit().frame(width: 36 * metrics.text, height: 36 * metrics.text)
                 } else { icon(action.symbol, 26) }
-                VetoText(model.traceFront.map { "Ler o " + $0.name } ?? action.title, role: .title, id: "card.main")
+                VetoText(model.traceFront.map { L("Ler o ") + $0.name } ?? action.title, role: .title, id: "card.main")
                     .lineLimit(1).frame(maxWidth: .infinity, alignment: .leading)
                 VetoText(action.shortcut, role: .caption, id: "card.main.key", weight: .semibold)
             }
@@ -131,10 +131,10 @@ struct MiniBoxCenterTraceCard: View {
         Button(action: showAll) {
             HStack(spacing: 12) {
                 icon("square.grid.2x2", 18).foregroundStyle(palette.focus.color)
-                VetoText("Todas as ações", role: .secondary, id: "card.all", weight: .medium).lineLimit(1).frame(maxWidth: .infinity, alignment: .leading)
+                VetoText(L("Todas as ações"), role: .secondary, id: "card.all", weight: .medium).lineLimit(1).frame(maxWidth: .infinity, alignment: .leading)
             }
             .padding(.horizontal, 12).frame(height: 44 * metrics.text).contentShape(Rectangle())
-        }.buttonStyle(VetoPress()).miniBoxIconLabel(name: "Todas as ações", shortcut: "⌘F")
+        }.buttonStyle(VetoPress()).miniBoxIconLabel(name: L("Todas as ações"), shortcut: "⌘F")
     }
 
     private func section(_ title: String, _ id: String) -> some View {
@@ -154,12 +154,12 @@ struct MiniBoxCenterTraceCard: View {
             ForEach(parts.ways, id: \.self) { index in line(index) }
             if !parts.recents.isEmpty {
                 rule
-                section("O que você já leu", "read")
+                section(L("O que você já leu"), "read")
                 ForEach(Array(parts.recents.enumerated()), id: \.element) { place, index in recent(index, isFirst: place == 0) }
             }
             if !parts.tools.isEmpty {
                 rule
-                section("Com o texto marcado", "marked")
+                section(L("Com o texto marcado"), "marked")
                 HStack(spacing: 4) { ForEach(parts.tools, id: \.self) { index in tool(index) } }
             }
             rule

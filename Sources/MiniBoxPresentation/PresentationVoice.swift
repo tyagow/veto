@@ -1,5 +1,6 @@
 import AVFoundation
 import CoreAudio
+import MiniBoxCore
 
 /// Reads a sentence with the Mac's own voice. The text does not leave this Mac, and nothing is said while a microphone
 /// is open: the other side of a call would hear it.
@@ -18,7 +19,7 @@ package class PresentationVoice: NSObject, AVSpeechSynthesizerDelegate {
         stop()
         guard !text.isEmpty, !Self.microphoneIsOpen() else { return false }
         let utterance = AVSpeechUtterance(string: text)
-        utterance.voice = SystemVoice.best(forLanguage: "pt-BR")
+        utterance.voice = SystemVoice.best(forLanguage: InterfaceLanguage.current.speechCode)
         utterance.preUtteranceDelay = 0.3
         self.finished = finished
         isUsed = true

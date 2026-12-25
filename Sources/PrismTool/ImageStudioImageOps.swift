@@ -1,6 +1,7 @@
 import CoreGraphics
 import Foundation
 import ImageIO
+import MiniBoxCore
 import UniformTypeIdentifiers
 
 /// A change the Estúdio makes without an engine. Each one becomes a new version; the source stays as it was.
@@ -22,13 +23,13 @@ public enum ImageStudioLocalEdit: Equatable, Sendable {
     /// The short line the version keeps as its prompt.
     public var title: String {
         switch self {
-        case .rotate(let clockwise): clockwise ? "Girar 90° à direita" : "Girar 90° à esquerda"
-        case .flip(let horizontal): horizontal ? "Espelhar na horizontal" : "Espelhar na vertical"
-        case .crop: "Recortar"
-        case .resize(let size): "Redimensionar para \(Int(size.width))×\(Int(size.height))"
-        case .duplicate: "Cópia"
+        case .rotate(let clockwise): clockwise ? L("Girar 90° à direita") : L("Girar 90° à esquerda")
+        case .flip(let horizontal): horizontal ? L("Espelhar na horizontal") : L("Espelhar na vertical")
+        case .crop: L("Recortar")
+        case .resize(let size): L("Redimensionar para \(Int(size.width))×\(Int(size.height))")
+        case .duplicate: L("Cópia", use: "noun")
         case .adjust(let adjustments): adjustments.summary
-        case .isolate: "Isolar a seleção"
+        case .isolate: L("Isolar a seleção")
         }
     }
 }
@@ -41,7 +42,7 @@ public enum ImageStudioCropAspect: String, CaseIterable, Identifiable, Sendable 
 
     public var title: String {
         switch self {
-        case .free: "Livre"
+        case .free: L("Livre", use: "crop")
         case .square: "1:1"
         case .fourThree: "4:3"
         case .threeTwo: "3:2"

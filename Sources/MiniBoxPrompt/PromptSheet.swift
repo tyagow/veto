@@ -27,7 +27,7 @@ struct PromptSheet: View {
 
     private var header: VetoContextHeader {
         let place = session.place
-        return VetoContextHeader(session.isTalk ? "Brainstorm" : "Prompt", context: [("Vai para", session.status == .looking ? "Vendo onde você está" : place.name.isEmpty ? app.isEmpty ? "Onde você colar" : app : place.name)]) { desk?.close() }
+        return VetoContextHeader(session.isTalk ? "Brainstorm" : "Prompt", context: [(L("Vai para"), session.status == .looking ? L("Vendo onde você está") : place.name.isEmpty ? app.isEmpty ? L("Onde você colar") : app : place.name)]) { desk?.close() }
     }
 
     private var footer: VetoFooter {
@@ -36,40 +36,40 @@ struct PromptSheet: View {
         if case .failed(let why) = session.status { problem = why }
         if !problem.isEmpty, session.isFirst {
             // What was said is still worth more in the message box than here.
-            return VetoFooter(VetoAction("Tentar de novo", perform: session.retry), secondary: session.isSpoken ? [VetoAction("Usar como está") { desk?.deliverDraft() }] : [], menu: menu)
+            return VetoFooter(VetoAction(L("Tentar de novo"), perform: session.retry), secondary: session.isSpoken ? [VetoAction(L("Usar como está")) { desk?.deliverDraft() }] : [], menu: menu)
         }
         if session.isFirst, session.status == .looking || session.status == .waiting {
             let hasWords = !session.draft.isEmpty || !session.ear.words.isEmpty
             if hasWords, session.isSpoken || session.isListening {
-                return VetoFooter(VetoAction("Já falei tudo  ↩") { if !isJustTyped { session.saidAll() } }, menu: menu)
+                return VetoFooter(VetoAction(L("Já falei tudo  ↩")) { if !isJustTyped { session.saidAll() } }, menu: menu)
             }
             if !hasWords, session.left != nil {
-                return VetoFooter(VetoAction("Continuar a anterior  ↩") { if !isJustTyped { session.goBack() } }, menu: menu)
+                return VetoFooter(VetoAction(L("Continuar a anterior  ↩")) { if !isJustTyped { session.goBack() } }, menu: menu)
             }
         }
         guard !session.isFirst else {
             let count = session.draft.split(whereSeparator: \.isWhitespace).count
-            return VetoFooter(nil, note: session.status == .writing && count > 120 ? "Lendo as suas \(count) palavras" : session.status == .looking ? "Lendo a conversa" : session.status == .writing ? session.isTalk ? "Pensando no que você disse" : "Escrevendo a prompt" : session.brain.isPrivate ? "Nada é enviado" : "Online: a conversa vai para \(session.brain.name)", isBusy: isBusy, menu: menu)
+            return VetoFooter(nil, note: session.status == .writing && count > 120 ? L("Lendo as suas \(count) palavras") : session.status == .looking ? L("Lendo a conversa") : session.status == .writing ? session.isTalk ? L("Pensando no que você disse") : L("Escrevendo a prompt") : session.brain.isPrivate ? L("Nada é enviado") : L("Online: a conversa vai para \(session.brain.name)"), isBusy: isBusy, menu: menu)
         }
-        let others = [problem.isEmpty ? VetoAction("Copiar") { desk?.copy() } : VetoAction("Tentar de novo", perform: session.retry),
-                      session.past.isEmpty && !session.isTalk ? VetoAction(["O que eu disse", "A prompt"], index: showsDraft ? 1 : 0) { showsDraft.toggle() } : VetoAction("Desfazer", perform: session.undo)]
-        let verb = desk?.isNew == true ? "Colocar" : "Trocar"
+        let others = [problem.isEmpty ? VetoAction(L("Copiar")) { desk?.copy() } : VetoAction(L("Tentar de novo"), perform: session.retry),
+                      session.past.isEmpty && !session.isTalk ? VetoAction([L("O que eu disse"), L("A prompt")], index: showsDraft ? 1 : 0) { showsDraft.toggle() } : VetoAction(L("Desfazer"), perform: session.undo)]
+        let verb = desk?.isNew == true ? L("Colocar") : L("Trocar")
         // ⌘↩ works also while the cursor is in the text.
-        return VetoFooter(VetoAction((app.isEmpty ? verb : verb + " no " + app) + "  ⌘↩", perform: give), secondary: isTight ? [] : others,
-                          note: isBusy ? session.isGivenWhenReady ? "Troco ao terminar" : session.isTalk && !session.isDone ? "Pensando na próxima" : "Mudando" : session.notice, isBusy: isBusy, menu: menu)
+        return VetoFooter(VetoAction((app.isEmpty ? verb : verb + L(" no ") + app) + "  ⌘↩", perform: give), secondary: isTight ? [] : others,
+                          note: isBusy ? session.isGivenWhenReady ? L("Troco ao terminar") : session.isTalk && !session.isDone ? L("Pensando na próxima") : L("Mudando") : session.notice, isBusy: isBusy, menu: menu)
     }
 
     private var brainMenu: some View {
         Menu {
             if isTight, !session.isFirst {
-                Button { desk?.copy() } label: { Text(verbatim: "Copiar") }
-                if session.past.isEmpty, !session.isTalk { Button { showsDraft.toggle() } label: { Text(verbatim: showsDraft ? "A prompt" : "O que eu disse") } }
-                else { Button(action: session.undo) { Text(verbatim: "Desfazer") } }
+                Button { desk?.copy() } label: { Text(verbatim: L("Copiar")) }
+                if session.past.isEmpty, !session.isTalk { Button { showsDraft.toggle() } label: { Text(verbatim: showsDraft ? L("A prompt") : L("O que eu disse")) } }
+                else { Button(action: session.undo) { Text(verbatim: L("Desfazer")) } }
                 if !session.isTalk { ForEach(PromptTouch.allCases, id: \.self) { touch in Button { session.press(touch) } label: { Text(verbatim: touch.name) } } }
             }
             if session.isTalk, let voice = session.voiceName {
                 Button(action: session.toggleSpeaking) {
-                    if session.speaks { Label("Falar as perguntas · \(voice)", systemImage: "checkmark") } else { Text(verbatim: "Falar as perguntas · \(voice)") }
+                    if session.speaks { Label(L("Falar as perguntas · \(voice)"), systemImage: "checkmark") } else { Text(verbatim: L("Falar as perguntas · \(voice)")) }
                 }
             }
             let groups = session.brains.reduce(into: [String]()) { if !$0.contains($1.group) { $0.append($1.group) } }
@@ -89,7 +89,7 @@ struct PromptSheet: View {
             }.frame(minHeight: 44).contentShape(Rectangle())
         }
         .menuStyle(.button).buttonStyle(.plain).menuIndicator(.hidden).fixedSize()
-        .miniBoxIconLabel(name: "Escolher a IA. Agora: " + session.brain.name + (session.brain.isPrivate ? ". A conversa fica nos seus Macs." : ". A conversa sai deste Mac."))
+        .miniBoxIconLabel(name: L("Escolher a IA. Agora: ") + session.brain.name + (session.brain.isPrivate ? L(". A conversa fica nos seus Macs.") : L(". A conversa sai deste Mac.")))
     }
 
     /// The AI did not answer the first time: what was said is shown, to try again.
@@ -102,14 +102,14 @@ struct PromptSheet: View {
             VetoScroll("failed") {
                 VStack(alignment: .leading, spacing: 16) {
                     VetoText(why, role: .phrase, id: "failed")
-                    VetoText("O que você disse está guardado:", role: .support, id: "kept")
+                    VetoText(L("O que você disse está guardado:"), role: .support, id: "kept")
                     VetoText(session.draft, role: .body, id: "draft").textSelection(.enabled)
                 }
             }
         } else if showsDraft {
             VetoScroll("draft") {
                 VStack(alignment: .leading, spacing: 12) {
-                    VetoText("O que você disse", role: .caption, id: "said").foregroundStyle(colors.quiet.color)
+                    VetoText(L("O que você disse"), role: .caption, id: "said").foregroundStyle(colors.quiet.color)
                     VetoText(Text(said), role: .body, id: "draft").textSelection(.enabled)
                 }
             }
@@ -137,7 +137,7 @@ struct PromptSheet: View {
         if session.form == .prompt { promptEditor }
         else if session.output.isEmpty {
             VStack(alignment: .leading, spacing: 14) {
-                VetoBusy("Fazendo a lista", role: .secondary, id: "listing")
+                VetoBusy(L("Fazendo a lista"), role: .secondary, id: "listing")
                 VetoGhostLines(4)
             }.frame(maxHeight: .infinity, alignment: .top)
         } else {
@@ -147,7 +147,7 @@ struct PromptSheet: View {
 
     private var promptEditor: some View {
         TextEditor(text: Bindable(session).prompt).vetoReadingText().scrollContentBackground(.hidden).focused($focus, equals: .prompt)
-            .padding(.leading, -5).accessibilityLabel("A prompt. Você pode mudar o texto.")
+            .padding(.leading, -5).accessibilityLabel(L("A prompt. Você pode mudar o texto."))
             .opacity(isBusy && !session.isTalk ? 0.72 : 1).animation(motion.animation, value: isBusy)
     }
 
@@ -171,7 +171,7 @@ struct PromptSheet: View {
                     VStack(alignment: .leading, spacing: 6) {
                         let number = (session.questions.firstIndex(of: shown) ?? 0) + 1
                         HStack {
-                            VetoText("Pergunta \(number) de \(isTight ? "" : "até ")\(session.level.most)", role: .caption, id: "talk.count").monospacedDigit().lineLimit(1).foregroundStyle(colors.quiet.color)
+                            VetoText(L("Pergunta \(number) de \(isTight ? "" : L("até "))\(session.level.most)"), role: .caption, id: "talk.count").monospacedDigit().lineLimit(1).foregroundStyle(colors.quiet.color)
                             Spacer(minLength: 0)
                             if isTight { TalkStop(session: session) }
                         }
@@ -204,17 +204,17 @@ struct PromptSheet: View {
                 VetoText(item.text, role: .caption, id: item.id + ".asked").foregroundStyle(colors.quiet.color).lineLimit(1).layoutPriority(-1)
                 Spacer(minLength: 0)
             }.frame(minHeight: 44).contentShape(Rectangle())
-        }.buttonStyle(VetoPress()).help("Responder de novo")
+        }.buttonStyle(VetoPress()).help(L("Responder de novo"))
     }
 
     @ViewBuilder private var grown: some View {
         if session.prompt.isEmpty, session.status != .writing { side } else {
             VStack(alignment: .leading, spacing: 12) {
-                VetoText(!session.isAtEnd ? "A sua prompt até agora" : session.form == .prompt ? "A sua prompt" : session.form == .decisions ? "O que ficou decidido" : "O que fazer", role: .caption, id: "grown." + session.form.rawValue).foregroundStyle(colors.quiet.color)
+                VetoText(!session.isAtEnd ? L("A sua prompt até agora") : session.form == .prompt ? L("A sua prompt") : session.form == .decisions ? L("O que ficou decidido") : L("O que fazer"), role: .caption, id: "grown." + session.form.rawValue).foregroundStyle(colors.quiet.color)
                 if session.prompt.isEmpty { VetoGhostLines(4, order: 2) }
                 else if session.isFirst { VetoScroll("grown") { VetoText(session.prompt, role: .body, id: "prompt") } }
                 else { editor }
-                if case .failed(let why) = session.status { VetoText(why + " A prompt de antes continua aqui.", role: .secondary, id: "failed.change") }
+                if case .failed(let why) = session.status { VetoText(why + L(" A prompt de antes continua aqui."), role: .secondary, id: "failed.change") }
             }.padding(22).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         }
     }
@@ -229,7 +229,7 @@ struct PromptSheet: View {
             } else if !said.isEmpty {
                 VetoText(Self.tail(said, 600), role: .body, id: "said.live")
             } else if session.status == .looking, !session.isTalk, !session.isListening {
-                VetoBusy("Lendo a conversa", role: .title, id: "looking")
+                VetoBusy(L("Lendo a conversa"), role: .title, id: "looking")
                 VetoGhostLines(4)
             } else {
                 TalkOpening(session: session)
@@ -241,12 +241,12 @@ struct PromptSheet: View {
     @ViewBuilder private var elsewhere: some View {
         if let other = session.other {
             VStack(alignment: .leading, spacing: 6) {
-                VetoText("Parece ser de outra conversa", role: .title, id: "other")
+                VetoText(L("Parece ser de outra conversa"), role: .title, id: "other")
                 VetoText(other.project + " · " + other.title, role: .body, id: "other.name").lineLimit(2)
                 HStack(spacing: 20) {
-                    Button { desk?.deliver(to: other) } label: { VetoText("Levar para lá", role: .secondary, id: "other.go", weight: .semibold).frame(minHeight: 44) }
-                        .foregroundStyle(colors.focus.color).help("Abre a outra conversa e deixa a prompt no campo. Nada é enviado.")
-                    Button(action: session.stayHere) { VetoText("É desta mesmo", role: .secondary, id: "other.stay").frame(minHeight: 44) }
+                    Button { desk?.deliver(to: other) } label: { VetoText(L("Levar para lá"), role: .secondary, id: "other.go", weight: .semibold).frame(minHeight: 44) }
+                        .foregroundStyle(colors.focus.color).help(L("Abre a outra conversa e deixa a prompt no campo. Nada é enviado."))
+                    Button(action: session.stayHere) { VetoText(L("É desta mesmo"), role: .secondary, id: "other.stay").frame(minHeight: 44) }
                 }.buttonStyle(VetoPress())
             }
             .padding(.horizontal, 16).padding(.top, 14).padding(.bottom, 4).frame(maxWidth: .infinity, alignment: .leading)
@@ -265,9 +265,9 @@ struct PromptSheet: View {
                 Image(systemName: isListening ? "stop.fill" : "mic.fill").resizable().scaledToFit().frame(width: 20, height: 20).frame(width: 44, height: 44)
                     .foregroundStyle(isListening ? VetoTrace.chrome.color : colors.onAction.color)
                     .background(isListening ? VetoTrace.mint.color : colors.action.color, in: RoundedRectangle(cornerRadius: VetoTrace.buttonRadius))
-            }.buttonStyle(.plain).miniBoxIconLabel(name: isListening ? "Parar de ouvir (⌘D)" : "Falar (⌘D)")
+            }.buttonStyle(.plain).miniBoxIconLabel(name: isListening ? L("Parar de ouvir (⌘D)") : L("Falar (⌘D)"))
             let heard = session.isTalk && session.questions.isEmpty ? "" : session.ear.words
-            TextField(isListening ? heard.isEmpty ? "Ouvindo" : Self.tail(heard, Int(42 / metrics.text)) : session.isTalk && session.open != nil ? isTight ? "Responda" : "Ou do seu jeito" : session.prompt.isEmpty ? "Escreva aqui" : "Mudar algo", text: $words)
+            TextField(isListening ? heard.isEmpty ? L("Ouvindo") : Self.tail(heard, Int(42 / metrics.text)) : session.isTalk && session.open != nil ? isTight ? L("Responda") : L("Ou do seu jeito") : session.prompt.isEmpty ? L("Escreva aqui") : L("Mudar algo"), text: $words)
                 .textFieldStyle(.plain).focused($focus, equals: .field).vetoFieldText()
                 .onSubmit(submit)
             if isListening { if !isOpening { TalkLevel(ear: session.ear) } }
@@ -301,7 +301,7 @@ struct PromptSheet: View {
         let change = session.change
         if change.before >= 12, session.status == .ready || session.status == .writing {
             VStack(alignment: .leading, spacing: 4) {
-                VetoText("De \(change.before) para \(change.after) palavras", role: .caption, id: "change.count").monospacedDigit().foregroundStyle(colors.quiet.color)
+                VetoText(L("De \(change.before) para \(change.after) palavras"), role: .caption, id: "change.count").monospacedDigit().foregroundStyle(colors.quiet.color)
                 ForEach(change.swaps.prefix(4), id: \.self) { swap in
                     Button { session.putBack(swap) } label: {
                         HStack(alignment: .firstTextBaseline, spacing: 8) {
@@ -310,14 +310,14 @@ struct PromptSheet: View {
                             Spacer(minLength: 0)
                             Image(systemName: "arrow.uturn.backward").vetoIcon(14, weight: .semibold).foregroundStyle(colors.quiet.color)
                         }.frame(minHeight: 44).contentShape(Rectangle())
-                    }.buttonStyle(VetoPress()).help("Pôr de volta “\(swap.from)”").accessibilityLabel("Troquei \(swap.from) por \(swap.to). Pôr de volta.")
+                    }.buttonStyle(VetoPress()).help(L("Pôr de volta “\(swap.from)”")).accessibilityLabel(L("Troquei \(swap.from) por \(swap.to). Pôr de volta."))
                 }
                 ForEach(change.missing.prefix(2), id: \.self) { passage in
                     VStack(alignment: .leading, spacing: 4) {
-                        VetoText("Ficou de fora", role: .caption, id: "missing.title." + passage, weight: .semibold).foregroundStyle(colors.focus.color)
+                        VetoText(L("Ficou de fora"), role: .caption, id: "missing.title." + passage, weight: .semibold).foregroundStyle(colors.focus.color)
                         VetoText("“" + Self.head(passage, 110) + "”", role: .secondary, id: "missing." + passage).fixedSize(horizontal: false, vertical: true)
                         Button { session.restore(passage) } label: {
-                            VetoText("Pôr de volta", role: .secondary, id: "missing.back." + passage, weight: .semibold).frame(minHeight: 44).contentShape(Rectangle())
+                            VetoText(L("Pôr de volta"), role: .secondary, id: "missing.back." + passage, weight: .semibold).frame(minHeight: 44).contentShape(Rectangle())
                         }.buttonStyle(VetoPress()).foregroundStyle(colors.focus.color)
                     }.padding(.top, 8)
                 }
@@ -347,7 +347,7 @@ struct PromptSheet: View {
                     .background(isOn ? colors.focus.color.opacity(0.14) : colors.place.color, in: RoundedRectangle(cornerRadius: VetoTrace.buttonRadius))
                     .overlay { RoundedRectangle(cornerRadius: VetoTrace.buttonRadius).strokeBorder(isOn ? colors.focus.color : colors.rule.color) }
                     .contentShape(Rectangle())
-                }.buttonStyle(VetoPress()).help("\(touch.name) (⌘\(index + 1)). Aperte de novo para voltar.").accessibilityAddTraits(isOn ? .isSelected : [])
+                }.buttonStyle(VetoPress()).help(L("\(touch.name) (⌘\(index + 1)). Aperte de novo para voltar.")).accessibilityAddTraits(isOn ? .isSelected : [])
             }
         }
     }
@@ -365,7 +365,7 @@ struct PromptSheet: View {
                         VStack(alignment: .leading, spacing: 2) {
                             VetoText(answer, role: .secondary, id: item.id + ".\(index)").fixedSize(horizontal: false, vertical: true)
                             if index == 0 {
-                                VetoText(item.why.isEmpty ? "Recomendo" : "Recomendo. " + item.why, role: .caption, id: item.id + ".why").foregroundStyle(colors.quiet.color).fixedSize(horizontal: false, vertical: true)
+                                VetoText(item.why.isEmpty ? L("Recomendo") : L("Recomendo. ") + item.why, role: .caption, id: item.id + ".why").foregroundStyle(colors.quiet.color).fixedSize(horizontal: false, vertical: true)
                             }
                         }
                         Spacer(minLength: 0)
@@ -376,7 +376,7 @@ struct PromptSheet: View {
             if item.isOpen {
                 Button { session.skip(item) } label: {
                     HStack {
-                        VetoText("Pular", role: .caption, id: item.id + ".skip")
+                        VetoText(L("Pular"), role: .caption, id: item.id + ".skip")
                         Spacer(minLength: 0)
                         if isFirst { VetoText("0", role: .caption, id: item.id + ".key.skip") }
                     }.frame(minHeight: 44).contentShape(Rectangle())
@@ -391,30 +391,30 @@ struct PromptSheet: View {
         VetoScroll("questions") {
             VStack(alignment: .leading, spacing: 22) {
                 changed
-                if session.draft.count > PromptWriter.mostLetters, !session.isFirst { VetoText("O texto é muito longo. Li o começo e o fim.", role: .secondary, id: "draft.cut").foregroundStyle(colors.quiet.color) }
-                if case .failed(let why) = session.status, !session.isFirst { VetoText(why + " A prompt de antes continua aqui.", role: .body, id: "failed.change") }
+                if session.draft.count > PromptWriter.mostLetters, !session.isFirst { VetoText(L("O texto é muito longo. Li o começo e o fim."), role: .secondary, id: "draft.cut").foregroundStyle(colors.quiet.color) }
+                if case .failed(let why) = session.status, !session.isFirst { VetoText(why + L(" A prompt de antes continua aqui."), role: .body, id: "failed.change") }
                 if !shown.isEmpty {
-                    VetoText("Já respondi por você. Mude se quiser.", role: .caption, id: "questions").foregroundStyle(colors.quiet.color)
+                    VetoText(L("Já respondi por você. Mude se quiser."), role: .caption, id: "questions").foregroundStyle(colors.quiet.color)
                     ForEach(shown) { question($0, isFirst: $0.id == session.open?.id) }
                 } else if session.status == .ready {
-                    VetoText("Nada a perguntar", role: .title, id: "none")
-                    VetoText("A prompt está clara. É só trocar.", role: .body, id: "none.how").foregroundStyle(colors.quiet.color)
+                    VetoText(L("Nada a perguntar"), role: .title, id: "none")
+                    VetoText(L("A prompt está clara. É só trocar."), role: .body, id: "none.how").foregroundStyle(colors.quiet.color)
                 } else if session.status == .writing {
-                    VetoText("Vendo se falta algo", role: .caption, id: "questions.wait").foregroundStyle(colors.quiet.color)
+                    VetoText(L("Vendo se falta algo"), role: .caption, id: "questions.wait").foregroundStyle(colors.quiet.color)
                     VetoGhostLines(3, order: 2)
                 } else if session.status == .looking {
-                    VetoText("Lendo a conversa", role: .caption, id: "reading").foregroundStyle(colors.quiet.color)
+                    VetoText(L("Lendo a conversa"), role: .caption, id: "reading").foregroundStyle(colors.quiet.color)
                     VetoGhostLines(3, order: 2)
                 } else if let last = session.place.messages.last(where: { $0.role != "user" && !$0.text.isEmpty }) {
-                    VetoText("Já li esta conversa. Ela parou aqui:", role: .caption, id: "read").foregroundStyle(colors.quiet.color)
+                    VetoText(L("Já li esta conversa. Ela parou aqui:"), role: .caption, id: "read").foregroundStyle(colors.quiet.color)
                     VetoText(PromptPlace.plain(last.text), role: .body, id: "last")
                 } else if session.status == .waiting {
-                    VetoText(session.place.screen.isEmpty ? "Não achei uma conversa nesta janela. A prompt começa do zero." : "Li o que está nesta janela.", role: .body, id: "read.none")
+                    VetoText(session.place.screen.isEmpty ? L("Não achei uma conversa nesta janela. A prompt começa do zero.") : L("Li o que está nesta janela."), role: .body, id: "read.none")
                 }
                 if case .failed(let problem) = session.ear.state, !session.isFirst || hasNothing {
                     VetoText(problem.message, role: .body, id: "ear")
                     if let settings = problem.settings {
-                        Button { NSWorkspace.shared.open(settings) } label: { VetoText("Abrir os Ajustes do Sistema", role: .secondary, id: "ear.settings").frame(minHeight: 44) }.buttonStyle(VetoPress())
+                        Button { NSWorkspace.shared.open(settings) } label: { VetoText(L("Abrir os Ajustes do Sistema"), role: .secondary, id: "ear.settings").frame(minHeight: 44) }.buttonStyle(VetoPress())
                     }
                 }
             }.padding(22)

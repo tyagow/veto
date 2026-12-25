@@ -23,11 +23,11 @@ public struct MiniBoxMCPClient: Sendable {
         case invalid, failed, authorization, missingNode, noImage
         public var errorDescription: String? {
             switch self {
-            case .invalid: "Confira o endereço, comando ou argumentos da ferramenta."
-            case .failed: "O servidor não concluiu o pedido. Teste a conexão em Ajustes → IA."
-            case .authorization: "Autorize a conexão no navegador e tente de novo."
-            case .missingNode: "Instale o Node.js para conectar o Higgsfield pelo navegador."
-            case .noImage: "O Higgsfield não devolveu a imagem. Confira o pedido em Assets antes de gerar de novo."
+            case .invalid: L("Confira o endereço, comando ou argumentos da ferramenta.")
+            case .failed: L("O servidor não concluiu o pedido. Teste a conexão em Ajustes → IA.")
+            case .authorization: L("Autorize a conexão no navegador e tente de novo.")
+            case .missingNode: L("Instale o Node.js para conectar o Higgsfield pelo navegador.")
+            case .noImage: L("O Higgsfield não devolveu a imagem. Confira o pedido em Assets antes de gerar de novo.")
             }
         }
     }

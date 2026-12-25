@@ -8,8 +8,8 @@ import SwiftUI
 @MainActor
 public final class ImageStudioMiniApp: MiniApp {
     public let id = "studio"
-    public let name = "Estúdio de Imagem"
-    public let tagline = "Crie, refaça, recorte e compare imagens, com todas as versões guardadas."
+    public let name = L("Estúdio de Imagem")
+    public let tagline = L("Crie, refaça, recorte e compare imagens, com todas as versões guardadas.")
     public let symbolName = "wand.and.stars"
     public let accentColor = MiniBoxTheme.PlaceAccent.chat.color
     public let category: MiniAppCategory = .capture
@@ -26,7 +26,7 @@ public final class ImageStudioMiniApp: MiniApp {
     public init(ask: @escaping ChatDoor.Open) { self.ask = ask }
 
     public var menuActions: [MiniAppMenuAction] {
-        [MiniAppMenuAction(id: id, title: "Abrir o Estúdio de Imagem", symbolName: symbolName) { [weak self] in self?.triggerPrimaryAction() }]
+        [MiniAppMenuAction(id: id, title: L("Abrir o Estúdio de Imagem"), symbolName: symbolName) { [weak self] in self?.triggerPrimaryAction() }]
     }
 
     public func triggerPrimaryAction() { onShow?() }
@@ -88,7 +88,7 @@ final class ImageStudioPlaceModel {
             $0.picture = image
             $0.width = Int(size.width)
             $0.height = Int(size.height)
-            $0.source = state.sourceLabel.isEmpty ? "Estúdio de Imagem" : state.sourceLabel
+            $0.source = state.sourceLabel.isEmpty ? L("Estúdio de Imagem") : state.sourceLabel
             $0.instruction = instruction
             $0.runs = instruction != nil
         }
@@ -113,7 +113,7 @@ struct ImageStudioPlace: View {
 
     private func send(_ instruction: String?) {
         if let message = place.question(instruction) { return ask(message) }
-        ToastHUD.shared.show(title: "Ainda não há imagem", subtitle: "Abra ou crie uma imagem antes de perguntar sobre ela", symbolName: "photo",
+        ToastHUD.shared.show(title: L("Ainda não há imagem"), subtitle: L("Abra ou crie uma imagem antes de perguntar sobre ela"), symbolName: "photo",
                              accent: MiniBoxTheme.signalAmber)
     }
 

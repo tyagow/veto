@@ -31,7 +31,7 @@ public struct MiniBoxCenterFace: Sendable {
     }
 
     public static let miniBox = Self(
-        name: "Central do MiniBox", mark: "dot.radiowaves.left.and.right", clickID: "ticker", clickTitle: "Abrir o Radar", clickHint: "Clique para abrir o Radar.",
+        name: L("Central do MiniBox"), mark: "dot.radiowaves.left.and.right", clickID: "ticker", clickTitle: L("Abrir o Radar"), clickHint: L("Clique para abrir o Radar."),
         first: ["ticker", "accounts", "fleet", "snapshot", "place.meetings", "place.studio", "place.replay"],
-        wayBack: "Volta no menu do MiniBox, na barra do Mac", usesCamera: true)
+        wayBack: L("Volta no menu do MiniBox, na barra do Mac"), usesCamera: true)
 }

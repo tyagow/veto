@@ -371,13 +371,13 @@ final class ChatSearchModel {
 
     /// The state in words, under the field.
     var summary: String {
-        if isEmptyQuery { return recent.isEmpty ? "Nenhuma conversa ainda" : "Recentes" }
-        if isSearching && answered != query { return "Buscando…" }
+        if isEmptyQuery { return recent.isEmpty ? L("Nenhuma conversa ainda") : L("Recentes") }
+        if isSearching && answered != query { return L("Buscando…") }
         let lines = totalLines
         switch total {
-        case 0: return "Nada encontrado"
-        case 1: return "1 conversa · \(lines) \(lines == 1 ? "trecho" : "trechos")"
-        default: return "\(total) conversas · \(lines) trechos"
+        case 0: return L("Nada encontrado")
+        case 1: return L("1 conversa · \(lines) \(lines == 1 ? L("trecho") : L("trechos"))")
+        default: return L("\(total) conversas · \(lines) trechos")
         }
     }
 

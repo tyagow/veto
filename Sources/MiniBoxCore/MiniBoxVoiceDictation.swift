@@ -11,6 +11,9 @@ public enum MiniBoxVoiceLanguage: String, CaseIterable, Identifiable, Codable, S
     case ptBR = "pt-BR"
     case enUS = "en-US"
 
+    /// The language to listen for until the person chooses one.
+    public static var ofInterface: Self { InterfaceLanguage.current == .english ? .enUS : .ptBR }
+
     public var id: String { rawValue }
 
     public var shortLabel: String {
@@ -126,7 +129,7 @@ public final class MiniBoxVoiceDictationController {
     public init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
         self.language = defaults.string(forKey: Self.languageDefaultsKey)
-            .flatMap(MiniBoxVoiceLanguage.init(rawValue:)) ?? .ptBR
+            .flatMap(MiniBoxVoiceLanguage.init(rawValue:)) ?? .ofInterface
     }
 
     private nonisolated static var isRunningUnderTests: Bool {
@@ -160,7 +163,7 @@ public final class MiniBoxVoiceDictationController {
         guard !state.isListening else { return }
 
         if Self.isRunningUnderTests || NSApp == nil {
-            state = .error("Ditado por voz indisponível em modo de teste headless.")
+            state = .error(L("Ditado por voz indisponível em modo de teste headless."))
             return
         }
 
@@ -175,14 +178,14 @@ public final class MiniBoxVoiceDictationController {
             let micGranted = await Self.requestMicrophoneAccess()
             guard self.activeSessionID == sessionID else { return }
             guard micGranted else {
-                self.state = .error("Permissão de Microfone negada. Ative em Ajustes do Sistema → Privacidade → Microfone.")
+                self.state = .error(L("Permissão de Microfone negada. Ative em Ajustes do Sistema → Privacidade → Microfone."))
                 return
             }
 
             let speechStatus = await Self.requestSpeechAuthorization()
             guard self.activeSessionID == sessionID else { return }
             guard speechStatus == .authorized else {
-                self.state = .error("Reconhecimento de Fala não autorizado. Ative em Ajustes do Sistema → Privacidade → Reconhecimento de Fala.")
+                self.state = .error(L("Reconhecimento de Fala não autorizado. Ative em Ajustes do Sistema → Privacidade → Reconhecimento de Fala."))
                 return
             }
 
@@ -212,7 +215,7 @@ public final class MiniBoxVoiceDictationController {
 
         let locale = Locale(identifier: language.rawValue)
         guard let recognizer = SFSpeechRecognizer(locale: locale), recognizer.isAvailable else {
-            state = .error("Reconhecimento de voz para \(language.displayName) indisponível neste Mac agora.")
+            state = .error(L("Reconhecimento de voz para \(language.displayName) indisponível neste Mac agora."))
             return
         }
 
@@ -223,14 +226,14 @@ public final class MiniBoxVoiceDictationController {
 
         let microphone: any MiniBoxSound
         do { microphone = try MiniBoxMicrophone.open() } catch {
-            state = .error("Nenhum microfone ativo encontrado.")
+            state = .error(L("Nenhum microfone ativo encontrado."))
             return
         }
 
         let forwarder = MiniBoxSpeechAudioForwarder(request: request)
         do { try microphone.start({ forwarder.append($0) }, ended: {}) } catch {
             microphone.close()
-            state = .error("O microfone não abriu. Tente de novo.")
+            state = .error(L("O microfone não abriu. Tente de novo."))
             return
         }
 
@@ -277,7 +280,7 @@ public final class MiniBoxVoiceDictationController {
                         self.state = .idle
                         self.onTranscript?(existing, true)
                     } else {
-                        self.state = .error("Não consegui ouvir claramente (\(errorMessage)). Tente novamente.")
+                        self.state = .error(L("Não consegui ouvir claramente (\(errorMessage)). Tente novamente."))
                     }
                 }
             }
@@ -294,7 +297,7 @@ public final class MiniBoxVoiceDictationController {
     }
 
     static func notOnThisMac(_ language: MiniBoxVoiceLanguage) -> String {
-        "Este Mac não entende \(language.displayName) sem mandar o áudio para fora. Ligue o Ditado em Ajustes do Sistema → Teclado, adicione este idioma e tente de novo. Se não funcionar, escreva no campo."
+        L("Este Mac não entende \(language.displayName) sem mandar o áudio para fora. Ligue o Ditado em Ajustes do Sistema → Teclado, adicione este idioma e tente de novo. Se não funcionar, escreva no campo.")
     }
 
     private func teardownAudioAndRecognition(resetSessionID: Bool = true) {

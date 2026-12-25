@@ -76,7 +76,7 @@ public struct MiniBoxLiveDialect: Sendable {
         return Self.text(["setup": [
             "model": "models/\(service.model)", "generationConfig": ["responseModalities": ["AUDIO"]],
             "systemInstruction": ["parts": [["text": instructions]]],
-            "inputAudioTranscription": ["languageCodes": ["pt-BR"]], "outputAudioTranscription": [String: Any](),
+            "inputAudioTranscription": ["languageCodes": [InterfaceLanguage.current.speechCode]], "outputAudioTranscription": [String: Any](),
             "realtimeInputConfig": ["automaticActivityDetection": ["endOfSpeechSensitivity": "END_SENSITIVITY_LOW", "silenceDurationMs": 800]],
             "contextWindowCompression": ["slidingWindow": [String: Any]()],
             "tools": [["functionDeclarations": [[

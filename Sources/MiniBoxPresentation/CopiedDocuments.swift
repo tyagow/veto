@@ -1,6 +1,7 @@
 import AppKit
 import PDFKit
 import Foundation
+import MiniBoxCore
 import UniformTypeIdentifiers
 
 public enum PrismSubtitleParser {
@@ -127,7 +128,7 @@ public enum PrismDocumentLoader {
         return IngestedText(
             text: trimmed,
             sourceAppName: url.lastPathComponent,
-            method: (ext == "srt" || ext == "vtt") ? "Transcript File" : "File"
+            method: (ext == "srt" || ext == "vtt") ? "Transcript File" : L("File")
         )
     }
 }

@@ -17,9 +17,9 @@ public enum PrismReadingMode: String, CaseIterable, Identifiable, Codable, Senda
 
     public var label: String {
         switch self {
-        case .relief: return "Alívio"
-        case .stepByStep: return "1 por vez"
-        case .classic: return "Completo"
+        case .relief: return L("Alívio")
+        case .stepByStep: return L("1 por vez")
+        case .classic: return L("Completo")
         }
     }
 
@@ -33,9 +33,9 @@ public enum PrismReadingMode: String, CaseIterable, Identifiable, Codable, Senda
 
     public var description: String {
         switch self {
-        case .relief: return "Só o que importa e o que você pode ignorar."
-        case .stepByStep: return "Um pensamento por vez."
-        case .classic: return "O resumo inteiro, em tópicos."
+        case .relief: return L("Só o que importa e o que você pode ignorar.")
+        case .stepByStep: return L("Um pensamento por vez.")
+        case .classic: return L("O resumo inteiro, em tópicos.")
         }
     }
 
@@ -105,7 +105,7 @@ public struct PrismCalmBrief: Codable, Equatable, Sendable {
             return """
             **\(statusLabel):** \(onlyThingThatMatters)
 
-            \(details)\(whatYouCanIgnore.isEmpty ? "" : "\n\n> *Pode ignorar:* \(whatYouCanIgnore)")
+            \(details)\(whatYouCanIgnore.isEmpty ? "" : L("\n\n> *Pode ignorar:* \(whatYouCanIgnore)"))
             """
         }
 
@@ -119,7 +119,7 @@ public struct PrismCalmBrief: Codable, Equatable, Sendable {
         }
         if !whatYouCanIgnore.isEmpty {
             lines.append("")
-            lines.append("> *Pode ignorar:* \(whatYouCanIgnore)")
+            lines.append(L("> *Pode ignorar:* \(whatYouCanIgnore)"))
         }
         return lines.joined(separator: "\n")
     }
@@ -167,7 +167,7 @@ public enum PrismCalmBriefParser {
         let needs = answered ?? false
         let status = (wire.statusLabel ?? wire.status_label ?? "")
             .trimmingCharacters(in: .whitespacesAndNewlines)
-        let resolvedStatus = status.isEmpty ? (answered.map { $0 ? "Precisa de você" : "Só para saber" } ?? "Resumo") : status
+        let resolvedStatus = status.isEmpty ? (answered.map { $0 ? L("Precisa de você") : L("Só para saber") } ?? L("Resumo")) : status
 
         let ignore = (wire.whatYouCanIgnore ?? wire.what_you_can_ignore ?? "")
             .trimmingCharacters(in: .whitespacesAndNewlines)
@@ -179,9 +179,9 @@ public enum PrismCalmBriefParser {
         var steps: [PrismCalmStep] = (wire.steps ?? []).compactMap { ws in
             let s = (ws.sentence ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
             guard !s.isEmpty else { return nil }
-            let l = (ws.label ?? "Ponto").trimmingCharacters(in: .whitespacesAndNewlines)
+            let l = (ws.label ?? L("Ponto")).trimmingCharacters(in: .whitespacesAndNewlines)
             let d = (ws.detail ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
-            return PrismCalmStep(label: l.isEmpty ? "Ponto" : l, sentence: s, detail: d)
+            return PrismCalmStep(label: l.isEmpty ? L("Ponto") : l, sentence: s, detail: d)
         }
         if steps.isEmpty {
             steps = [PrismCalmStep(label: resolvedStatus, sentence: matters, detail: ignore)]
@@ -258,21 +258,21 @@ struct PrismCalmBriefView: View {
                 .foregroundStyle(.white.opacity(0.96)).textSelection(.enabled).fixedSize(horizontal: false, vertical: true)
         }
         if !brief.whatYouCanIgnore.isEmpty {
-            Text("Pode ignorar: " + brief.whatYouCanIgnore).font(metrics.font(.callout)).foregroundStyle(.white.opacity(0.6))
+            Text(L("Pode ignorar: ") + brief.whatYouCanIgnore).font(metrics.font(.callout)).foregroundStyle(.white.opacity(0.6))
                 .textSelection(.enabled).fixedSize(horizontal: false, vertical: true)
         }
         if let reply = brief.suggestedReply {
             HStack(alignment: .firstTextBaseline, spacing: metrics.space(10)) {
                 Text("“\(reply)”").textSelection(.enabled).fixedSize(horizontal: false, vertical: true)
-                Button("Copiar resposta") {
+                Button(L("Copiar resposta")) {
                     NSPasteboard.general.clearContents()
                     NSPasteboard.general.setString(reply, forType: .string)
-                    ToastHUD.shared.show(title: "Resposta copiada", symbolName: "doc.on.clipboard.fill", accent: MiniBoxTheme.signalGreen)
+                    ToastHUD.shared.show(title: L("Resposta copiada"), symbolName: "doc.on.clipboard.fill", accent: MiniBoxTheme.signalGreen)
                 }.foregroundStyle(.mint)
             }.font(metrics.font(.callout)).foregroundStyle(.white.opacity(0.85))
         }
         Button { showDetails.toggle() } label: {
-            Label(showDetails ? "Fechar detalhes" : "Ver detalhes", systemImage: showDetails ? "chevron.down" : "chevron.right")
+            Label(showDetails ? L("Fechar detalhes") : L("Ver detalhes"), systemImage: showDetails ? "chevron.down" : "chevron.right")
         }.font(metrics.font(.callout)).foregroundStyle(.white.opacity(0.65))
         if showDetails {
             SelectableMarkdownView(
@@ -284,7 +284,7 @@ struct PrismCalmBriefView: View {
 
     @ViewBuilder private var steps: some View {
         let index = min(step, brief.steps.count - 1), current = brief.steps[index]
-        Text("\(index + 1) de \(brief.steps.count) · \(current.label)").font(metrics.font(.caption)).foregroundStyle(.white.opacity(0.6))
+        Text(L("\(index + 1) de \(brief.steps.count) · \(current.label)")).font(metrics.font(.caption)).foregroundStyle(.white.opacity(0.6))
         Text(current.sentence).font(metrics.font(19, weight: .medium)).lineSpacing(metrics.space(4))
             .foregroundStyle(.white.opacity(0.96)).textSelection(.enabled).fixedSize(horizontal: false, vertical: true)
         if !current.detail.isEmpty {
@@ -292,8 +292,8 @@ struct PrismCalmBriefView: View {
                 .textSelection(.enabled).fixedSize(horizontal: false, vertical: true)
         }
         HStack(spacing: metrics.space(16)) {
-            if index > 0 { Button("Voltar") { step = index - 1 }.foregroundStyle(.white.opacity(0.65)) }
-            Button(index == brief.steps.count - 1 ? "Recomeçar" : "Próximo") { step = (index + 1) % brief.steps.count }
+            if index > 0 { Button(L("Voltar")) { step = index - 1 }.foregroundStyle(.white.opacity(0.65)) }
+            Button(index == brief.steps.count - 1 ? L("Recomeçar") : L("Próximo")) { step = (index + 1) % brief.steps.count }
                 .fontWeight(.semibold).foregroundStyle(.white.opacity(0.95))
         }.font(metrics.font(.callout))
     }

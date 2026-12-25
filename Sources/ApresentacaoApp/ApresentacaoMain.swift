@@ -40,7 +40,7 @@ final class ApresentacaoDelegate: NSObject, NSApplicationDelegate {
     /// The app that was in front when the start page opened: the one "Ler" reads, and where the reply goes.
     private var front: NSRunningApplication?
 
-    private lazy var templates = MiniBoxShellWindow(title: "Templates do Refinar", key: "apresentacao.refine") { [unowned self] in
+    private lazy var templates = MiniBoxShellWindow(title: L("Templates do Refinar"), key: "apresentacao.refine") { [unowned self] in
         AnyView(RefineTemplatesEditorView(store: refine.store) { [unowned self] in refine.openCapturingFrontmost() }.miniBoxDisplay())
     }
     private let guest = MiniBoxKnowledgeGuest(isOpen: { MiniBoxNeighbor.isRunning }) { item in
@@ -49,7 +49,8 @@ final class ApresentacaoDelegate: NSObject, NSApplicationDelegate {
     private var slackSettings: (any NSObjectProtocol)?
 
     static func main() {
-        // Before anything reads a setting.
+        // Before anything reads a setting. The app writes the calm look each time it opens, so that key says it was open before.
+        InterfaceLanguage.keepPortuguese(usedBefore: UserDefaults.standard.object(forKey: MiniBoxCalmLook.key) != nil)
         MiniBoxNeighbor.share()
         MiniBoxSharedSettings.defaults = MiniBoxNeighbor.defaults ?? .standard
         UserDefaults.standard.set(true, forKey: MiniBoxCalmLook.key)
@@ -90,7 +91,7 @@ final class ApresentacaoDelegate: NSObject, NSApplicationDelegate {
 
     private func withChat(_ run: (PrismMiniApp) -> Void) {
         guard let chat else {
-            return ToastHUD.shared.show(title: "O Chat não abriu", subtitle: "Não consegui copiar as conversas antes. Veja se há espaço no disco e abra o app de novo.",
+            return ToastHUD.shared.show(title: L("O Chat não abriu"), subtitle: L("Não consegui copiar as conversas antes. Veja se há espaço no disco e abra o app de novo."),
                                         symbolName: "externaldrive.badge.exclamationmark", accent: MiniBoxTheme.signalAmber)
         }
         run(chat.app)
@@ -331,29 +332,29 @@ final class ApresentacaoDelegate: NSObject, NSApplicationDelegate {
             option(.screen, "t", color: reading, perform: present(.screen)),
             option(.clipboard, "c", perform: present(.clipboard)),
             option(.online, "i", color: reading) { [unowned self] in launcher.present(.screen, fromDot: true, online: true) },
-            MiniBoxCenterAction(id: "selection", title: "Ler o marcado", detail: "Lê só o que está marcado", key: "m", symbol: "text.viewfinder",
+            MiniBoxCenterAction(id: "selection", title: L("Ler o marcado"), detail: L("Lê só o que está marcado"), key: "m", symbol: "text.viewfinder",
                                 color: MiniBoxTheme.PlaceAccent.meetings.color, perform: present(.selection)),
             option(.refine, "r"), option(.prompt, "g"), option(.talk, "b"), option(.studio, "u"),
-            MiniBoxCenterAction(id: "panel", title: "Painel", detail: "Chat e histórico em um monitor inteiro", key: "p", symbol: "rectangle.inset.filled",
+            MiniBoxCenterAction(id: "panel", title: L("Painel"), detail: L("Chat e histórico em um monitor inteiro"), key: "p", symbol: "rectangle.inset.filled",
                                 color: MiniBoxTheme.PlaceAccent.radar.color) { [unowned self] in panel.toggle() },
             option(.assistant, "s"),
-            MiniBoxCenterAction(id: "settings", title: "Ajustes", detail: "Letra, voz, atalhos e IA", key: "a", symbol: "gearshape",
+            MiniBoxCenterAction(id: "settings", title: L("Ajustes"), detail: L("Letra, voz, atalhos e IA"), key: "a", symbol: "gearshape",
                                 color: MiniBoxTheme.PlaceAccent.radar.color) { [unowned self] in settings.show() },
         ]
         // Every action is in sight, in the group of what the person has in hand.
         let groups = [("", ["screen", "online", "clipboard"]),
-                      ("Com o texto marcado", ["explain", "refine", "listen", "diagram", "voice", "selection"]),
-                      ("Perguntar e pensar", ["talk", "prompt", "chat", "studio", "anonymous"]),
-                      ("Veto", ["assistant", "panel", "settings"]),
-                      ("Continuar de onde parou", ["search"])]
+                      (L("Com o texto marcado"), ["explain", "refine", "listen", "diagram", "voice", "selection"]),
+                      (L("Perguntar e pensar"), ["talk", "prompt", "chat", "studio", "anonymous"]),
+                      (L("Veto"), ["assistant", "panel", "settings"]),
+                      (L("Continuar de onde parou"), ["search"])]
         let order = groups.flatMap { group in group.1.map { (id: $0, group: group.0) } }
         for i in result.indices {
             guard let place = order.firstIndex(where: { $0.id == result[i].id }) else { continue }
             result[i].rank = place + 1
             result[i].group = order[place].group
-            if result[i].id == ShortcutAction.refine.rawValue { result[i].short = "Responder" }
-            if result[i].id == ShortcutAction.prompt.rawValue { result[i].short = "Prompt" }
-            if result[i].id == "selection" { result[i].short = "Ler" }
+            if result[i].id == ShortcutAction.refine.rawValue { result[i].short = L("Responder") }
+            if result[i].id == ShortcutAction.prompt.rawValue { result[i].short = L("Prompt") }
+            if result[i].id == "selection" { result[i].short = L("Ler") }
         }
         return result.sorted { ($0.rank ?? order.count + 1) < ($1.rank ?? order.count + 1) }
     }
@@ -363,7 +364,7 @@ final class ApresentacaoDelegate: NSObject, NSApplicationDelegate {
         recent(2).map { item in
             var action = MiniBoxCenterAction(id: "recent." + item.id.uuidString, title: item.title, detail: item.detail, key: "\0", symbol: "arrow.uturn.backward",
                                              color: MiniBoxTheme.PlaceAccent.chat.color, perform: item.open)
-            action.group = "Continuar de onde parou"
+            action.group = L("Continuar de onde parou")
             action.ask = item.ask ?? ""
             return action
         }
@@ -379,10 +380,10 @@ final class ApresentacaoDelegate: NSObject, NSApplicationDelegate {
             holder.submenu = menu
             main.addItem(holder)
         }
-        add(PresentationHost.name, [("Sair", #selector(NSApplication.terminate), "q")])
-        add("Editar", [("Desfazer", Selector(("undo:")), "z"), ("Cortar", #selector(NSText.cut), "x"), ("Copiar", #selector(NSText.copy), "c"),
-                       ("Colar", #selector(NSText.paste), "v"), ("Selecionar tudo", #selector(NSText.selectAll), "a")])
-        add("Janela", [("Fechar", #selector(NSWindow.performClose), "w")])
+        add(PresentationHost.name, [(L("Sair"), #selector(NSApplication.terminate), "q")])
+        add(L("Editar"), [(L("Desfazer"), Selector(("undo:")), "z"), (L("Cortar"), #selector(NSText.cut), "x"), (L("Copiar"), #selector(NSText.copy), "c"),
+                       (L("Colar"), #selector(NSText.paste), "v"), (L("Selecionar tudo"), #selector(NSText.selectAll), "a")])
+        add(L("Janela"), [(L("Fechar"), #selector(NSWindow.performClose), "w")])
         return main
     }
 }

@@ -24,7 +24,7 @@ public struct MiniBoxContextBar: View {
         let visible = Self.showsRow(showsPicker: showsPicker, hasEntries: !active.entries.isEmpty, hasText: !active.text.isEmpty)
         HStack(spacing: metrics.space(7)) {
             Button { picking.toggle() } label: {
-                Text(showsPicker ? "@skill  + Contexto" : active.entries.isEmpty ? "" : "Contexto").fontWeight(.semibold)
+                Text(showsPicker ? L("@skill  + Contexto") : active.entries.isEmpty ? "" : L("Contexto")).fontWeight(.semibold)
             }
             .popover(isPresented: $picking) {
                 MiniBoxContextPanel(compact: true, inPopover: true)
@@ -40,7 +40,7 @@ public struct MiniBoxContextBar: View {
                             .padding(.horizontal, metrics.space(8)).padding(.vertical, metrics.space(4))
                             .background(.tint.opacity(0.15), in: Capsule())
                         }
-                        .help("Remover \(entry.title)")
+                        .help(L("Remover \(entry.title)"))
                     }
                 }
             }
@@ -48,7 +48,7 @@ public struct MiniBoxContextBar: View {
             if !active.text.isEmpty {
                 Text("\(active.truncated ? "⚠︎ " : "")\(active.utf8ByteCount)/12k B · ~\((active.utf8ByteCount + 3) / 4) tok")
                     .monospacedDigit().foregroundStyle(active.truncated ? Color.orange : Color.secondary)
-                    .help(active.truncated ? "Limite de 12.000 bytes atingido. Só os trechos exibidos serão incluídos." : "Bytes UTF-8 e estimativa de tokens")
+                    .help(active.truncated ? L("Limite de 12.000 bytes atingido. Só os trechos exibidos serão incluídos.") : L("Bytes UTF-8 e estimativa de tokens"))
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
@@ -77,7 +77,7 @@ public struct MiniBoxContextButton: View {
             Image(systemName: "square.stack.3d.up").frame(width: metrics.controlHeight(24), height: metrics.controlHeight(26))
         }
         .buttonStyle(.plain)
-        .miniBoxIconLabel(name: "Abrir contexto")
+        .miniBoxIconLabel(name: L("Abrir contexto"))
         .popover(isPresented: $presenting) {
             MiniBoxContextPanel(inPopover: true)
         }
@@ -108,27 +108,27 @@ public struct MiniBoxContextPanel: View {
                 panel.padding(metrics.space(18))
             }
         }
-        .alert("Excluir bloco?", isPresented: Binding(get: { deleting != nil }, set: { if !$0 { deleting = nil } })) {
-            Button("Excluir", role: .destructive) { if let deleting { vault.remove(deleting.id) } }
-            Button("Cancelar", role: .cancel) {}
+        .alert(L("Excluir bloco?"), isPresented: Binding(get: { deleting != nil }, set: { if !$0 { deleting = nil } })) {
+            Button(L("Excluir"), role: .destructive) { if let deleting { vault.remove(deleting.id) } }
+            Button(L("Cancelar"), role: .cancel) {}
         }
     }
 
     private var panel: some View {
         VStack(alignment: .leading, spacing: metrics.space(14)) {
-            MiniBoxPopoverHeader(icon: "square.stack.3d.up", accent: .indigo, title: "Skills & Contexto",
+            MiniBoxPopoverHeader(icon: "square.stack.3d.up", accent: .indigo, title: L("Skills & Contexto"),
                                  subtitle: editing == nil
-                                    ? "A seleção vale para o observador local e acompanha o próximo envio do Chat, inclusive para modelos externos."
-                                    : "Conteúdo do bloco")
+                                    ? L("A seleção vale para o observador local e acompanha o próximo envio do Chat, inclusive para modelos externos.")
+                                    : L("Conteúdo do bloco"))
             if let entry = editing {
                 editor(entry)
             } else {
-                MiniBoxPopoverSection(title: "Biblioteca", trailing: {
+                MiniBoxPopoverSection(title: L("Biblioteca"), trailing: {
                     if vault.scanning { ProgressView().controlSize(.small) }
-                    Button { vault.refresh() } label: { Image(systemName: "arrow.clockwise") }.miniBoxIconLabel(name: "Atualizar arquivos", side: .bottom)
-                    Button("Novo bloco") { editing = .init(title: "", body: "") }
+                    Button { vault.refresh() } label: { Image(systemName: "arrow.clockwise") }.miniBoxIconLabel(name: L("Atualizar arquivos"), side: .bottom)
+                    Button(L("Novo bloco")) { editing = .init(title: "", body: "") }
                 }) {
-                    TextField("Buscar @skill, contexto ou persona", text: $search)
+                    TextField(L("Buscar @skill, contexto ou persona"), text: $search)
                         .textFieldStyle(.miniBoxField)
                 }
                 ScrollView {
@@ -138,17 +138,17 @@ public struct MiniBoxContextPanel: View {
                             Divider()
                         }
                         if !compact {
-                            Text("Pastas de busca").font(metrics.font(.headline))
+                            Text(L("Pastas de busca")).font(metrics.font(.headline))
                             ForEach(vault.directories, id: \.self) { path in
                                 HStack {
                                     Text(path).lineLimit(1).truncationMode(.middle)
                                     Spacer()
                                     Button { vault.setDirectories(vault.directories.filter { $0 != path }) } label: {
                                         Image(systemName: "minus.circle")
-                                    }.buttonStyle(.plain).miniBoxIconLabel(name: "Remover pasta da busca")
+                                    }.buttonStyle(.plain).miniBoxIconLabel(name: L("Remover pasta da busca"))
                                 }
                             }
-                            Button("Adicionar pasta…") {
+                            Button(L("Adicionar pasta…")) {
                                 let panel = NSOpenPanel()
                                 panel.canChooseFiles = false
                                 panel.canChooseDirectories = true
@@ -165,8 +165,8 @@ public struct MiniBoxContextPanel: View {
                 }
                 .frame(height: inPopover ? metrics.controlHeight(compact ? 188 : 308) : nil)
                 let injection = vault.injection
-                Text("\(injection.entries.count) em uso · \(injection.utf8ByteCount) de 12.000 bytes" +
-                     (injection.truncated ? " · Seleção parcial" : ""))
+                Text(L("\(injection.entries.count) em uso · \(injection.utf8ByteCount) de 12.000 bytes") +
+                     (injection.truncated ? L(" · Seleção parcial") : ""))
                     .font(metrics.font(.caption)).foregroundStyle(injection.truncated ? Color.orange : Color.secondary)
             }
         }
@@ -176,7 +176,7 @@ public struct MiniBoxContextPanel: View {
         let needle = search.hasPrefix("@") ? String(search.dropFirst()) : search
         return (!search.hasPrefix("@") || entry.kind == .skill) &&
             (needle.isEmpty || entry.title.localizedCaseInsensitiveContains(needle) ||
-             entry.kind.rawValue.localizedCaseInsensitiveContains(needle))
+             entry.kind.rawValue.localizedCaseInsensitiveContains(needle) || entry.kind.title.localizedCaseInsensitiveContains(needle))
     }
 
     private func row(_ entry: MiniBoxContextVault.Entry) -> some View {
@@ -187,23 +187,23 @@ public struct MiniBoxContextPanel: View {
                         .foregroundStyle(entry.enabled ? Color.accentColor : Color.secondary)
                     VStack(alignment: .leading) {
                         Text(entry.title).fontWeight(.medium).lineLimit(1)
-                        Text(entry.path ?? entry.kind.rawValue).font(metrics.font(.caption)).foregroundStyle(.secondary)
+                        Text(entry.path ?? entry.kind.title).font(metrics.font(.caption)).foregroundStyle(.secondary)
                             .lineLimit(1).truncationMode(.middle)
                     }
                     Spacer()
                 }.contentShape(Rectangle())
             }
             .accessibilityLabel(entry.title)
-            .miniBoxTooltip(entry.enabled ? "Remover do contexto" : "Adicionar ao contexto")
-            .accessibilityValue(entry.enabled ? "Incluído no contexto" : "Fora do contexto")
+            .miniBoxTooltip(entry.enabled ? L("Remover do contexto") : L("Adicionar ao contexto"))
+            .accessibilityValue(entry.enabled ? L("Incluído no contexto") : L("Fora do contexto"))
             Button { vault.toggle(entry, pin: true) } label: {
                 Image(systemName: entry.pinned ? "pin.fill" : "pin")
-            }.miniBoxIconLabel(name: entry.pinned ? "Desafixar" : "Fixar")
+            }.miniBoxIconLabel(name: entry.pinned ? L("Desafixar") : L("Fixar"))
             Button { editing = entry } label: {
                 Image(systemName: entry.path == nil ? "pencil" : "eye")
-            }.miniBoxIconLabel(name: entry.path == nil ? "Editar" : "Ver conteúdo")
+            }.miniBoxIconLabel(name: entry.path == nil ? L("Editar") : L("Ver conteúdo"))
             if entry.path == nil {
-                Button { deleting = entry } label: { Image(systemName: "trash") }.miniBoxIconLabel(name: "Excluir")
+                Button { deleting = entry } label: { Image(systemName: "trash") }.miniBoxIconLabel(name: L("Excluir"))
             }
         }.buttonStyle(.plain)
     }
@@ -212,19 +212,19 @@ public struct MiniBoxContextPanel: View {
         if entry.path != nil {
             ScrollView { Text(entry.body).textSelection(.enabled).frame(maxWidth: .infinity, alignment: .leading) }
                 .frame(height: inPopover ? metrics.controlHeight(compact ? 225 : 345) : nil)
-            Button("Voltar") { editing = nil }
+            Button(L("Voltar")) { editing = nil }
         } else if let value = Binding($editing) {
-            TextField("Nome do bloco", text: value.title)
+            TextField(L("Nome do bloco"), text: value.title)
                 .textFieldStyle(.miniBoxField)
-            MiniBoxSegmentedPicker("Tipo", selection: value.kind,
-                                   options: MiniBoxContextVault.Entry.Kind.allCases.filter { $0 != .skill }) { $0.rawValue }
+            MiniBoxSegmentedPicker(L("Tipo"), selection: value.kind,
+                                   options: MiniBoxContextVault.Entry.Kind.allCases.filter { $0 != .skill }) { $0.title }
             TextEditor(text: value.body).font(metrics.font(.body))
                 .frame(height: inPopover ? metrics.controlHeight(compact ? 188 : 308) : nil)
             HStack {
-                Button("Cancelar") { editing = nil }
+                Button(L("Cancelar")) { editing = nil }
                 Spacer()
                 Text("\(entry.body.utf8.count) / 65536 bytes").font(metrics.font(.caption))
-                Button("Salvar") { vault.upsert(entry); editing = nil }
+                Button(L("Salvar")) { vault.upsert(entry); editing = nil }
                     .buttonStyle(.miniBoxPrimary)
                     .disabled(entry.title.isEmpty || entry.title.count > 80 || entry.body.isEmpty || entry.body.utf8.count > MiniBoxContextVault.byteLimit)
             }

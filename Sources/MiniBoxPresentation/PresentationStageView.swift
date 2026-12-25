@@ -139,7 +139,7 @@ struct PresentationStageView: View {
                     .miniBoxFocusRing(cornerRadius: MiniBoxTheme.Radius.floating)
                     .frame(width: frame.width, height: frame.height)
                     .offset(x: frame.minX, y: frame.minY)
-                    .accessibilityHint("Abre este assunto")
+                    .accessibilityHint(L("Abre este assunto"))
             }
         }
     }
@@ -228,13 +228,13 @@ struct PresentationStageView: View {
 
     static func title(_ button: PresentationButton, _ model: PresentationStageModel) -> String {
         switch button {
-        case .back: "Voltar"
-        case .go: model.isAtEnd ? "Fechar" : model.isPlaying && !model.isPaused ? "Pausar" : "Continuar"
-        case .all: "Os \(model.deck.themes.count) assuntos"
-        case .source: model.source?.lines.isEmpty == false ? "De onde veio" : "Ver a imagem"
-        case .reading: "Leitura"
-        case .library: "Biblioteca"
-        case .another: "Outra forma"
+        case .back: L("Voltar")
+        case .go: model.isAtEnd ? L("Fechar") : model.isPlaying && !model.isPaused ? L("Pausar") : L("Continuar")
+        case .all: L("Os \(model.deck.themes.count) assuntos")
+        case .source: model.source?.lines.isEmpty == false ? L("De onde veio") : L("Ver a imagem")
+        case .reading: L("Leitura")
+        case .library: L("Biblioteca")
+        case .another: L("Outra forma")
         case .answer: model.copyTitle
         }
     }
@@ -259,7 +259,7 @@ struct PresentationStageView: View {
         let letters = PresentationLetters(design: style.design), size = Self.size(layout)
         // The widest words a button can have, so it keeps its width when they change.
         let widths = buttons.map { button -> (PresentationButton, CGFloat) in
-            let words = button == .go ? ["Continuar"] : button == .answer ? PresentationStageModel.copyTitles : [title(button, model)]
+            let words = button == .go ? [L("Continuar")] : button == .answer ? PresentationStageModel.copyTitles : [title(button, model)]
             return (button, (words.map { letters.width($0, size, .semibold) }.max() ?? 0) + layout.bar.height * 0.62)
         }
         return layout.controls(widths, others: model.layer >= .theme ? model.deck.themes.count - 1 : 0)
@@ -300,7 +300,7 @@ struct PresentationStageView: View {
             }
             .buttonStyle(.plain)
             .miniBoxFocusRing(cornerRadius: MiniBoxTheme.Radius.control)
-            .miniBoxIconLabel(name: "Fechar a apresentação")
+            .miniBoxIconLabel(name: L("Fechar a apresentação"))
             .offset(x: layout.close.minX, y: layout.close.minY)
         }
         .animation(isStill ? nil : MiniBoxTheme.Motion.fade, value: model.layer)
@@ -326,7 +326,7 @@ struct PresentationStageView: View {
             HStack(spacing: 0) {
                 if hasMenu {
                     PresentationModeMenu(model: model, showsTitle: hasTitle, size: size, surface: surface)
-                    if case .local = model.status { PresentationChip(title: "Tentar de novo", symbol: "arrow.clockwise") { model.retry() } }
+                    if case .local = model.status { PresentationChip(title: L("Tentar de novo"), symbol: "arrow.clockwise") { model.retry() } }
                 }
                 if hasDots { Spacer(minLength: size); dots(); Spacer(minLength: size) }
             }
@@ -388,7 +388,7 @@ extension PresentationStyle {
 }
 
 extension PresentationSource.Kind {
-    var title: String { switch self { case .screen: "Foto da tela"; case .clipboard: "Copiado"; case .selection: "Seleção"; case .window: "Janela da frente" } }
+    var title: String { switch self { case .screen: L("Foto da tela"); case .clipboard: L("Copiado"); case .selection: L("Seleção"); case .window: L("Janela da frente") } }
     var symbol: String { switch self { case .screen: "display"; case .clipboard: "doc.on.clipboard"; case .selection: "text.cursor"; case .window: "macwindow" } }
 }
 
@@ -440,7 +440,7 @@ struct PresentationProgressDots: View {
             }
         }
         .fixedSize()
-        .accessibilityElement().accessibilityLabel("Frase \(min(now, count - 1) + 1) de \(count)")
+        .accessibilityElement().accessibilityLabel(L("Frase \(min(now, count - 1) + 1) de \(count)"))
     }
 }
 
@@ -486,12 +486,12 @@ private struct PresentationModeMenu: View {
         // Spread out there is one form: a window for each subject.
         let title = model.isSpread ? preferences.place.title : preferences.form.title
         Menu {
-            Picker("Onde aparece", selection: $preferences.place) {
+            Picker(L("Onde aparece"), selection: $preferences.place) {
                 ForEach(PresentationPreferences.Place.allCases, id: \.self) { Label($0.title, systemImage: $0.symbol).tag($0) }
             }
             .pickerStyle(.inline)
             if !model.isSpread {
-                Picker("Como mostrar", selection: Binding { preferences.form } set: { model.choose($0) }) {
+                Picker(L("Como mostrar"), selection: Binding { preferences.form } set: { model.choose($0) }) {
                     ForEach(PresentationPreferences.Form.allCases, id: \.self) { Label($0.title, systemImage: $0.symbol).tag($0) }
                 }
                 .pickerStyle(.inline)
@@ -509,7 +509,7 @@ private struct PresentationModeMenu: View {
         }
         .miniBoxDrawnMenu().fixedSize()
         .onHover { hovering = $0 }
-        .miniBoxIconLabel(name: "Onde aparece e como mostrar")
+        .miniBoxIconLabel(name: L("Onde aparece e como mostrar"))
         .accessibilityValue("\(preferences.place.title), \(title)")
     }
 }
@@ -584,10 +584,10 @@ private struct PresentationPaper: View {
             }
             if !lines.isEmpty {
                 HStack(alignment: .center) {
-                    Text(marked.isEmpty ? "O texto original" : marked.count == 1 ? "O trecho que diz isso" : "Os \(marked.count) trechos que dizem isso")
+                    Text(marked.isEmpty ? L("O texto original") : marked.count == 1 ? L("O trecho que diz isso") : L("Os \(marked.count) trechos que dizem isso"))
                         .font(style.font(size * 0.86, .semibold)).fixedSize(horizontal: false, vertical: true)
                     Spacer(minLength: 12)
-                    PresentationChip(title: readsAll ? "Só o trecho" : "Ler tudo", symbol: readsAll ? "text.line.first.and.arrowtriangle.forward" : "text.alignleft") { readsAll.toggle() }
+                    PresentationChip(title: readsAll ? L("Só o trecho") : L("Ler tudo"), symbol: readsAll ? "text.line.first.and.arrowtriangle.forward" : "text.alignleft") { readsAll.toggle() }
                 }
             }
             let isTall = layout.size.height > layout.size.width
@@ -598,7 +598,7 @@ private struct PresentationPaper: View {
             if let why = model.theme?.why, !why.isEmpty, room > 340 {
                 VStack(alignment: .leading, spacing: 12 * layout.u) {
                     Rectangle().fill(palette.paperInk.color).frame(height: 3)
-                    Text("Por que importa: ").font(style.font(size, .bold)) + Text(why).font(style.font(size, .medium))
+                    Text(L("Por que importa: ")).font(style.font(size, .bold)) + Text(why).font(style.font(size, .medium))
                 }
                 .fixedSize(horizontal: false, vertical: true)
             }
@@ -689,7 +689,7 @@ private struct PresentationPaper: View {
 
     private func image(_ picture: NSImage) -> some View {
         Image(nsImage: picture).resizable().aspectRatio(contentMode: .fit).clipShape(RoundedRectangle(cornerRadius: MiniBoxTheme.Radius.card))
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top).accessibilityLabel(model.deck.image?.summary ?? "A imagem")
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top).accessibilityLabel(model.deck.image?.summary ?? L("A imagem"))
     }
 }
 
@@ -725,7 +725,7 @@ private struct PresentationReadingPanel: View {
 
     private func rows(_ preferences: PresentationPreferences) -> some View {
         VStack(alignment: .leading, spacing: 18 * style.control) {
-            row("Onde aparece") {
+            row(L("Onde aparece")) {
                 FlowWrapRow(spacing: 8, alignment: .leading) {
                     ForEach(PresentationPreferences.Place.allCases, id: \.self) { place in
                         PresentationChip(title: place.title, symbol: place.symbol, selected: place == preferences.place) { preferences.place = place }
@@ -733,7 +733,7 @@ private struct PresentationReadingPanel: View {
                 }
                 Text(preferences.place.summary).font(style.font(16 * style.control)).fixedSize(horizontal: false, vertical: true)
             }
-            row("Como mostrar") {
+            row(L("Como mostrar")) {
                 FlowWrapRow(spacing: 8, alignment: .leading) {
                     ForEach(PresentationPreferences.Form.allCases, id: \.self) { form in
                         PresentationChip(title: form.title, symbol: form.symbol, selected: form == preferences.form) { preferences.form = form }
@@ -741,34 +741,34 @@ private struct PresentationReadingPanel: View {
                 }
                 Text(preferences.form.summary).font(style.font(16 * style.control)).fixedSize(horizontal: false, vertical: true)
             }
-            row("Ler de onde") {
+            row(L("Ler de onde")) {
                 FlowWrapRow(spacing: 8, alignment: .leading) {
                     ForEach(PresentationSource.Kind.allCases, id: \.self) { kind in
                         PresentationChip(title: kind.title, symbol: kind.symbol, selected: model.source?.kind == kind) { model.panel = nil; model.onSource(kind) }
                     }
                 }
             }
-            row("Tamanho da letra") {
+            row(L("Tamanho da letra")) {
                 HStack(spacing: 10) {
-                    PresentationChip(title: "Menor", symbol: "minus") { preferences.stepText(-1) }
+                    PresentationChip(title: L("Menor", use: "text"), symbol: "minus") { preferences.stepText(-1) }
                         .disabled(preferences.text <= PresentationPreferences.textRange.lowerBound)
                     Text("\(Int((preferences.text * 100).rounded()))%").font(style.font(20 * style.control, .bold)).monospacedDigit().frame(minWidth: 72 * style.control)
-                    PresentationChip(title: "Maior", symbol: "plus") { preferences.stepText(1) }
+                    PresentationChip(title: L("Maior", use: "text"), symbol: "plus") { preferences.stepText(1) }
                         .disabled(preferences.text >= PresentationPreferences.textRange.upperBound)
                 }
             }
-            row("Espaço entre as coisas") { choices(PresentationPreferences.Spacing.allCases, preferences.spacing, \.title) { preferences.spacing = $0 } }
-            row("Tipo de letra") { choices(PresentationPreferences.Face.allCases, preferences.face, \.title) { preferences.face = $0 } }
-            row("Cores") { choices(PresentationPreferences.Colors.allCases, preferences.colors, \.title) { preferences.colors = $0 } }
-            row("Movimento dos desenhos") { choices(PresentationPreferences.Motion.allCases, preferences.motion, \.title) { preferences.motion = $0 } }
-            row("Sem usar as mãos") {
+            row(L("Espaço entre as coisas")) { choices(PresentationPreferences.Spacing.allCases, preferences.spacing, \.title) { preferences.spacing = $0 } }
+            row(L("Tipo de letra")) { choices(PresentationPreferences.Face.allCases, preferences.face, \.title) { preferences.face = $0 } }
+            row(L("Cores")) { choices(PresentationPreferences.Colors.allCases, preferences.colors, \.title) { preferences.colors = $0 } }
+            row(L("Movimento dos desenhos")) { choices(PresentationPreferences.Motion.allCases, preferences.motion, \.title) { preferences.motion = $0 } }
+            row(L("Sem usar as mãos")) {
                 FlowWrapRow(spacing: 8, alignment: .leading) {
-                    PresentationChip(title: "Ler em voz alta", symbol: preferences.readsAloud ? "checkmark" : "speaker.wave.2", selected: preferences.readsAloud) { preferences.readsAloud.toggle() }
-                    PresentationChip(title: "Avançar sozinho", symbol: preferences.advances ? "checkmark" : "play", selected: preferences.advances) { preferences.advances.toggle() }
-                    PresentationChip(title: "Abrir parando o mouse", symbol: preferences.opensByResting ? "checkmark" : "cursorarrow.rays", selected: preferences.opensByResting) { preferences.opensByResting.toggle() }
+                    PresentationChip(title: L("Ler em voz alta"), symbol: preferences.readsAloud ? "checkmark" : "speaker.wave.2", selected: preferences.readsAloud) { preferences.readsAloud.toggle() }
+                    PresentationChip(title: L("Avançar sozinho"), symbol: preferences.advances ? "checkmark" : "play", selected: preferences.advances) { preferences.advances.toggle() }
+                    PresentationChip(title: L("Abrir parando o mouse"), symbol: preferences.opensByResting ? "checkmark" : "cursorarrow.rays", selected: preferences.opensByResting) { preferences.opensByResting.toggle() }
                 }
             }
-            if !preferences.isDefault { PresentationChip(title: "Voltar ao padrão", symbol: "arrow.uturn.backward") { preferences.reset() } }
+            if !preferences.isDefault { PresentationChip(title: L("Voltar ao padrão"), symbol: "arrow.uturn.backward") { preferences.reset() } }
         }
         .foregroundStyle(style.palette.paperInk.color)
         .padding(26).frame(maxWidth: .infinity, alignment: .leading)

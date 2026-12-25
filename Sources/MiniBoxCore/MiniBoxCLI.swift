@@ -119,7 +119,7 @@ public enum MiniBoxCLI: String, CaseIterable, Sendable, Identifiable {
         let version = await Self.version(of: CLIProcess(executable))
         try Task.checkCancellation()
         guard supportsClaude56(version) else {
-            throw MiniBoxAIRunnerError.processFailed(1, "Sonnet e Opus 5.6 precisam do Claude Code \(claude56Minimum) ou posterior.")
+            throw MiniBoxAIRunnerError.processFailed(1, L("Sonnet e Opus 5.6 precisam do Claude Code \(claude56Minimum) ou posterior."))
         }
     }
 
@@ -392,7 +392,7 @@ extension MiniBoxCLI {
                 onPartial?(MiniBoxAIRunner.stripThinkBlocks(text))
             }
         })
-        guard result.code == 0 else { throw MiniBoxAIRunnerError.processFailed(result.code, "Verifique a conexão de \(cli.backend.shortName) em Ajustes → IA.") }
+        guard result.code == 0 else { throw MiniBoxAIRunnerError.processFailed(result.code, L("Verifique a conexão de \(cli.backend.shortName) em Ajustes → IA.")) }
         return (text, ttft ?? 0)
     }
 }

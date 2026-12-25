@@ -1,0 +1,328 @@
+# Texts that look Portuguese, stay outside L("…") on purpose, and why. scripts/check-english.py reads this list.
+# path in Sources | name of the declaration around the text, or "the text" | reason
+ApresentacaoApp/ApresentacaoMain.swift | context | Portuguese words the code looks for in a text or in an answer
+ApresentacaoApp/HomeSearch.swift | around | words the person says or types in Portuguese
+ApresentacaoApp/SettingsGroups.swift | "Idioma / Language" | both languages at once
+ApresentacaoApp/Shortcuts.swift | "text.badge.checkmark" | name of a symbol
+MiniBoxBrainstorm/BrainstormCommand.swift | fixed | words the person says or types in Portuguese
+MiniBoxBrainstorm/BrainstormCommand.swift | last | words the person says or types in Portuguese
+MiniBoxBrainstorm/BrainstormCommand.swift | noise | words the person says or types in Portuguese
+MiniBoxBrainstorm/BrainstormCommand.swift | numbers | words the person says or types in Portuguese
+MiniBoxBrainstorm/BrainstormCommand.swift | pairs | words the person says or types in Portuguese
+MiniBoxBrainstorm/BrainstormCommand.swift | parse | words the person says or types in Portuguese
+MiniBoxBrainstorm/BrainstormCommand.swift | small | words the person says or types in Portuguese
+MiniBoxBrainstorm/BrainstormCommand.swift | these | words the person says or types in Portuguese
+MiniBoxBrainstorm/BrainstormFilter.swift | empty | stop words of Portuguese
+MiniBoxBrainstorm/BrainstormFilter.swift | openings | Portuguese words the code looks for in a text or in an answer
+MiniBoxBrainstorm/BrainstormFilter.swift | places | words the person says or types in Portuguese
+MiniBoxBrainstorm/BrainstormLiveBrief.swift | last | prompt: the model reads it
+MiniBoxBrainstorm/BrainstormLiveBrief.swift | rules | prompt: the model reads it
+MiniBoxBrainstorm/BrainstormLiveBrief.swift | text | prompt: the model reads it
+MiniBoxBrainstorm/BrainstormLooker.swift | raw | prompt: the model reads it
+MiniBoxBrainstorm/BrainstormLooker.swift | rules | prompt: the model reads it
+MiniBoxBrainstorm/BrainstormSession.swift | look | Portuguese words the code looks for in a text or in an answer
+MiniBoxBrainstorm/BrainstormThinker.swift | fields | field names of the answer, the same in every language
+MiniBoxBrainstorm/BrainstormThinker.swift | list | prompt: the model reads it
+MiniBoxBrainstorm/BrainstormThinker.swift | open | prompt: the model reads it
+MiniBoxBrainstorm/BrainstormThinker.swift | option | prompt: the model reads it
+MiniBoxBrainstorm/BrainstormThinker.swift | prompt | prompt: the model reads it
+MiniBoxBrainstorm/BrainstormThinker.swift | request | prompt: the model reads it
+MiniBoxBrainstorm/BrainstormThinker.swift | system | prompt: the model reads it
+MiniBoxCore/MiniBoxCLI.swift | complete | prompt: the model reads it
+MiniBoxCore/MiniBoxCommandSearch.swift | "Prompts" | the same in both languages
+MiniBoxCore/MiniBoxCommandSearch.swift | action | saved or compared value; `title` or another text is what a person sees
+MiniBoxCore/MiniBoxCommandSearch.swift | presentation | saved or compared value; `title` or another text is what a person sees
+MiniBoxCore/MiniBoxCommandSearch.swift | registerTextSize | words the search finds, in both languages
+MiniBoxCore/MiniBoxCommandSearch.swift | studio | saved or compared value; `title` or another text is what a person sees
+MiniBoxCore/MiniBoxContextVault.swift | context | saved or compared value; `title` or another text is what a person sees
+MiniBoxCore/MiniBoxContextViews.swift | "{1} / 65536 bytes" | the same in both languages
+MiniBoxCore/MiniBoxContextViews.swift | "{1}{2}/12k B · ~{3} tok" | the same in both languages
+MiniBoxCore/MiniBoxFacts.swift | facts | field names of the answer, the same in every language
+MiniBoxCore/MiniBoxFacts.swift | period | Portuguese words the code looks for in a text or in an answer
+MiniBoxCore/MiniBoxFacts.swift | quantity | Portuguese words the code looks for in a text or in an answer
+MiniBoxCore/MiniBoxFolderFinder.swift | common | stop words of Portuguese
+MiniBoxCore/MiniBoxFolderFinder.swift | empty | stop words of Portuguese
+MiniBoxCore/MiniBoxFolderFinder.swift | numbers | words the person says or types in Portuguese
+MiniBoxCore/MiniBoxImageGenerationEngine.swift | prompt | prompt: the model reads it
+MiniBoxCore/MiniBoxKnowledge.swift | common | stop words of Portuguese
+MiniBoxCore/MiniBoxKnowledge.swift | waitingMark | mark compared by the code, and read by the model
+MiniBoxCore/MiniBoxListener.swift | open | words that show a Portuguese sentence has not ended
+MiniBoxCore/MiniBoxListener.swift | settings | words that show a Portuguese sentence has not ended
+MiniBoxCore/MiniBoxLiveService.swift | answer | prompt: the model reads it
+MiniBoxCore/MiniBoxLiveService.swift | hello | prompt: the model reads it
+MiniBoxCore/MiniBoxLiveService.swift | hush | prompt: the model reads it
+MiniBoxCore/MiniBoxLiveService.swift | text | prompt: the model reads it
+MiniBoxCore/MiniBoxModelCatalog.swift | "Apply" | it was already in English
+MiniBoxCore/MiniBoxModelCatalog.swift | "Built-in list · {1}" | it was already in English
+MiniBoxCore/MiniBoxModelCatalog.swift | "Curated {1} models" | it was already in English
+MiniBoxCore/MiniBoxModelCatalog.swift | "Custom model ID…" | it was already in English
+MiniBoxCore/MiniBoxModelCatalog.swift | "Fetching latest {1} models…" | it was already in English
+MiniBoxCore/MiniBoxModelCatalog.swift | "Live from {1} · {2} models" | it was already in English
+MiniBoxCore/MiniBoxModelCatalog.swift | "Model" | it was already in English
+MiniBoxCore/MiniBoxReading.swift | excerpt | field names of the answer, the same in every language
+MiniBoxCore/MiniBoxReading.swift | instructions | prompt: the model reads it
+MiniBoxCore/MiniBoxReading.swift | isHisOwn | Portuguese words the code looks for in a text or in an answer
+MiniBoxCore/MiniBoxReading.swift | name | field names of the answer, the same in every language
+MiniBoxCore/MiniBoxReading.swift | parse | prompt: the model reads it
+MiniBoxCore/MiniBoxReadingAgent.swift | limiter | prompt: the model reads it
+MiniBoxCore/MiniBoxReadingAgent.swift | result | prompt: the model reads it
+MiniBoxCore/MiniBoxScaleControls.swift | "Aa" | the same in both languages
+MiniBoxCore/MiniBoxSharedKnowledge.swift | parts | saved or compared value; `title` or another text is what a person sees
+MiniBoxCore/MiniBoxSlackIntelligence.swift | imagesLine | prompt: the model reads it
+MiniBoxCore/MiniBoxSlackIntelligence.swift | system | prompt: the model reads it
+MiniBoxCore/MiniBoxSlackIntelligence.swift | user | prompt: the model reads it
+MiniBoxCore/MiniBoxSlackService.swift | fileList | format of the Slack text: the code writes it and reads it back, and the model reads it
+MiniBoxCore/MiniBoxSlackService.swift | isAttachmentOnlyLine | format of the Slack text: the code writes it and reads it back, and the model reads it
+MiniBoxCore/MiniBoxSlackService.swift | isImageTag | format of the Slack text: the code writes it and reads it back, and the model reads it
+MiniBoxCore/MiniBoxSlackService.swift | last | format of the Slack text: the code writes it and reads it back, and the model reads it
+MiniBoxCore/MiniBoxSlackService.swift | messages | format of the Slack text: the code writes it and reads it back, and the model reads it
+MiniBoxCore/MiniBoxSlackService.swift | regex | format of the Slack text: the code writes it and reads it back, and the model reads it
+MiniBoxCore/MiniBoxSlackService.swift | stripPrivateFileURLs | format of the Slack text: the code writes it and reads it back, and the model reads it
+MiniBoxCore/MiniBoxSpatialOrbitView.swift | "Esc" | the same in both languages
+MiniBoxCore/MiniBoxSpatialOrbitView.swift | "{1} · Tab · Esc" | the same in both languages
+MiniBoxCore/MiniBoxTalkVoice.swift | title | name of a voice
+MiniBoxCore/MiniBoxTaskCapture.swift | MiniBoxTaskExtractor | prompt: the model reads it
+MiniBoxCore/MiniBoxTextBridge.swift | appName | saved or compared value; `title` or another text is what a person sees
+MiniBoxCore/MiniBoxTextBridge.swift | captureScreenUnderPointer | saved or compared value; `title` or another text is what a person sees
+MiniBoxCore/MiniBoxTextChange.swift | empty | stop words of Portuguese
+MiniBoxCore/MiniBoxUpdater.swift | MiniBoxUpdater | shell script with no text for a person
+MiniBoxCore/MiniBoxVisualCanvasView.swift | healthyPhrases | Portuguese words the code looks for in a text or in an answer
+MiniBoxCore/MiniBoxVisualMockSandbox.swift | "Zoom {1}" | the same in both languages
+MiniBoxCore/MiniBoxVisualMockSandbox.swift | categories | saved or compared value; `title` or another text is what a person sees
+MiniBoxCore/MiniBoxVisualMockSandbox.swift | title | saved or compared value; `title` or another text is what a person sees
+MiniBoxCore/MiniBoxVisualViewerItems.swift | "Zoom {1}" | the same in both languages
+MiniBoxCore/MiniBoxVoiceDictation.swift | displayName | name of a language in that language
+MiniBoxCore/Search/CommandPalette.swift | groups | words the search finds, in both languages
+MiniBoxCore/Search/SearchReading.swift | expression | words the person says or types in Portuguese
+MiniBoxCore/Search/SearchReading.swift | find | words the person says or types in Portuguese
+MiniBoxCore/Search/SearchReading.swift | noise | words the person says or types in Portuguese
+MiniBoxCore/Search/SearchReading.swift | rules | prompt: the model reads it
+MiniBoxCore/Search/SearchRecall.swift | SearchRecall | words the person says or types in Portuguese
+MiniBoxCore/SecretRedaction.swift | credentialPattern | Portuguese words the code looks for in a text or in an answer
+MiniBoxCore/Trace/Header.swift | "  esc" | the same in both languages
+MiniBoxCore/VetoPresentation.swift | VetoPresentationCompiler | field names of the answer, the same in every language
+MiniBoxCore/VetoPresentation.swift | parse | field names of the answer, the same in every language
+MiniBoxPresentation/CopiedThing.swift | menu | menu of the browser, which follows the language of the Mac; the English one is beside it
+MiniBoxPresentation/PresentationAnswer.swift | giveAccess | Portuguese words the code looks for in a text or in an answer
+MiniBoxPresentation/PresentationAnswer.swift | isNobody | Portuguese words the code looks for in a text or in an answer
+MiniBoxPresentation/PresentationAnswer.swift | name | field names of the answer, the same in every language
+MiniBoxPresentation/PresentationAnswer.swift | prompt | prompt: the model reads it
+MiniBoxPresentation/PresentationAnswer.swift | system | prompt: the model reads it
+MiniBoxPresentation/PresentationAnswer.swift | text | field names of the answer, the same in every language
+MiniBoxPresentation/PresentationAnswer.swift | words | field names of the answer, the same in every language
+MiniBoxPresentation/PresentationDeck.swift | common | stop words of Portuguese
+MiniBoxPresentation/PresentationDeck.swift | detailed | field names of the answer, the same in every language
+MiniBoxPresentation/PresentationDeck.swift | items | field names of the answer, the same in every language
+MiniBoxPresentation/PresentationDeck.swift | kindTitle | Portuguese words the code looks for in a text or in an answer
+MiniBoxPresentation/PresentationDeck.swift | open | field names of the answer, the same in every language
+MiniBoxPresentation/PresentationDeck.swift | opened | Portuguese words the code looks for in a text or in an answer
+MiniBoxPresentation/PresentationDeck.swift | reading | field names of the answer, the same in every language
+MiniBoxPresentation/PresentationDeck.swift | result | Portuguese words the code looks for in a text or in an answer
+MiniBoxPresentation/PresentationDeck.swift | strays | Portuguese words the code looks for in a text or in an answer
+MiniBoxPresentation/PresentationDeck.swift | words | Portuguese words the code looks for in a text or in an answer
+MiniBoxPresentation/PresentationParts.swift | context | prompt: the model reads it
+MiniBoxPresentation/PresentationParts.swift | format | prompt: the model reads it
+MiniBoxPresentation/PresentationParts.swift | input | prompt: the model reads it
+MiniBoxPresentation/PresentationParts.swift | submit | prompt: the model reads it
+MiniBoxPresentation/PresentationParts.swift | system | prompt: the model reads it
+MiniBoxPresentation/PresentationPlanner.swift | answer | prompt: the model reads it
+MiniBoxPresentation/PresentationPlanner.swift | composition | prompt: the model reads it
+MiniBoxPresentation/PresentationPlanner.swift | context | prompt: the model reads it
+MiniBoxPresentation/PresentationPlanner.swift | core | prompt: the model reads it
+MiniBoxPresentation/PresentationPlanner.swift | detail | prompt: the model reads it
+MiniBoxPresentation/PresentationPlanner.swift | focus | prompt: the model reads it
+MiniBoxPresentation/PresentationPlanner.swift | instructions | prompt: the model reads it
+MiniBoxPresentation/PresentationPlanner.swift | map | prompt: the model reads it
+MiniBoxPresentation/PresentationPlanner.swift | plainWords | prompt: the model reads it
+MiniBoxPresentation/PresentationPlanner.swift | prompt | prompt: the model reads it
+MiniBoxPresentation/PresentationPlanner.swift | reader | prompt: the model reads it
+MiniBoxPresentation/PresentationPlanner.swift | reply | prompt: the model reads it
+MiniBoxPresentation/PresentationPlanner.swift | replyFormat | prompt: the model reads it
+MiniBoxPresentation/PresentationPlanner.swift | replyLanguage | prompt: the model reads it
+MiniBoxPresentation/PresentationPlanner.swift | scope | prompt: the model reads it
+MiniBoxPresentation/PresentationPlanner.swift | screenNote | prompt: the model reads it
+MiniBoxPresentation/PresentationPlanner.swift | short | saved or compared value; `title` or another text is what a person sees
+MiniBoxPresentation/PresentationPlanner.swift | system | prompt: the model reads it
+MiniBoxPresentation/PresentationPlanner.swift | trade | Portuguese words the code looks for in a text or in an answer
+MiniBoxPresentation/PresentationPlanner.swift | visual | prompt: the model reads it
+MiniBoxPresentation/PresentationPlanner.swift | visualFormat | prompt: the model reads it
+MiniBoxPresentation/PresentationPlanner.swift | windowNote | prompt: the model reads it
+MiniBoxPresentation/PresentationPlanner.swift | work | prompt: the model reads it
+MiniBoxPresentation/PresentationReview.swift | answer | prompt: the model reads it
+MiniBoxPresentation/PresentationReview.swift | ask | prompt: the model reads it
+MiniBoxPresentation/PresentationReview.swift | choice | prompt: the model reads it
+MiniBoxPresentation/PresentationReview.swift | citations | field names of the answer, the same in every language
+MiniBoxPresentation/PresentationReview.swift | data | prompt: the model reads it
+MiniBoxPresentation/PresentationReview.swift | resolve | prompt: the model reads it
+MiniBoxPresentation/PresentationScript.swift | facts | Portuguese words the code looks for in a text or in an answer
+MiniBoxPresentation/PresentationTemplates.swift | work | Portuguese words the code looks for in a text or in an answer
+MiniBoxPresentation/SelectedTextIngestor.swift | app | saved or compared value; `title` or another text is what a person sees
+MiniBoxPresentation/SelectedTextIngestor.swift | captureScreen | saved or compared value; `title` or another text is what a person sees
+MiniBoxPresentation/SelectedTextIngestor.swift | captureVisibleScreenContext | saved or compared value; `title` or another text is what a person sees
+MiniBoxPresentation/VetoAsking.swift | common | stop words of Portuguese
+MiniBoxPresentation/VetoAsking.swift | days | Portuguese words the code looks for in a text or in an answer
+MiniBoxPresentation/VetoAsking.swift | limit | Portuguese words the code looks for in a text or in an answer
+MiniBoxPresentation/VetoAsking.swift | months | Portuguese words the code looks for in a text or in an answer
+MiniBoxPresentation/VetoAsking.swift | numbers | field names of the answer, the same in every language
+MiniBoxPresentation/VetoAsking.swift | parse | field names of the answer, the same in every language
+MiniBoxPresentation/VetoAsking.swift | pattern | Portuguese words the code looks for in a text or in an answer
+MiniBoxPresentation/VetoAsking.swift | request | prompt: the model reads it
+MiniBoxPresentation/VetoAsking.swift | system | prompt: the model reads it
+MiniBoxPresentation/VetoAsking.swift | transcript | prompt: the model reads it
+MiniBoxPresentation/VetoAsking.swift | waiting | Portuguese words the code looks for in a text or in an answer
+MiniBoxPresentation/VetoProof.swift | common | stop words of Portuguese
+MiniBoxPresentation/VetoReadingScene.swift | months | Portuguese words the code looks for in a text or in an answer
+MiniBoxPresentation/VetoReadingScene.swift | pattern | Portuguese words the code looks for in a text or in an answer
+MiniBoxPrompt/PhoneDesk.swift | page | title the iPhone app sends, compared by the code
+MiniBoxPrompt/PhoneDesk.swift | whole | title the iPhone app sends, compared by the code
+MiniBoxPrompt/PromptForm.swift | "Prompt" | the same in both languages
+MiniBoxPrompt/PromptForm.swift | request | prompt: the model reads it
+MiniBoxPrompt/PromptLevel.swift | instruction | prompt: the model reads it
+MiniBoxPrompt/PromptSession.swift | order | words the person says or types in Portuguese
+MiniBoxPrompt/PromptSession.swift | putBack | prompt: the model reads it
+MiniBoxPrompt/PromptSession.swift | restore | prompt: the model reads it
+MiniBoxPrompt/PromptWriter.swift | craft | prompt: the model reads it
+MiniBoxPrompt/PromptWriter.swift | items | field names of the answer, the same in every language
+MiniBoxPrompt/PromptWriter.swift | languageRule | prompt: the model reads it
+MiniBoxPrompt/PromptWriter.swift | line | prompt: the model reads it
+MiniBoxPrompt/PromptWriter.swift | next | prompt: the model reads it
+MiniBoxPrompt/PromptWriter.swift | parts | prompt: the model reads it
+MiniBoxPrompt/PromptWriter.swift | placeSystem | prompt: the model reads it
+MiniBoxPrompt/PromptWriter.swift | question | prompt: the model reads it
+MiniBoxPrompt/PromptWriter.swift | system | prompt: the model reads it
+MiniBoxPrompt/PromptWriter.swift | talkSystem | prompt: the model reads it
+MiniBoxPrompt/PromptWriter.swift | tasksSystem | prompt: the model reads it
+MiniBoxPrompt/PromptWriter.swift | user | prompt: the model reads it
+MiniBoxRefine/RefineContext.swift | again | prompt: the model reads it
+MiniBoxRefine/RefineContext.swift | common | stop words of Portuguese
+MiniBoxRefine/RefineContext.swift | file | prompt: the model reads it
+MiniBoxRefine/RefineContext.swift | fix | prompt: the model reads it
+MiniBoxRefine/RefineContext.swift | material | Portuguese words the code looks for in a text or in an answer
+MiniBoxRefine/RefineContext.swift | parts | prompt: the model reads it
+MiniBoxRefine/RefineContext.swift | photoRules | prompt: the model reads it
+MiniBoxRefine/RefineContext.swift | project | prompt: the model reads it
+MiniBoxRefine/RefineContext.swift | question | prompt: the model reads it
+MiniBoxRefine/RefineContext.swift | run | prompt: the model reads it
+MiniBoxRefine/RefineContext.swift | searchRules | prompt: the model reads it
+MiniBoxRefine/RefineContext.swift | state | prompt: the model reads it
+MiniBoxRefine/RefineContext.swift | write | prompt: the model reads it
+MiniBoxRefine/RefineContext.swift | writeRules | prompt: the model reads it
+MiniBoxRefine/RefineEngine.swift | adHoc | prompt: the model reads it
+MiniBoxRefine/RefineEngine.swift | outputContract | prompt: the model reads it
+MiniBoxRefine/RefineEngine.swift | preamblePattern | Portuguese words the code looks for in a text or in an answer
+MiniBoxRefine/RefineEngine.swift | user | prompt: the model reads it
+MiniBoxRefine/RefineModels.swift | builtIns | prompt: the model reads it
+MiniBoxSharedCore/InterfaceLanguage.swift | answerRule | prompt: the model reads it
+MiniBoxSharedCore/MiniBoxPlainText.swift | rules | names of HTML tags
+MiniBoxSharedCore/VisualSceneCompiler.swift | buildTier1UserMessage | prompt: the model reads it
+MiniBoxSharedCore/VisualSceneSpec.swift | exception | Portuguese words the code looks for in a text or in an answer
+PrismTool/Assistant.swift | days | field names of the answer, the same in every language
+PrismTool/Assistant.swift | instructions | prompt: the model reads it
+PrismTool/Assistant.swift | isTelling | words the person says or types in Portuguese
+PrismTool/Assistant.swift | item | prompt: the model reads it
+PrismTool/Assistant.swift | message | prompt: the model reads it
+PrismTool/Assistant.swift | output | prompt: the model reads it
+PrismTool/Assistant.swift | perform | prompt: the model reads it
+PrismTool/Assistant.swift | portuguese | words the person says or types in Portuguese
+PrismTool/Assistant.swift | tools | prompt: the model reads it
+PrismTool/AssistantLookup.swift | input | prompt: the model reads it
+PrismTool/AssistantLookup.swift | lines | prompt: the model reads it
+PrismTool/AssistantLookup.swift | local | name of a source, compared by the code and answered by the model
+PrismTool/AssistantLookup.swift | shown | prompt: the model reads it
+PrismTool/AssistantLookup.swift | system | prompt: the model reads it
+PrismTool/AudioBriefGenerator.swift | AudioBriefPromptBuilder | prompt: the model reads it
+PrismTool/AudioBriefGenerator.swift | repaired | prompt: the model reads it
+PrismTool/AudioBriefModels.swift | cleanForSpeech | Portuguese words the code looks for in a text or in an answer
+PrismTool/AudioBriefModels.swift | defaultOpenAIVoiceENUS | name of a voice or of a language
+PrismTool/AudioBriefModels.swift | displayName | name of a voice or of a language
+PrismTool/AudioBriefModels.swift | openAIVoices | name of a voice or of a language
+PrismTool/AudioBriefModels.swift | ptMarkers | Portuguese words the code looks for in a text or in an answer
+PrismTool/AudioBriefModels.swift | subtitle | name of a voice or of a language
+PrismTool/CalmChatTurns.swift | "Veto" | the same in both languages
+PrismTool/CalmChatTurns.swift | calmWelcome | prompt: the model reads it
+PrismTool/CenterGlance.swift | evidence | prompt: the model reads it
+PrismTool/CenterGlance.swift | found | field names of the answer, the same in every language
+PrismTool/CenterGlance.swift | instructions | prompt: the model reads it
+PrismTool/CenterGlance.swift | liveInstructions | prompt: the model reads it
+PrismTool/CenterGlance.swift | parts | prompt: the model reads it
+PrismTool/CenterGlance.swift | titleRule | prompt: the model reads it
+PrismTool/ChatComposer.swift | performSlash | prompt: the model reads it
+PrismTool/ChatContextPanel.swift | citeRule | prompt: the model reads it
+PrismTool/ChatContextPanel.swift | mapInstructions | prompt: the model reads it
+PrismTool/ChatContextPanel.swift | user | prompt: the model reads it
+PrismTool/ChatDoor.swift | projects | words the search finds, in both languages
+PrismTool/ChatImageStudioView.swift | "Zoom {1}" | the same in both languages
+PrismTool/ChatImageStudioView.swift | "Zoom {1}%" | the same in both languages
+PrismTool/ChatImageStudioView.swift | "{1} px" | the same in both languages
+PrismTool/ChatImageStudioView.swift | "× {1} px" | the same in both languages
+PrismTool/ChatImageStudioView.swift | all | prompt: the model reads it
+PrismTool/ChatImageStudioView.swift | direction | prompt: the model reads it
+PrismTool/ChatImageStudioView.swift | enrichedPrompt | prompt: the model reads it
+PrismTool/ChatImageStudioView.swift | localModelName | Portuguese words the code looks for in a text or in an answer
+PrismTool/ChatImageStudioView.swift | request | prompt: the model reads it
+PrismTool/ChatKnowledge.swift | knowledgeSource | material the model reads; the name of the source is compared by the code
+PrismTool/ChatModelSwitcher.swift | all | saved or compared value; `title` or another text is what a person sees
+PrismTool/ChatModelSwitcher.swift | filter | words the search finds, in both languages
+PrismTool/ChatModelSwitcher.swift | otherMac | saved or compared value; `title` or another text is what a person sees
+PrismTool/ChatPanelWidget.swift | first | Portuguese words the code looks for in a text or in an answer
+PrismTool/ChatPanels.swift | "+ Add fact or decision…" | it was already in English
+PrismTool/ChatPanels.swift | "Short persistent summary for future follow-ups…" | it was already in English
+PrismTool/ChatPanels.swift | "≤ 16KB" | the same in both languages
+PrismTool/ChatRouter.swift | present | prompt: the model reads it
+PrismTool/ChatSession.swift | "Add source text or run a turn first" | it was already in English
+PrismTool/ChatSession.swift | PrismConversationTurn | prompt: the model reads it
+PrismTool/ChatSession.swift | instruction | prompt: the model reads it
+PrismTool/ChatSession.swift | isDefaultTitle | saved or compared value; `title` or another text is what a person sees
+PrismTool/ChatSession.swift | isFollowUpVerify | words the person says or types in Portuguese
+PrismTool/ChatSession.swift | note | prompt: the model reads it
+PrismTool/ChatSlackThreadCard.swift | "Link" | the same in both languages
+PrismTool/ChatSlackThreadCard.swift | mentionRegex | Portuguese words the code looks for in a text or in an answer
+PrismTool/ChatTurns.swift | all | prompt: the model reads it
+PrismTool/ChatTurns.swift | contentArea | prompt: the model reads it
+PrismTool/ChatTurns.swift | instruction | prompt: the model reads it
+PrismTool/ChatTurns.swift | taskRawText | prompt: the model reads it
+PrismTool/ChatView.swift | drawNow | prompt: the model reads it
+PrismTool/ExplainSelectionCard.swift | instruction | prompt: the model reads it
+PrismTool/ImageStudioAIActions.swift | direction | prompt: the model reads it
+PrismTool/ImageStudioAIActions.swift | instruction | prompt: the model reads it
+PrismTool/ImageStudioCalm.swift | "{1} × {2} px" | the same in both languages
+PrismTool/ImageStudioLibrary.swift | decoder | detail of a decoding error for the log
+PrismTool/ImageStudioMiniApp.swift | open | how the text came in, saved and compared
+PrismTool/PrismDeSlopView.swift | "Copy {1}" | it was already in English
+PrismTool/PrismDeSlopView.swift | "Copy" | it was already in English
+PrismTool/PrismDeSlopView.swift | "DE-SLOP" | the same in both languages
+PrismTool/PrismFluidAnswer.swift | "Chat" | the same in both languages
+PrismTool/PrismGrounding.swift | adapted | prompt: the model reads it
+PrismTool/PrismGrounding.swift | isLookup | words the person says or types in Portuguese
+PrismTool/PrismGrounding.swift | pending | Portuguese words the code looks for in a text or in an answer
+PrismTool/PrismGrounding.swift | system | prompt: the model reads it
+PrismTool/PrismHarnessRunner.swift | PrismMultimodalPayloadBuilder | prompt: the model reads it
+PrismTool/PrismHarnessRunner.swift | PrismPromptBuilder | prompt: the model reads it
+PrismTool/PrismHarnessRunner.swift | parse | prompt: the model reads it
+PrismTool/PrismHarnessRunner.swift | prompt | prompt: the model reads it
+PrismTool/PrismLocalAgent.swift | PrismLocalAgent | prompt: the model reads it
+PrismTool/PrismLongInputService.swift | stopWords | stop words of Portuguese
+PrismTool/PrismLongInputService.swift | system | prompt: the model reads it
+PrismTool/PrismMiniApp.swift | "Select text and press ⌘⇧E to create your first session" | it was already in English
+PrismTool/PrismMiniApp.swift | "Will stream for {1} without opening a window" | it was already in English
+PrismTool/PrismMiniApp.swift | ingested | how the text came in, saved and compared
+PrismTool/PrismMiniApp.swift | session | how the text came in, saved and compared
+PrismTool/PrismMiniApp.swift | source | how the text came in, saved and compared
+PrismTool/PrismSessionStore.swift | "Audio Brief ({1})" | it was already in English
+PrismTool/PrismSessionStore.swift | builtInPresets | prompt: the model reads it
+PrismTool/PrismSessionStore.swift | preference | prompt: the model reads it
+PrismTool/PrismSessionStore.swift | promptBlock | prompt: the model reads it
+PrismTool/PrismToolLoop.swift | apply | prompt: the model reads it
+PrismTool/VetoAskStart.swift | fromStudio | how the text came in, saved and compared
+PrismTool/VetoAssistant.swift | id | mark compared by the code
+VetoReading/VetoEssence.swift | link | prompt: the model reads it
+VetoReading/VetoEssence.swift | parts | prompt: the model reads it
+VetoReading/VetoEssence.swift | system | prompt: the model reads it
+VetoReading/VetoEssence.swift | user | prompt: the model reads it
+VetoReading/VetoReader.swift | code | the iPhone app shares this module, and its interface is in Portuguese
+VetoReading/VetoReader.swift | input | the iPhone app shares this module, and its interface is in Portuguese
+VetoReading/VetoReader.swift | page | the iPhone app shares this module, and its interface is in Portuguese
+VetoReading/VetoReader.swift | words | the iPhone app shares this module, and its interface is in Portuguese
+VetoReading/VetoSpoken.swift | months | speech of the iPhone app, which is in Portuguese
+VetoReading/VetoSpoken.swift | said | speech of the iPhone app, which is in Portuguese
+VetoReading/VetoSpoken.swift | spoken | speech of the iPhone app, which is in Portuguese
