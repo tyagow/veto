@@ -74,7 +74,7 @@ struct ExplainVoiceOptions: View {
                 .miniBoxIconLabel(name: L("Mudar a velocidade"), side: .top)
                 .accessibilityValue(voice.config.speedPreset.label)
             Menu {
-                Picker(L("Idioma do resumo"), selection: Binding(get: { voice.config.languageMode }, set: voice.select)) {
+                Picker(L("Idioma do resumo"), selection: Binding(get: { voice.config.languageMode }, set: { voice.select($0) })) {
                     Text(L("Igual ao texto")).tag(AudioBriefLanguageMode.auto)
                     Text(L("Português")).tag(AudioBriefLanguageMode.portugueseBR)
                     Text(L("Inglês")).tag(AudioBriefLanguageMode.englishUS)
