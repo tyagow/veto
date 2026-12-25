@@ -34,7 +34,7 @@ package struct VetoLine: View {
     private let phrase, support, id: String
     private let isVeto: Bool
     private let prominent: Bool
-    @State private var hover = false
+    @SwiftUI.State private var hover = false // "State" alone is the enum above
     private var motion = VetoMotion()
     private let listMinimum: CGFloat?
     private let state: State
@@ -58,6 +58,7 @@ package struct VetoLine: View {
         let p = VetoTrace.palette(scheme)
         let scale = metrics.text
         let waiting = state == .waiting
+        let grown: Double = 0.3 + 0.7 * (1 - pow(1 - bridge, 3))
         Button(action: action) {
             let words = Text(verbatim: phrase)
             let active = state == .on || state == .chosen
@@ -99,7 +100,7 @@ package struct VetoLine: View {
             .overlay(alignment: .leading) {
                 if active {
                     Capsule().fill(p.focus.color).frame(width: 3)
-                        .scaleEffect(y: 0.3 + 0.7 * (1 - pow(1 - bridge, 3)))
+                        .scaleEffect(x: 1, y: CGFloat(grown))
                         .padding(.vertical, 8)
                 }
             }

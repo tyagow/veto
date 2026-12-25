@@ -1039,7 +1039,7 @@ public actor PrismHarnessRunner {
              .claudeCLI where workspaceURL == nil && !hasImage && cliTier != .agentAction,
              .piCLI where workspaceURL == nil && !hasImage && cliTier != .agentAction,
              .antigravityCLI where workspaceURL == nil && !hasImage && cliTier != .agentAction:
-            let response = try await MiniBoxTokenPulse.$report.withValue({ _ in }) {
+            let response = try await MiniBoxTokenReport.$sink.withValue({ _ in }) {
                 try await MiniBoxAIRunner.shared.complete(
                     profile: effectiveProfile, systemPrompt: system, userPrompt: user, allowFallback: false,
                     onStatus: onStatus, onPartial: onPartial

@@ -110,13 +110,16 @@ public struct MiniBoxTokenMeter: Sendable {
     }
 }
 
+/// A request that shows its own speed takes it here, and the others never see it. Outside the class of the main actor, which Swift 6.3 asks.
+public enum MiniBoxTokenReport {
+    @TaskLocal public static var sink: (@Sendable (MiniBoxTokenSpeed) -> Void)?
+}
+
 /// The speed of what is being written now, for any line of Veto that waits for an AI.
 @MainActor
 @Observable
 public final class MiniBoxTokenPulse {
     public static let shared = MiniBoxTokenPulse()
-    /// A request that shows its own speed takes it here, and the others never see it.
-    @TaskLocal public nonisolated static var report: (@Sendable (MiniBoxTokenSpeed) -> Void)?
 
     public private(set) var now: MiniBoxTokenSpeed?
     @ObservationIgnored private var rest: Task<Void, Never>?
@@ -125,7 +128,7 @@ public final class MiniBoxTokenPulse {
 
     /// Where the speed of this request goes. Ask for it in the task of the request: a pipe calls back outside of it.
     nonisolated static var sender: @Sendable (MiniBoxTokenSpeed) -> Void {
-        report ?? { speed in Task { @MainActor in shared.beat(speed) } }
+        MiniBoxTokenReport.sink ?? { speed in Task { @MainActor in shared.beat(speed) } }
     }
 
     /// It goes away when nothing is written any more.

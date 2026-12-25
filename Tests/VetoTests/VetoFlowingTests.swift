@@ -142,7 +142,7 @@ struct VetoFlowingTests {
         #expect(pulse.now?.perSecond == 30)
         final class Box: @unchecked Sendable { var speed: MiniBoxTokenSpeed? }
         let box = Box()
-        MiniBoxTokenPulse.$report.withValue({ box.speed = $0 }) { MiniBoxTokenPulse.sender(.init(12, isMeasured: false)) }
+        MiniBoxTokenReport.$sink.withValue({ box.speed = $0 }) { MiniBoxTokenPulse.sender(.init(12, isMeasured: false)) }
         #expect(box.speed?.perSecond == 12)
     }
 

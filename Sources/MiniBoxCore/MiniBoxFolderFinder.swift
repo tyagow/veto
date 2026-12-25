@@ -112,10 +112,14 @@ public struct MiniBoxFolderFinder: Sendable {
     /// Folders first, by name. Hidden ones and keys are left out.
     public static func items(in folder: URL, most: Int = 400) -> [Item] {
         let found = (try? FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: [.isDirectoryKey], options: [.skipsHiddenFiles])) ?? []
-        return found.filter { !MiniBoxReadOnlyBox.isSecret($0) }
-            .map { Item(name: $0.lastPathComponent, isFolder: (try? $0.resourceValues(forKeys: [.isDirectoryKey]).isDirectory) == true) }
-            .sorted { $0.isFolder == $1.isFolder ? $0.name.localizedStandardCompare($1.name) == .orderedAscending : $0.isFolder }
-            .prefix(most).map { $0 }
+        let items: [Item] = found.filter { !MiniBoxReadOnlyBox.isSecret($0) }.map { (url: URL) -> Item in
+            let values = try? url.resourceValues(forKeys: [.isDirectoryKey])
+            return Item(name: url.lastPathComponent, isFolder: values?.isDirectory == true)
+        }
+        let sorted = items.sorted { (a: Item, b: Item) -> Bool in
+            a.isFolder == b.isFolder ? a.name.localizedStandardCompare(b.name) == .orderedAscending : a.isFolder
+        }
+        return Array(sorted.prefix(most))
     }
 
     public func short(_ url: URL) -> String { url.path.hasPrefix(home) ? "~" + url.path.dropFirst(home.count) : url.path }

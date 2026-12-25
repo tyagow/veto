@@ -436,11 +436,10 @@ public final class CommandPaletteController: NSObject, NSWindowDelegate {
         panel.title = isBare ? L("Histórico") : L("Buscar em tudo")
         MiniBoxWindowShellHost.prepare(panel, followSystemAppearance: isBare)
         panel.delegate = self
-        let host = NSHostingView(rootView: CommandPaletteView(model: model, onRun: { [weak self] in self?.run($0) },
-                                                            onAsk: isBare ? onAsk.map { ask in
-            { [weak self] result in self?.dismiss(); ask(result) }
-        } : nil, close: { [weak self] in self?.dismiss() })
-            .miniBoxDisplay(showsToast: false))
+        var asked: (@MainActor (MiniBoxSearchResult) -> Void)?
+        if isBare, let onAsk { asked = { [weak self] result in self?.dismiss(); onAsk(result) } }
+        let view = CommandPaletteView(model: model, onRun: { [weak self] in self?.run($0) }, onAsk: asked, close: { [weak self] in self?.dismiss() })
+        let host = NSHostingView(rootView: view.miniBoxDisplay(showsToast: false))
         host.sizingOptions = []
         if isBare {
             // Only the bar: Esc closes it, so the three buttons and their strip are noise.
