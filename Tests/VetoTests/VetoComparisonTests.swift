@@ -86,7 +86,8 @@ struct VetoComparisonTests {
         var theme = Self.deck.themes[1]
         theme.rows.insert(.init(label: "Opção", values: theme.items.map(\.label)), at: 0)
         #expect(theme.criteria(in: 0..<2).map(\.label) == ["Custo", "Prazo"])
-        #expect(Self.deck.themes[5].shares(in: 0..<3) == [1, 190.0 / 310, 120.0 / 310])
+        let shares: [Double] = [1, 190.0 / 310, 120.0 / 310]
+        #expect(Self.deck.themes[5].shares(in: 0..<3) == shares)
         #expect(Self.deck.themes[4].shares(in: 0..<3) == nil)
     }
 }
