@@ -160,6 +160,11 @@ public actor NeuralVoiceSynthesizer {
         return (process.terminationStatus, String(data: errData, encoding: .utf8) ?? "")
     }
 
+    /// Any program of this Mac can read the arguments of another one, so the text goes by the input and is not here.
+    nonisolated static func edgeArguments(base: [String], voiceID: String, mediaPath: String) -> [String] {
+        base + ["--voice", voiceID, "--file", "/dev/stdin", "--write-media", mediaPath]
+    }
+
     /// Synthesizes MP3 audio using Microsoft Edge Neural voices (free, no account required).
     public func synthesizeEdgeNeural(
         text: String,
@@ -177,15 +182,12 @@ public actor NeuralVoiceSynthesizer {
             .appendingPathComponent("minibox-audiobrief-\(UUID().uuidString).mp3")
         defer { try? FileManager.default.removeItem(at: tempFile) }
 
-        let args = invocation.baseArguments + [
-            "--voice", voiceID,
-            "--text", cleaned,
-            "--write-media", tempFile.path
-        ]
+        let args = Self.edgeArguments(base: invocation.baseArguments, voiceID: voiceID, mediaPath: tempFile.path)
 
         let result = try await runProcess(
             executablePath: invocation.executablePath,
-            arguments: args
+            arguments: args,
+            input: cleaned
         )
 
         try Task.checkCancellation()
@@ -273,7 +275,7 @@ public actor NeuralVoiceSynthesizer {
         let stderr: String
     }
 
-    private func runProcess(executablePath: String, arguments: [String]) async throws -> ProcessOutput {
+    private func runProcess(executablePath: String, arguments: [String], input: String) async throws -> ProcessOutput {
         let process = Process()
         process.executableURL = URL(fileURLWithPath: executablePath)
         process.arguments = arguments
@@ -290,6 +292,10 @@ public actor NeuralVoiceSynthesizer {
         let stdoutPipe = Pipe()
         process.standardError = stderrPipe
         process.standardOutput = stdoutPipe
+        let stdinPipe = Pipe()
+        process.standardInput = stdinPipe
+        let writer = stdinPipe.fileHandleForWriting
+        _ = fcntl(writer.fileDescriptor, F_SETNOSIGPIPE, 1)
 
         return try await withTaskCancellationHandler {
             try await withCheckedThrowingContinuation { continuation in
@@ -300,6 +306,11 @@ public actor NeuralVoiceSynthesizer {
                 }
                 do {
                     try process.run()
+                    // A long text fills the pipe, so it does not wait here.
+                    DispatchQueue.global().async {
+                        try? writer.write(contentsOf: Data(input.utf8))
+                        try? writer.close()
+                    }
                 } catch {
                     continuation.resume(throwing: NeuralVoiceError.synthesisFailed(error.localizedDescription))
                 }

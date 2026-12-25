@@ -259,8 +259,7 @@ struct PrismRichMarkdownView: View {
                                     GridRow {
                                         ForEach(data[row].indices, id: \.self) { column in
                                             let value = data[row][column]
-                                            Text((try? AttributedString(markdown: value,
-                                                options: .init(interpretedSyntax: .inlineOnlyPreservingWhitespace))) ?? AttributedString(value))
+                                            Text(MiniBoxMarkdownParser.inline(value))
                                                 .font(metrics.font(12, weight: row == 0 ? .semibold : .regular))
                                                 .monospacedDigit()
                                                 .fixedSize()

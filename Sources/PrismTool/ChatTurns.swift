@@ -740,7 +740,7 @@ extension ChatView {
         return FlowWrapRow(spacing: metrics.space(8), alignment: .leading) {
             Text(L("Fontes")).foregroundStyle(calm ? Calm.tertiary.color : MiniBoxTheme.Obsidian.muted)
             ForEach(sites) { source in
-                Button(source.domain) { if let url = URL(string: source.url) { NSWorkspace.shared.open(url) } }
+                Button(source.domain) { if let url = source.webPage { NSWorkspace.shared.open(url) } }
                     .buttonStyle(ChatPressStyle()).underline().foregroundStyle(calm ? Calm.accentInk.color : MiniBoxTheme.Obsidian.ink).help(source.title + "\n" + source.url)
             }
         }.font(calm ? metrics.font(Calm.caption) : metrics.font(.caption))

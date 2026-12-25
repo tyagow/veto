@@ -348,6 +348,14 @@ public final class MiniBoxModelCatalog {
         )
     }
 
+    /// The key goes in a header: an address stays in caches and error texts.
+    nonisolated static func geminiModelsRequest(endpointURL: String, apiKey: String?) -> URLRequest? {
+        guard let url = URL(string: "\(endpointURL)/models?pageSize=80") else { return nil }
+        var req = URLRequest(url: url, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 8)
+        if let apiKey { req.setValue(apiKey, forHTTPHeaderField: "x-goog-api-key") }
+        return req
+    }
+
     private nonisolated static func fetchLiveModels(
         backend: MiniBoxAIBackend,
         endpointURL: String,
@@ -372,12 +380,7 @@ public final class MiniBoxModelCatalog {
             return parseAnthropicModels(data: data)
 
         case .gemini:
-            var components = URLComponents(string: "\(endpointURL)/models")
-            var items = [URLQueryItem(name: "pageSize", value: "80")]
-            if let apiKey { items.append(URLQueryItem(name: "key", value: apiKey)) }
-            components?.queryItems = items
-            guard let url = components?.url else { return [] }
-            let req = URLRequest(url: url, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 8)
+            guard let req = geminiModelsRequest(endpointURL: endpointURL, apiKey: apiKey) else { return [] }
             let (data, resp) = try await URLSession.shared.data(for: req)
             try validateHTTP(resp, provider: "Gemini")
             return parseGeminiModels(data: data)

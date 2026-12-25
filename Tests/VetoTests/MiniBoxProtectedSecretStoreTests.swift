@@ -64,6 +64,17 @@ struct MiniBoxProtectedSecretStoreTests {
         #expect(misses == 1)
     }
 
+    @Test func aSecretMovesOutOnceAndOnlyWhenItWasKept() throws {
+        defer { try? fm.removeItem(at: root) }
+        let store = MiniBoxProtectedSecretStore(directoryURL: directory)
+        try store.save(token: "key", service: service, account: account)
+        #expect(store.moveOut(service: service, account: account, keep: { _ in false }) == "key")
+        #expect(store.read(service: service, account: account) == "key")
+        #expect(store.moveOut(service: service, account: account, keep: { $0 == "key" }) == "key")
+        #expect(store.read(service: service, account: account) == nil)
+        #expect(store.moveOut(service: service, account: account, keep: { _ in true }) == nil)
+    }
+
     @Test func refusesSymlinksWithoutConsultingKeychain() throws {
         let other = root.appendingPathExtension("other")
         try fm.createDirectory(at: other, withIntermediateDirectories: false)

@@ -312,6 +312,12 @@ extension MiniBoxCLI {
          "--tools", "", "--no-session-persistence", "--system-prompt", system, "--effort", profile.effort == .off ? "low" : profile.effort.rawValue]
     }
 
+    /// "--tools" names only the built-in tools: the MCP servers of the person stay out with their own option.
+    static func plainClaudeArguments(system: String) -> [String] {
+        ["-p", "--output-format", "stream-json", "--verbose", "--include-partial-messages",
+         "--tools", "", "--strict-mcp-config", "--no-session-persistence", "--append-system-prompt", system]
+    }
+
     static func claudeInput(_ prompt: String, jpeg: Data?) throws -> String {
         var content: [[String: Any]] = [["type": "text", "text": prompt]]
         if let jpeg {
@@ -342,8 +348,7 @@ extension MiniBoxCLI {
                     "-c", "model_reasoning_effort=\"\(effort)\""]
         case .claude:
             try await validateClaudeModel(profile.model, executable: bin)
-            args = ["-p", "--output-format", "stream-json", "--verbose", "--include-partial-messages",
-                    "--tools", "", "--no-session-persistence", "--append-system-prompt", system]
+            args = plainClaudeArguments(system: system)
             input = prompt
             if let claude { (input, args) = claude }
         case .gemini:

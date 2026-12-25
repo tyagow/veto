@@ -112,8 +112,7 @@ struct VetoQuickCard: View {
                             }
                         } else {
                             VetoWriting(model.latestAnswerText, isWriting: model.isRunning) { text, isFresh in
-                                let markdown = try? AttributedString(markdown: text, options: .init(interpretedSyntax: .inlineOnlyPreservingWhitespace))
-                                VetoText(Text((markdown ?? AttributedString(text)).fresh(isFresh, VetoTrace.palette(scheme).focus.color)), role: .body, id: "answer")
+                                VetoText(Text(MiniBoxMarkdownParser.inline(text).fresh(isFresh, VetoTrace.palette(scheme).focus.color)), role: .body, id: "answer")
                                     .fixedSize(horizontal: false, vertical: true).textSelection(.enabled)
                             }
                             .background(VetoFollowTail(follower))

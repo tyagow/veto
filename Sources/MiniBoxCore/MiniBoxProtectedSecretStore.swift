@@ -78,6 +78,13 @@ public final class MiniBoxProtectedSecretStore: Sendable {
         }
     }
 
+    /// For the first signed build after a local one: hands the local secret to `keep` and deletes it only when `keep` has it.
+    public func moveOut(service: String, account: String, keep: (String) -> Bool) -> String? {
+        guard let local = read(service: service, account: account) else { return nil }
+        if keep(local) { delete(service: service, account: account) }
+        return local
+    }
+
     private func filename(_ service: String, _ account: String) -> String {
         // Length-prefix the service so separators in either field cannot alias another pair.
         MiniBoxContextVault.sha256Hex("\(service.utf8.count):\(service)\(account)")

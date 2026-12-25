@@ -765,6 +765,11 @@ public final class PrismSessionStore {
     private var sessionsDirectory: URL { rootDirectory.appendingPathComponent("sessions", isDirectory: true) }
     private var imagesDirectory: URL { rootDirectory.appendingPathComponent("images", isDirectory: true) }
 
+    /// Swapped in tests.
+    @ObservationIgnored var forgetVideo: (String) -> Void = { video in
+        Task { await PrismYouTubeTranscriptCache.shared.remove(videoID: video) }
+    }
+
     public init(
         rootDirectory: URL = PrismSessionStore.defaultRootDirectory,
         defaults: UserDefaults = .standard,
@@ -1091,6 +1096,10 @@ public final class PrismSessionStore {
     private func deleteSessionFilesOnly(id: UUID) {
         let sessionURL = sessionsDirectory.appendingPathComponent("\(id.uuidString).json", isDirectory: false)
         let imageURL = imagesDirectory.appendingPathComponent("\(id.uuidString).png", isDirectory: false)
+        // The words of a video are also in the file of transcripts. JSON writes "/" as "\/".
+        if let saved = try? String(contentsOf: sessionURL, encoding: .utf8) {
+            for video in Set(saved.matches(of: #/youtube\.com\\?/watch\?v=([A-Za-z0-9_\-]{11})/#).map { String($0.output.1) }) { forgetVideo(video) }
+        }
         try? FileManager.default.removeItem(at: sessionURL)
         try? FileManager.default.removeItem(at: imageURL)
     }

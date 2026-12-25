@@ -173,8 +173,7 @@ struct CalmChatTable: View {
                 GridRow {
                     ForEach(data[row].indices, id: \.self) { column in
                         let value = data[row][column]
-                        Text((try? AttributedString(markdown: value,
-                            options: .init(interpretedSyntax: .inlineOnlyPreservingWhitespace))) ?? AttributedString(value))
+                        Text(MiniBoxMarkdownParser.inline(value))
                             .fixedSize().padding(.horizontal, metrics.space(12))
                             .frame(maxWidth: .infinity, alignment: column == data[row].count - 1 ? .trailing : .leading)
                     }

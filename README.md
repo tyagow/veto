@@ -103,7 +103,7 @@ macOS asks for each one. Veto works without the ones you do not use.
 
 ## Limits
 
-- Models make mistakes. Veto checks the numbers of an answer against the source. It checks names and words too, but only when the text and the interface are both in Portuguese. It can still miss something. Read the source before a decision that matters.
+- Models make mistakes. Veto checks the numbers of an answer against the source. It checks names and words too, when the text and the interface are both in English or both in Portuguese. It can still miss something. Read the source before a decision that matters.
 - API keys for the text providers are saved as plain text in the preferences of the app, not in the Keychain. The Slack token is in a file that only your user can read.
 - Veto can listen on `127.0.0.1:4791` for a companion iPhone app that is not in this repository. This is off by default ("Answer the iPhone", in Settings). When it is on, it has no password: any program on your Mac can use it, and so can your other devices if you publish the port with Tailscale.
 - If you use T3 Code, Refine and Prompt read its local database (`~/.t3/userdata/statev2.sqlite`) to find the project and the last messages of the conversation in front. They only read it. What they find goes to the AI that answers.

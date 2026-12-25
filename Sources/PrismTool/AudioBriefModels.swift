@@ -657,6 +657,17 @@ public final class AudioBriefConfigStore {
         history.removeAll(where: { $0.id == id })
     }
 
+    /// What was read aloud of a conversation that the person deleted. The audio file stays in the folder of the person.
+    func forget(text: String, audioFilePath: String?) {
+        let text = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        let kept = history.filter { record in
+            let isSameText = !text.isEmpty && record.originalText.trimmingCharacters(in: .whitespacesAndNewlines) == text
+            let isSameFile = audioFilePath != nil && record.audioFilePath == audioFilePath
+            return !isSameText && !isSameFile
+        }
+        if kept.count != history.count { history = kept }
+    }
+
     public func clearHistory() {
         history = []
     }

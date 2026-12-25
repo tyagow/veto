@@ -410,7 +410,7 @@ struct VetoAskSources: View {
                 VetoText(L("Fontes"), role: .secondary, id: "sources." + id)
             }.foregroundStyle(palette.quiet.color).frame(minHeight: 32)
             ForEach(sites) { site in
-                Button { if let url = URL(string: site.url) { NSWorkspace.shared.open(url) } } label: {
+                Button { if let url = site.webPage { NSWorkspace.shared.open(url) } } label: {
                     let name = Text(verbatim: site.domain).underline()
                     VetoText(name, role: .secondary, id: "source." + site.id).frame(minHeight: 32).contentShape(Rectangle())
                 }.buttonStyle(VetoPress()).miniBoxTooltip(site.title + "\n" + site.url)

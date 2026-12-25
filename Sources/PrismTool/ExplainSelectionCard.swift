@@ -312,7 +312,8 @@ public final class ExplainCardVoiceController {
                     script: result.script, languageCode: result.languageCode, estimatedSeconds: result.estimatedSeconds,
                     usedFallback: result.usedFallback, modelLabel: result.modelID, audioFilePath: audio?.fileURL?.path)
                 let duration = audio?.durationSeconds ?? Double(record.estimatedSeconds)
-                config.recordBriefing(record)
+                // An anonymous conversation leaves nothing in the history.
+                if !session.isEphemeral { config.recordBriefing(record) }
                 let replacingFile = session.audioFilePath != nil
                 session.audioFilePath = record.audioFilePath
                 session.audioSummaryScript = record.script

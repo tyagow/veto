@@ -385,7 +385,6 @@ public enum GitHubReleasesAtomParser {
     public static func parseFeed(
         data: Data,
         repository: String = MiniBoxUpdater.defaultRepository,
-        preferredArch: String = GitHubReleaseParser.currentArchitecture(),
         includePrereleases: Bool = false
     ) -> [MiniBoxReleaseInfo] {
         let delegate = AtomFeedDelegate()
@@ -408,7 +407,8 @@ public enum GitHubReleasesAtomParser {
 
             let htmlURL = URL(string: entry.linkHref)
                 ?? URL(string: "https://github.com/\(repository)/releases/tag/\(tag)")!
-            let assetName = "Veto-v\(version.description)-macos-\(preferredArch).zip"
+            // The feed does not list the files. This is the one that scripts/release.sh makes, for both processors.
+            let assetName = "Veto-v\(version.description)-macos-universal.zip"
             let downloadURL = URL(string: "https://github.com/\(repository)/releases/download/\(tag)/\(assetName)")
             let sha256URL = URL(string: "https://github.com/\(repository)/releases/download/\(tag)/\(assetName).sha256")
 

@@ -502,7 +502,14 @@ public final class MiniBoxImageKeychainStorage: MiniBoxImageSecretStorage {
 
     public func read(service: String, account: String) -> String? {
         if Self.useKeychain {
-            return try? readKeychain(service: service, account: account)
+            do {
+                if let saved = try readKeychain(service: service, account: account) { return saved }
+            } catch { return nil }
+            // A local build may have saved it in its own file.
+            return fallbackStore.moveOut(service: service, account: account) { local in
+                save(secret: local, service: service, account: account)
+                return (try? readKeychain(service: service, account: account)) == local
+            }
         }
         return fallbackStore.readMigratingLegacyKeychain(
             service: service,
@@ -535,9 +542,8 @@ public final class MiniBoxImageKeychainStorage: MiniBoxImageSecretStorage {
     public func delete(service: String, account: String) {
         if Self.useKeychain {
             SecItemDelete(keychainQuery(service: service, account: account) as CFDictionary)
-        } else {
-            fallbackStore.delete(service: service, account: account)
         }
+        fallbackStore.delete(service: service, account: account) // in a signed build too, or the old key would come back
     }
 
     private func keychainQuery(service: String, account: String) -> [String: Any] {

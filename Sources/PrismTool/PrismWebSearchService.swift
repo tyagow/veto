@@ -26,6 +26,11 @@ public struct PrismWebSource: Identifiable, Codable, Equatable, Sendable {
         self.excerpt = excerpt
     }
 
+    /// What a click opens: a page of the web. The address came from outside, and another kind could open a program or a file.
+    var webPage: URL? {
+        URL(string: url).flatMap { ["http", "https"].contains($0.scheme?.lowercased() ?? "") ? $0 : nil }
+    }
+
     public static func extractDomain(from urlString: String) -> String {
         guard let host = URL(string: urlString)?.host?.lowercased() else {
             return urlString
@@ -376,11 +381,7 @@ public actor PrismWebSearchService {
         maxCharacters: Int,
         timeout: TimeInterval = 2.6
     ) async -> String? {
-        guard let url = URL(string: urlString),
-              let scheme = url.scheme?.lowercased(),
-              scheme == "https" || scheme == "http" else {
-            return nil
-        }
+        guard PrismToolLoop.isPublic(urlString), let url = URL(string: urlString) else { return nil }
 
         // Skip binary/heavy extensions that aren't readable web pages
         let lowerPath = url.path.lowercased()
@@ -393,7 +394,7 @@ public actor PrismWebSearchService {
         req.setValue(browserUserAgent, forHTTPHeaderField: "User-Agent")
         req.setValue("text/html,application/xhtml+xml,text/plain;q=0.9", forHTTPHeaderField: "Accept")
 
-        guard let (data, resp) = try? await session.data(for: req),
+        guard let (data, resp) = try? await session.data(for: req, delegate: PublicRedirects()),
               let http = resp as? HTTPURLResponse,
               (200...299).contains(http.statusCode),
               // A public page can redirect to a private address. That content never reaches the model.
@@ -497,7 +498,7 @@ public actor PrismWebSearchService {
         if let comps = URLComponents(string: href),
            let uddg = comps.queryItems?.first(where: { $0.name == "uddg" })?.value,
            !uddg.isEmpty {
-            return uddg
+            return ["http", "https"].contains(URL(string: uddg)?.scheme?.lowercased() ?? "") ? uddg : nil
         }
         if href.hasPrefix("https://") || href.hasPrefix("http://") {
             return href
@@ -612,5 +613,16 @@ public actor PrismWebSearchService {
         let secs = Double(elapsed.components.seconds)
         let attos = Double(elapsed.components.attoseconds) / 1e18
         return max(1, Int(((secs + attos) * 1000).rounded()))
+    }
+}
+
+/// A public page can lead to a private address. It stops before the request, not after it.
+final class PublicRedirects: NSObject, URLSessionTaskDelegate {
+    static func next(_ request: URLRequest) -> URLRequest? {
+        request.url.map { PrismToolLoop.isPublic($0.absoluteString) } == true ? request : nil
+    }
+
+    func urlSession(_ session: URLSession, task: URLSessionTask, willPerformHTTPRedirection response: HTTPURLResponse, newRequest request: URLRequest) async -> URLRequest? {
+        Self.next(request)
     }
 }

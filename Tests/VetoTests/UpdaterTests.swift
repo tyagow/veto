@@ -210,14 +210,11 @@ struct UpdaterTests {
         </feed>
         """
 
-        let releases = GitHubReleasesAtomParser.parseFeed(
-            data: Data(atom.utf8),
-            preferredArch: "arm64"
-        )
+        let releases = GitHubReleasesAtomParser.parseFeed(data: Data(atom.utf8))
         #expect(releases.count == 2)
         #expect(releases[0].version == SemanticVersion(major: 2, minor: 1, patch: 2))
-        #expect(releases[0].assetName == "Veto-v2.1.2-macos-arm64.zip")
-        #expect(releases[0].downloadURL?.absoluteString.hasSuffix("/v2.1.2/Veto-v2.1.2-macos-arm64.zip") == true)
+        #expect(releases[0].assetName == "Veto-v2.1.2-macos-universal.zip")
+        #expect(releases[0].downloadURL?.absoluteString.hasSuffix("/v2.1.2/Veto-v2.1.2-macos-universal.zip") == true)
         #expect(releases[0].sha256URL?.absoluteString.hasSuffix(".sha256") == true)
         #expect(releases[0].releaseNotes.contains("- 30-minute auto-update checks"))
         #expect(releases[0].releaseNotes.contains("- In-app Changelog viewer"))

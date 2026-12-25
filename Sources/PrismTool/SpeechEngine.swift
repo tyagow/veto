@@ -482,6 +482,15 @@ public final class SpeechEngine {
         }
     }
 
+    /// Who makes the file: only the service that the person chose. The voice of the Mac makes none, and the text goes to nobody in its place.
+    nonisolated static func exportProvider(chosen: AudioBriefVoiceProvider, hasOpenAIKey: Bool) -> AudioBriefVoiceProvider? {
+        switch chosen {
+        case .edgeNeural: .edgeNeural
+        case .openAI: hasOpenAIKey ? .openAI : nil
+        case .macOSNative: nil
+        }
+    }
+
     /// Exports (or returns cached) MP3 file URL for a briefing so the user can copy/paste the real audio file.
     public func exportMP3File(
         for text: String,
@@ -500,26 +509,13 @@ public final class SpeechEngine {
             return existing
         }
 
-        let exportProvider: AudioBriefVoiceProvider = (config.voiceProvider == .openAI && config.effectiveOpenAIAPIKey() != nil)
-            ? .openAI
-            : .edgeNeural
-        let voiceID = config.resolvedVoiceID(for: language, provider: exportProvider)
+        let key = config.effectiveOpenAIAPIKey() ?? ""
+        guard let provider = Self.exportProvider(chosen: config.voiceProvider, hasOpenAIKey: !key.isEmpty) else { return nil }
 
         do {
-            let mp3Data: Data
-            if exportProvider == .openAI, let key = config.effectiveOpenAIAPIKey() {
-                mp3Data = try await NeuralVoiceSynthesizer.shared.synthesizeOpenAI(
-                    text: cleaned,
-                    voiceID: voiceID,
-                    model: config.openAIModel,
-                    apiKey: key
-                )
-            } else {
-                mp3Data = try await NeuralVoiceSynthesizer.shared.synthesizeEdgeNeural(
-                    text: cleaned,
-                    voiceID: voiceID
-                )
-            }
+            let mp3Data = try await synthesizeNeural(NeuralRequest(
+                provider: provider, text: cleaned, voiceID: config.resolvedVoiceID(for: language, provider: provider),
+                openAIModel: config.openAIModel, openAIAPIKey: key))
             let saved = AudioBriefStorage.saveAudioData(mp3Data, languageCode: language, ext: "mp3")
             if let saved {
                 lastAudioFileURL = saved

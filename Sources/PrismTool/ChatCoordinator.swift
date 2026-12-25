@@ -317,6 +317,7 @@ final class ChatCoordinator {
             if neighbor.map({ open($0, in: main) }) != true { newChat(in: main) }
         }
         guard let saved else { return }
+        AudioBriefConfigStore.shared.forget(text: saved.record.sourceText, audioFilePath: saved.record.audioFilePath)
         removed = Removed(id: id, title: saved.record.title, record: saved.record, image: saved.imagePNGData,
                           session: session, wasShown: wasShown)
         Task { [weak self] in

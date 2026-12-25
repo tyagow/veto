@@ -1730,19 +1730,7 @@ public actor PrismHarnessRunner {
     ) async throws -> (String, Int) {
         let bin = try resolveExecutable("claude")
         try await MiniBoxCLI.validateClaudeModel(profile.model, executable: bin)
-        // Prism keeps its own history. Codex and Pi already run without saving a session.
-        var args = ["-p", "--no-session-persistence", "--append-system-prompt", system]
-        if !profile.model.isEmpty && profile.model != "default" && profile.model != "auto" {
-            args.append(contentsOf: ["--model", profile.model])
-        }
-        if profile.effort != .off {
-            let effortVal = profile.effort == .xhigh ? "high" : profile.effort.rawValue
-            args.append(contentsOf: ["--effort", effortVal])
-        }
-        // Prompt-injection safety: without a folder that it may change, it only looks on the web, and only to go deeper.
-        if workspaceURL == nil {
-            args.append(contentsOf: ["--tools", tier == .agentAction ? "WebSearch,WebFetch" : ""])
-        }
+        let args = Self.buildClaudeCLIArguments(tier: tier, profile: profile, system: system, workspaceURL: workspaceURL)
 
         let (stdout, stderr, status, firstByteMs) = try await runProcess(
             executablePath: bin,
@@ -1757,6 +1745,24 @@ public actor PrismHarnessRunner {
             throw PrismRunnerError.processFailed(status, stderr.isEmpty ? stdout : stderr)
         }
         return (stdout, firstByteMs ?? Self.elapsedMs(since: startTime))
+    }
+
+    nonisolated static func buildClaudeCLIArguments(tier: PrismTier, profile: PrismProfile, system: String, workspaceURL: URL?) -> [String] {
+        // Prism keeps its own history. Codex and Pi already run without saving a session.
+        var args = ["-p", "--no-session-persistence", "--append-system-prompt", system]
+        if !profile.model.isEmpty && profile.model != "default" && profile.model != "auto" {
+            args.append(contentsOf: ["--model", profile.model])
+        }
+        if profile.effort != .off {
+            let effortVal = profile.effort == .xhigh ? "high" : profile.effort.rawValue
+            args.append(contentsOf: ["--effort", effortVal])
+        }
+        // Prompt-injection safety: without a folder that it may change, it only looks on the web, and only to go deeper.
+        // "--tools" names only the built-in tools: the MCP servers of the person stay out with their own option.
+        if workspaceURL == nil {
+            args.append(contentsOf: ["--tools", tier == .agentAction ? "WebSearch,WebFetch" : "", "--strict-mcp-config"])
+        }
+        return args
     }
 
     private func runAntigravityCLI(

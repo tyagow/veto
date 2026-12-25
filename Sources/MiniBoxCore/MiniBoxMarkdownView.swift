@@ -244,8 +244,18 @@ public enum MiniBoxMarkdownBlock: Equatable, Sendable {
 
 public enum MiniBoxMarkdownParser {
     public static func inline(_ raw: String) -> AttributedString {
-        (try? AttributedString(markdown: raw, options: .init(interpretedSyntax: .inlineOnlyPreservingWhitespace)))
-            ?? AttributedString(raw)
+        guard var text = try? AttributedString(markdown: raw, options: .init(interpretedSyntax: .inlineOnlyPreservingWhitespace)) else {
+            return AttributedString(raw)
+        }
+        let unsafe = text.runs.filter { run in run.link.map { !opens($0) } ?? false }.map(\.range)
+        for range in unsafe { text[range].link = nil }
+        return text
+    }
+
+    /// A model wrote the address. Another kind could open a program or a file of the Mac, so it stays as words.
+    static func opens(_ url: URL) -> Bool {
+        let scheme = url.scheme?.lowercased() ?? ""
+        return ["http", "https"].contains(scheme) && url.host() != nil || [MiniBoxKnowledgeLink.scheme, MiniBoxChatCite.scheme].contains(scheme)
     }
 
     public static func parse(_ markdown: String) -> [MiniBoxMarkdownBlock] {
