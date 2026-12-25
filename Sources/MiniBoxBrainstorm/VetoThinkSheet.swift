@@ -12,7 +12,7 @@ struct VetoThinkSheet: View {
     @State private var draft = ""
     @State private var selected: Int?
     @State private var editing: BrainstormBoard.Line?
-    private var motion = VetoMotion()
+    var motion = VetoMotion() // private here would hide the init from the other files in Swift 6.3
 
     private var options: [BrainstormBoard.Option] { session.board.displayOptions }
     private var current: BrainstormBoard.Option? {

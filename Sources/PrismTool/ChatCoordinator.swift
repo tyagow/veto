@@ -264,7 +264,7 @@ final class ChatCoordinator {
     func conversation(for context: MiniBoxChatContext) -> PrismCardSession {
         let open = live.values.filter { $0.contextReference?.id == context.id }.max { $0.createdAt < $1.createdAt }
         let saved = open == nil
-            ? store.index.filter { $0.contextReference?.id == context.id }.max { $0.updatedAt < $1.updatedAt }.flatMap { session(id: $0.id) }
+            ? store.index.filter { $0.contextReference?.id == context.id }.max { $0.updatedAt < $1.updatedAt }.flatMap { self.session(id: $0.id) }
             : nil
         let session = open ?? saved ?? Self.blank()
         ChatContextBridge.attach(context, to: session)

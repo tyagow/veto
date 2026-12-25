@@ -34,7 +34,7 @@ struct VetoQuickCard: View {
     var chat: () -> Void
     @State private var dictation = MiniBoxVoiceDictationController()
     @State private var follower = VetoFollower()
-    private var motion = VetoMotion()
+    var motion = VetoMotion() // private here would hide the init from the other files in Swift 6.3
     @Environment(\.colorScheme) private var scheme
 
     private var footer: VetoFooter {

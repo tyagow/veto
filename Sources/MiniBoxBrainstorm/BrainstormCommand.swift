@@ -47,7 +47,7 @@ enum BrainstormCommand: Equatable {
         let all = words(text)
         guard !all.isEmpty, all.count <= 12 else { return nil }
         if all.count == 4, all[0] == "tira", all[1] == "a", ["do", "da"].contains(all[2]) {
-            let matches = options.indices.filter { words(options[$0].title).contains(all[3]) }
+            let matches = options.indices.filter { Self.words(options[$0].title).contains(all[3]) }
             if matches.count == 1, let i = matches.first { return .refuse(.number(i + 1)) }
         }
         if InterfaceLanguage.current == .english, let found = english(all) { return found }
