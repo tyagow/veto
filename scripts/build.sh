@@ -1,0 +1,153 @@
+#!/usr/bin/env bash
+# Builds Veto.app into dist/. The target, the binary and the bundle id keep the first name of the app, Apresentacao,
+# so macOS keeps the permissions of a copy that is already installed.
+#
+#   ./scripts/build.sh             builds dist/Veto.app
+#   ./scripts/build.sh --install   also puts it in /Applications and opens it
+#   ./scripts/build.sh --zip       makes dist/Veto-v<version>-macos-<arch>.zip and its .sha256
+#
+# SWIFT_BUILD_JOBS=4 limits the build jobs. VETO_SIGN_IDENTITY="Developer ID Application: ..." signs with that identity.
+set -euo pipefail
+
+ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+PRODUCT="Apresentacao"
+APP_NAME="Veto"
+DISPLAY_NAME="Veto"
+BUNDLE_ID="com.tiago.apresentacao"
+VERSION="$(sed -n 's/.*static let version = "\(.*\)"/\1/p' "$ROOT_DIR/Sources/MiniBoxPresentation/PresentationCapture.swift")"
+[[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "ERROR: no version in PresentationCapture.swift" >&2; exit 1; }
+APP_BUNDLE="$ROOT_DIR/dist/${APP_NAME}.app"
+INSTALL=false
+ZIP=false
+
+case "${1:-}" in
+  "") ;;
+  --install) INSTALL=true ;;
+  --zip) ZIP=true ;;
+  *) echo "ERROR: Unknown option '$1' (supported: --install, --zip)" >&2; exit 1 ;;
+esac
+
+cd "$ROOT_DIR"
+DEVELOPER_DIR_ACTIVE="$(xcode-select -p 2>/dev/null || true)"
+if [[ "$DEVELOPER_DIR_ACTIVE" == "/Library/Developer/CommandLineTools"* && -z "${SDKROOT:-}" && -d "/Library/Developer/CommandLineTools/SDKs/MacOSX26.5.sdk" ]]; then
+  export SDKROOT="/Library/Developer/CommandLineTools/SDKs/MacOSX26.5.sdk"
+fi
+
+BUILD_NUMBER="$(date '+%Y%m%d%H%M')"
+echo "==> Building ${DISPLAY_NAME} v${VERSION} (build ${BUILD_NUMBER}, release)..."
+BUILD_FLAGS=(-c release --product "$PRODUCT")
+[[ -z "${SWIFT_BUILD_JOBS:-}" ]] || BUILD_FLAGS+=(-j "$SWIFT_BUILD_JOBS")
+swift build "${BUILD_FLAGS[@]}"
+BIN_PATH="$(swift build -c release --show-bin-path)/${PRODUCT}"
+
+rm -rf "$APP_BUNDLE"
+mkdir -p "$APP_BUNDLE/Contents/MacOS" "$APP_BUNDLE/Contents/Resources"
+cp "$BIN_PATH" "$APP_BUNDLE/Contents/MacOS/${PRODUCT}"
+strip -x "$APP_BUNDLE/Contents/MacOS/${PRODUCT}"
+
+ICONSET_DIR="$ROOT_DIR/dist/Veto.iconset"
+rm -rf "$ICONSET_DIR"
+swift "$ROOT_DIR/scripts/generate-icon.swift" "$ICONSET_DIR"
+iconutil -c icns "$ICONSET_DIR" -o "$APP_BUNDLE/Contents/Resources/AppIcon.icns"
+rm -rf "$ICONSET_DIR"
+
+cat > "$APP_BUNDLE/Contents/Info.plist" <<EOF
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>CFBundleDevelopmentRegion</key>
+    <string>pt-BR</string>
+    <key>CFBundleExecutable</key>
+    <string>${PRODUCT}</string>
+    <key>CFBundleIconFile</key>
+    <string>AppIcon</string>
+    <key>CFBundleIdentifier</key>
+    <string>${BUNDLE_ID}</string>
+    <key>CFBundleInfoDictionaryVersion</key>
+    <string>6.0</string>
+    <key>CFBundleName</key>
+    <string>${DISPLAY_NAME}</string>
+    <key>CFBundleDisplayName</key>
+    <string>${DISPLAY_NAME}</string>
+    <key>CFBundlePackageType</key>
+    <string>APPL</string>
+    <key>CFBundleShortVersionString</key>
+    <string>${VERSION}</string>
+    <key>CFBundleVersion</key>
+    <string>${BUILD_NUMBER}</string>
+    <key>CFBundleURLTypes</key>
+    <array>
+        <dict>
+            <key>CFBundleURLName</key>
+            <string>${BUNDLE_ID}.url</string>
+            <key>CFBundleURLSchemes</key>
+            <array>
+                <string>veto</string>
+            </array>
+        </dict>
+    </array>
+    <key>LSMinimumSystemVersion</key>
+    <string>14.0</string>
+    <key>LSUIElement</key>
+    <true/>
+    <key>NSAppTransportSecurity</key>
+    <dict>
+        <key>NSAllowsArbitraryLoads</key>
+        <true/>
+    </dict>
+    <key>NSLocalNetworkUsageDescription</key>
+    <string>O Veto pergunta para a sua IA particular, que pode estar em outro computador da sua rede.</string>
+    <key>NSMicrophoneUsageDescription</key>
+    <string>Para você falar com o Estúdio e com o Chat. O som vira texto neste Mac. As vozes ao vivo, se você ligar uma, mandam o som para a OpenAI ou o Google.</string>
+    <key>NSSpeechRecognitionUsageDescription</key>
+    <string>Para transformar a sua fala em texto neste Mac, com o reconhecimento de fala da Apple.</string>
+    <key>NSScreenCaptureUsageDescription</key>
+    <string>O Veto tira uma foto da tela só quando você pede. A IA que você escolheu lê a foto, e uma IA online a recebe. O histórico fica neste Mac, e você pode desligar.</string>
+    <key>NSAppleEventsUsageDescription</key>
+    <string>Para ler a página do link que você copiou, no navegador onde você já entrou com o seu login. O Veto não vê a sua senha.</string>
+    <key>NSCameraUsageDescription</key>
+    <string>Para mover o Painel com a mão. A câmera funciona só com o Painel aberto, e nenhuma imagem é guardada.</string>
+</dict>
+</plist>
+EOF
+plutil -lint "$APP_BUNDLE/Contents/Info.plist" >/dev/null
+
+# Without an identity the signature is ad hoc: macOS asks for the permissions again after each build.
+SIGN_IDENTITY="${VETO_SIGN_IDENTITY:-}"
+[[ -n "$SIGN_IDENTITY" ]] || echo "NOTE: ad hoc signature. macOS will ask for the permissions again after each build." >&2
+codesign --force --sign "${SIGN_IDENTITY:--}" --identifier "$BUNDLE_ID" "$APP_BUNDLE"
+codesign --verify --strict "$APP_BUNDLE"
+echo "==> Built: $APP_BUNDLE"
+
+if [[ "$ZIP" == true ]]; then
+  ZIP_FILE="$ROOT_DIR/dist/${APP_NAME}-v${VERSION}-macos-$(uname -m).zip"
+  rm -f "$ZIP_FILE" "$ZIP_FILE.sha256"
+  ditto -c -k --keepParent "$APP_BUNDLE" "$ZIP_FILE"
+  (cd "$ROOT_DIR/dist" && shasum -a 256 "$(basename "$ZIP_FILE")" > "$ZIP_FILE.sha256")
+  echo "==> Zip: $ZIP_FILE"
+  if [[ "$SIGN_IDENTITY" != "Developer ID Application"* ]]; then
+    echo "NOTE: without a Developer ID certificate and notarization, macOS blocks it on another Mac until the person allows it in System Settings > Privacy & Security."
+  fi
+fi
+
+if [[ "$INSTALL" == true ]]; then
+  TARGET_APP="/Applications/${APP_NAME}.app"
+  STAGED_APP="/Applications/.${APP_NAME}.app.staging.$$"
+  rm -rf "$STAGED_APP"
+  ditto "$APP_BUNDLE" "$STAGED_APP"
+  RUNNING="^/Applications/${APP_NAME}\\.app/Contents/MacOS/${PRODUCT}"
+  pkill -f "$RUNNING" || true
+  # macOS refuses to open an app whose old process is still closing (error -600).
+  for _ in $(seq 1 50); do pgrep -f "$RUNNING" >/dev/null || break; sleep 0.1; done
+  if [[ -d "$TARGET_APP" && "$(plutil -extract CFBundleIdentifier raw "$TARGET_APP/Contents/Info.plist" 2>/dev/null)" != "$BUNDLE_ID" ]]; then
+    echo "ERROR: $TARGET_APP is another app" >&2; rm -rf "$STAGED_APP"; exit 1
+  fi
+  rm -rf "$TARGET_APP"
+  mv "$STAGED_APP" "$TARGET_APP"
+  # One copy on this Mac: Spotlight must never offer a second app with the same shortcuts and dot.
+  rm -rf "$APP_BUNDLE"
+  # Only the dot: a window that opens by itself after a build would take the keyboard.
+  open -g "$TARGET_APP" --args --quiet
+  echo "==> Installed and opened: ${TARGET_APP}"
+fi
