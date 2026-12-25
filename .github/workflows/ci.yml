@@ -18,7 +18,7 @@ jobs:
     # Xcode 26.6, with Swift 6.3. Package.swift needs Swift 6.0, and the speech engine of macOS 26 is only in the
     # app with Swift 6.2 or later (MiniBoxListener.swift).
     runs-on: macos-26
-    timeout-minutes: 150
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -40,4 +40,21 @@ jobs:
           ./scripts/build.sh --universal "$RUNNER_TEMP/universal"
           lipo "$RUNNER_TEMP/universal/Veto.app/Contents/MacOS/Apresentacao" -verify_arch arm64 x86_64
       - name: Tests of the app
-        run: ./scripts/test.sh
+        # The tests run in about 12 minutes. After 25, write where each thread is and end them, so a hang has a cause.
+        run: |
+          (
+            until pgrep -f swiftpm-testing-helper; do sleep 5; done
+            sleep 1500
+            for pid in $(pgrep -f swiftpm-testing-helper); do
+              echo "::error::The tests did not end in 25 minutes. The threads of process $pid are in the file below."
+              sudo sample "$pid" 3 -mayDie -file "$RUNNER_TEMP/threads-$pid.txt" || true
+              sudo kill -9 "$pid" || true
+            done
+          ) > "$RUNNER_TEMP/watch.txt" 2>&1 &
+          watch=$!
+          ./scripts/test.sh || result=$?
+          kill "$watch" 2>/dev/null || true
+          for file in "$RUNNER_TEMP"/threads-*.txt; do
+            [ ! -f "$file" ] || { grep '::error' "$RUNNER_TEMP/watch.txt" || true; cat "$file"; }
+          done
+          exit "${result:-0}"
