@@ -16,7 +16,7 @@ struct VetoAskSheet: View {
     @State private var follower = VetoFollower()
     /// The height of the conversation on screen.
     @State private var room: CGFloat = 0
-    private var motion = VetoMotion()
+    var motion = VetoMotion() // private here would hide the init from the other files in Swift 6.3
     @Environment(\.miniboxScale) private var metrics
     @Environment(\.colorScheme) private var scheme
 
