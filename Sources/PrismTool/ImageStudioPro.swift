@@ -332,10 +332,10 @@ extension ChatImageStudioState {
         let tolerance = pro.tolerance
         pro.isFindingSubject = true
         return Task { [weak self] in
-            let found = await Task.detached(priority: .userInitiated) { () -> ImageStudioVision.Found? in
+            let found = await MiniBoxVision.run { () -> ImageStudioVision.Found? in
                 guard let image = ImageStudioImageOps.cgImage(from: data) else { return nil }
                 return ImageStudioVision.magicSelect(image, at: Self.clampUnit(point), tolerance: tolerance * 2.55)
-            }.value
+            }
             guard let self else { return }
             self.pro.isFindingSubject = false
             guard self.selectedVersion?.id == version.id, let found else { return }
@@ -350,9 +350,9 @@ extension ChatImageStudioState {
         let data = version.imageData
         pro.isFindingSubject = true
         return Task { [weak self] in
-            let found = await Task.detached(priority: .userInitiated) { () -> ImageStudioVision.Found? in
+            let found = await MiniBoxVision.run { () -> ImageStudioVision.Found? in
                 ImageStudioImageOps.cgImage(from: data).flatMap(ImageStudioVision.subject)
-            }.value
+            }
             guard let self else { return }
             self.pro.isFindingSubject = false
             guard self.selectedVersion?.id == version.id else { return }
@@ -422,7 +422,7 @@ extension ChatImageStudioState {
         isApplyingEdit = true
         progressMessage = L("Removendo o fundo no Mac…")
         return Task { [weak self] in
-            let result = await Task.detached(priority: .userInitiated) { ImageStudioVision.removeBackground(data) }.value
+            let result = await MiniBoxVision.run { ImageStudioVision.removeBackground(data) }
             guard let self else { return }
             self.isApplyingEdit = false
             self.progressMessage = nil

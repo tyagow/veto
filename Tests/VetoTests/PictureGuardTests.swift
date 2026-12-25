@@ -40,6 +40,17 @@ struct PictureGuardTests {
         try await MiniBoxPictureGuard.check([secret], text: "", for: MiniBoxAIProfile(backend: .splashLocal))
     }
 
+    /// Vision used to hold the threads of Swift, and with one picture for each core the whole app stopped.
+    @Test("More pictures than cores are read at the same time, and all of them end", .timeLimit(.minutes(5)))
+    @MainActor func manyAtOnce() async throws {
+        let picture = try Self.picture("The password is hunter2"), count = ProcessInfo.processInfo.activeProcessorCount * 2
+        let read = await withTaskGroup(of: Bool.self) { group in
+            for _ in 0..<count { group.addTask { await MiniBoxPictureGuard.words(in: picture).contains("hunter2") } }
+            return await group.reduce(0) { $0 + ($1 ? 1 : 0) }
+        }
+        #expect(read == count)
+    }
+
     @Test("Each way out passes there: the order, one chosen AI, Claude and the Chat")
     @MainActor func everyWayOut() async throws {
         let secret = try Self.picture("Senha do wifi: Tigre#2290")

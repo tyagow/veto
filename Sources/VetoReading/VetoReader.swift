@@ -228,15 +228,20 @@ public struct VetoReader: Sendable {
 
 /// The words in a picture, read on the device that has it.
 public enum VetoWords {
+    /// Not a thread of Swift: Vision holds the one that asks, and needs a free one to end.
+    private static let queue = DispatchQueue(label: "com.tiago.apresentacao.words", qos: .userInitiated)
+
     public static func inside(_ picture: Data) async -> String {
-        await Task.detached(priority: .userInitiated) {
-            let request = VNRecognizeTextRequest()
-            request.recognitionLevel = .accurate
-            request.usesLanguageCorrection = true
-            request.recognitionLanguages = ["pt-BR", "en-US", "es-ES"]
-            try? VNImageRequestHandler(data: picture).perform([request])
-            return text((request.results ?? []).compactMap { line in line.topCandidates(1).first.map { ($0.string, line.boundingBox) } })
-        }.value
+        await withCheckedContinuation { done in queue.async { done.resume(returning: read(picture)) } }
+    }
+
+    private static func read(_ picture: Data) -> String {
+        let request = VNRecognizeTextRequest()
+        request.recognitionLevel = .accurate
+        request.usesLanguageCorrection = true
+        request.recognitionLanguages = ["pt-BR", "en-US", "es-ES"]
+        try? VNImageRequestHandler(data: picture).perform([request])
+        return text((request.results ?? []).compactMap { line in line.topCandidates(1).first.map { ($0.string, line.boundingBox) } })
     }
 
     /// In a conversation the side says who wrote. Lines that begin past the middle third are the ones of the reader.

@@ -55,9 +55,9 @@ struct PresentationPictureTests {
     // MARK: Finding
 
     @Test("The names and numbers of a chart are found where they are written")
-    func finds() throws {
+    func finds() async throws {
         let look = try #require(PresentationLook(try PresentationStageTests.chart()))
-        let sight = PresentationSight.read(try #require(look.pixels))
+        let sight = await PresentationSight.read(try #require(look.pixels))
         #expect(!sight.isPhoto && sight.subject == nil)
         for (index, bar) in [("Norte", "120"), ("Sul", "310"), ("Leste", "190"), ("Oeste", "75")].enumerated() {
             let place = try #require(sight.place(of: PresentationItem(label: bar.0, value: bar.1)), "\(bar.0) \(sight.words.map(\.text))")
@@ -191,7 +191,7 @@ struct PresentationPictureTests {
         for image in [try PresentationStageTests.chart(), table] {
             let deck = try await PresentationPlanner().plan(PresentationSource(kind: .clipboard, name: "imagem", text: "", image: image)) { _ in }
             let look = try #require(PresentationLook(image)), theme = try #require(deck.themes.first { $0.nature == .imagem })
-            let sight = PresentationSight.read(try #require(look.pixels))
+            let sight = await PresentationSight.read(try #require(look.pixels))
             let found = theme.items.filter { sight.place(of: $0) != nil }.count
             print("LIVE picture:", theme.beats(.sentence).map(\.text), "| found", found, "of", theme.items.count,
                   theme.items.map { item in sight.place(of: item).map { String(format: "%@ %.2f,%.2f %.2fx%.2f", item.label, $0.minX, $0.minY, $0.width, $0.height) } ?? "\(item.label): -" })

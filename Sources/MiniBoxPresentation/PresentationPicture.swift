@@ -16,14 +16,19 @@ struct PresentationSight: Sendable {
     var isPhoto: Bool { words.count < 4 }
 
     /// Reads the picture on this Mac. Nothing is stored or sent.
-    static func read(_ image: CGImage) -> PresentationSight {
+    static func read(_ image: CGImage) async -> PresentationSight {
+        var sight = await MiniBoxVision.run { words(in: image) }
+        if sight.isPhoto, !Task.isCancelled { sight.subject = await MiniBoxVision.run { subject(of: image) } }
+        return sight
+    }
+
+    private static func words(in image: CGImage) -> PresentationSight {
         let request = VNRecognizeTextRequest()
         request.recognitionLevel = .accurate
         request.recognitionLanguages = ["pt-BR", "en-US"]
         // A correction would change names and numbers that have to be found as they are written.
         request.usesLanguageCorrection = false
-        let handler = VNImageRequestHandler(cgImage: image)
-        try? handler.perform([request])
+        try? VNImageRequestHandler(cgImage: image).perform([request])
         var sight = PresentationSight()
         for (line, observation) in (request.results ?? []).enumerated() {
             guard let text = observation.topCandidates(1).first else { continue }
@@ -32,11 +37,11 @@ struct PresentationSight: Sendable {
                 sight.words.append(Word(text: String(piece), box: CGRect(x: box.minX, y: 1 - box.maxY, width: box.width, height: box.height), line: line))
             }
         }
-        if sight.isPhoto, !Task.isCancelled { sight.subject = subject(of: image, handler) }
         return sight
     }
 
-    private static func subject(of image: CGImage, _ handler: VNImageRequestHandler) -> CGImage? {
+    private static func subject(of image: CGImage) -> CGImage? {
+        let handler = VNImageRequestHandler(cgImage: image)
         let request = VNGenerateForegroundInstanceMaskRequest()
         guard (try? handler.perform([request])) != nil, let found = request.results?.first, !found.allInstances.isEmpty,
               let cut = try? found.generateMaskedImage(ofInstances: found.allInstances, from: handler, croppedToInstancesExtent: false) else { return nil }

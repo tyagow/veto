@@ -18,7 +18,7 @@ package enum MiniBoxPictureGuard {
     private static func holdsSecret(_ text: String) -> Bool { redactLikelySecrets(text) != text }
 
     static func words(in picture: Data) async -> String {
-        await Task.detached(priority: .userInitiated) {
+        await MiniBoxVision.run {
             let request = VNRecognizeTextRequest()
             request.recognitionLevel = .accurate
             // A password is not a word to correct.
@@ -26,6 +26,6 @@ package enum MiniBoxPictureGuard {
             request.recognitionLanguages = ["pt-BR", "en-US"]
             try? VNImageRequestHandler(data: picture).perform([request])
             return (request.results ?? []).compactMap { $0.topCandidates(1).first?.string }.joined(separator: "\n")
-        }.value
+        }
     }
 }

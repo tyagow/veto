@@ -319,7 +319,7 @@ public enum MiniBoxTextBridge {
             : windowTitle
         let appName = fallbackAppName.isEmpty ? "Tela" : fallbackAppName
 
-        return await Task.detached(priority: .userInitiated) {
+        return await MiniBoxVision.run {
             let text = recognizeText(in: sendableImage.image)
             let png = compactPNGData(for: sendableImage.image)
             return MiniBoxCapturedScreenContext(
@@ -329,7 +329,7 @@ public enum MiniBoxTextBridge {
                 imagePNGData: png,
                 imagePixelSize: CGSize(width: sendableImage.image.width, height: sendableImage.image.height)
             )
-        }.value
+        }
     }
 
     /// A window on the photographed display: the app it belongs to, and its place from 0 to 1, from the bottom left.
@@ -366,7 +366,7 @@ public enum MiniBoxTextBridge {
         guard let image = try? await SCScreenshotManager.captureImage(contentFilter: filter, configuration: config) else { return nil }
         let boxed = SendableCGImageBox(image: image)
         let place = frontWindowFirst ? CGPoint(x: -1, y: -1) : CGPoint(x: (pointer.x - screen.frame.minX) / screen.frame.width, y: (pointer.y - screen.frame.minY) / screen.frame.height)
-        return await Task.detached(priority: .userInitiated) {
+        return await MiniBoxVision.run {
             let pieces = readPieces(in: boxed.image), read = screenText(pieces, windows: windows, pointer: place)
             let photo = subjectPhoto(boxed.image, windows: windows, pointer: place)
             // Only counts: never the words or the names of the apps.
@@ -374,7 +374,7 @@ public enum MiniBoxTextBridge {
             return MiniBoxCapturedScreenContext(text: read.text, sourceAppName: read.app.isEmpty ? "Tela" : read.app,
                                                 imagePNGData: compactPNGData(for: photo, maxSide: 2_600),
                                                 imagePixelSize: CGSize(width: photo.width, height: photo.height))
-        }.value
+        }
     }
 
     /// The app of the window under the pointer, or of the front one on that display. Nil for a password manager.
@@ -557,11 +557,11 @@ public enum MiniBoxTextBridge {
               let source = clipboardImageSource(pasteboard),
               let image = CGImageSourceCreateImageAtIndex(source, 0, nil) else { return nil }
         let boxed = SendableCGImageBox(image: image)
-        return await Task.detached(priority: .userInitiated) {
+        return await MiniBoxVision.run {
             MiniBoxCapturedScreenContext(text: recognizeText(in: boxed.image), sourceAppName: "Clipboard",
                                          imagePNGData: compactPNGData(for: boxed.image),
                                          imagePixelSize: CGSize(width: boxed.image.width, height: boxed.image.height))
-        }.value
+        }
     }
 
     private static func clipboardImageSource(_ pasteboard: NSPasteboard) -> CGImageSource? {

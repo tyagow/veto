@@ -39,6 +39,14 @@ jobs:
           mkdir -p "$RUNNER_TEMP/universal"
           ./scripts/build.sh --universal "$RUNNER_TEMP/universal"
           lipo "$RUNNER_TEMP/universal/Veto.app/Contents/MacOS/Apresentacao" -verify_arch arm64 x86_64
+          ditto -c -k --keepParent "$RUNNER_TEMP/universal/Veto.app" "$RUNNER_TEMP/Veto-unsigned.zip"
+      - name: Keep the app that is not signed
+        # Only to sign it on another Mac. A Mac does not open it as it is.
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: Veto-unsigned
+          path: ${{ runner.temp }}/Veto-unsigned.zip
+          retention-days: 7
       - name: Tests of the app
         # The tests run in about 12 minutes. After 25, write where each thread is and end them, so a hang has a cause.
         run: |

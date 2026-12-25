@@ -101,7 +101,7 @@ struct CenterGlance: Sendable {
         async let seen = capture(pid, pointer: CGPoint(x: pointer.x, y: top - pointer.y))
         (glance.window, glance.selection) = await words
         if let seen = await seen {
-            let extracted = await Task.detached { extract(seen.image, near: seen.pointer) }.value
+            let extracted = await MiniBoxVision.run { extract(seen.image, near: seen.pointer) }
             glance.screen = extracted.near
             glance.fullScreen = extracted.full
             glance.imagePNGData = extracted.pngData

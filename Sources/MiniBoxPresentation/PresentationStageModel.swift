@@ -494,7 +494,7 @@ package final class PresentationStageModel {
     private func study() {
         hasSight = false
         guard let look, let pixels = look.pixels else { return }
-        let reading = Task.detached(priority: .userInitiated) { PresentationSight.read(pixels) }
+        let reading = Task.detached(priority: .userInitiated) { await PresentationSight.read(pixels) }
         sightWork = Task { [weak self] in
             let sight = await withTaskCancellationHandler { await reading.value } onCancel: { reading.cancel() }
             guard let self, self.look === look, !Task.isCancelled else { return }
