@@ -5,6 +5,9 @@
 #   ./scripts/build.sh             builds dist/Veto.app
 #   ./scripts/build.sh --install   also puts it in /Applications and opens it
 #   ./scripts/build.sh --zip       makes dist/Veto-v<version>-macos-<arch>.zip and its .sha256
+#   ./scripts/build.sh --version   prints the version
+#   ./scripts/build.sh --universal <folder> [--dry-run]
+#                                  for scripts/release.sh: <folder>/Veto.app for both processors, not signed
 #
 # SWIFT_BUILD_JOBS=4 limits the build jobs. VETO_SIGN_IDENTITY="Developer ID Application: ..." signs with that identity.
 set -euo pipefail
@@ -19,12 +22,15 @@ VERSION="$(sed -n 's/.*static let version = "\(.*\)"/\1/p' "$ROOT_DIR/Sources/Mi
 APP_BUNDLE="$ROOT_DIR/dist/${APP_NAME}.app"
 INSTALL=false
 ZIP=false
+UNIVERSAL=""
 
 case "${1:-}" in
   "") ;;
   --install) INSTALL=true ;;
   --zip) ZIP=true ;;
-  *) echo "ERROR: Unknown option '$1' (supported: --install, --zip)" >&2; exit 1 ;;
+  --version) echo "$VERSION"; exit 0 ;;
+  --universal) UNIVERSAL="${2:?--universal needs a folder}"; APP_BUNDLE="$UNIVERSAL/${APP_NAME}.app" ;;
+  *) echo "ERROR: Unknown option '$1' (supported: --install, --zip, --version, --universal)" >&2; exit 1 ;;
 esac
 
 cd "$ROOT_DIR"
@@ -37,15 +43,31 @@ BUILD_NUMBER="$(date '+%Y%m%d%H%M')"
 echo "==> Building ${DISPLAY_NAME} v${VERSION} (build ${BUILD_NUMBER}, release)..."
 BUILD_FLAGS=(-c release --product "$PRODUCT")
 [[ -z "${SWIFT_BUILD_JOBS:-}" ]] || BUILD_FLAGS+=(-j "$SWIFT_BUILD_JOBS")
-swift build "${BUILD_FLAGS[@]}"
-BIN_PATH="$(swift build -c release --show-bin-path)/${PRODUCT}"
+if [[ -z "$UNIVERSAL" ]]; then
+  swift build "${BUILD_FLAGS[@]}"
+  BIN_PATH="$(swift build -c release --show-bin-path)/${PRODUCT}"
+else
+  # One build for each processor: two in one command need the whole Xcode, and this works with the Command Line Tools.
+  BIN_PATH="$UNIVERSAL/universal"
+  LIPO=(lipo -create "$UNIVERSAL/arm64" "$UNIVERSAL/x86_64" -output "$BIN_PATH")
+  for ARCH in arm64 x86_64; do
+    echo "+ swift build ${BUILD_FLAGS[*]} --arch $ARCH"
+    [[ "${3:-}" != --dry-run ]] || continue
+    swift build "${BUILD_FLAGS[@]}" --arch "$ARCH"
+    SLICE="$(swift build -c release --arch "$ARCH" --show-bin-path)/${PRODUCT}"
+    cp "$SLICE" "$UNIVERSAL/$ARCH"
+  done
+  echo "+$(printf ' %q' "${LIPO[@]}")"
+  [[ "${3:-}" != --dry-run ]] || exit 0
+  "${LIPO[@]}"
+fi
 
 rm -rf "$APP_BUNDLE"
 mkdir -p "$APP_BUNDLE/Contents/MacOS" "$APP_BUNDLE/Contents/Resources"
 cp "$BIN_PATH" "$APP_BUNDLE/Contents/MacOS/${PRODUCT}"
 strip -x "$APP_BUNDLE/Contents/MacOS/${PRODUCT}"
 
-ICONSET_DIR="$ROOT_DIR/dist/Veto.iconset"
+ICONSET_DIR="$(dirname "$APP_BUNDLE")/Veto.iconset"
 rm -rf "$ICONSET_DIR"
 swift "$ROOT_DIR/scripts/generate-icon.swift" "$ICONSET_DIR"
 iconutil -c icns "$ICONSET_DIR" -o "$APP_BUNDLE/Contents/Resources/AppIcon.icns"
@@ -128,6 +150,8 @@ cat > "$APP_BUNDLE/Contents/Resources/en.lproj/InfoPlist.strings" <<EOF
 EOF
 plutil -lint "$APP_BUNDLE/Contents/Resources/"{pt-BR,en}.lproj/InfoPlist.strings >/dev/null
 
+if [[ -n "$UNIVERSAL" ]]; then echo "==> Built, not signed: $APP_BUNDLE"; exit 0; fi
+
 # Without an identity the signature is ad hoc: macOS asks for the permissions again after each build.
 SIGN_IDENTITY="${VETO_SIGN_IDENTITY:-}"
 [[ -n "$SIGN_IDENTITY" ]] || echo "NOTE: ad hoc signature. macOS will ask for the permissions again after each build." >&2
@@ -141,9 +165,8 @@ if [[ "$ZIP" == true ]]; then
   ditto -c -k --keepParent "$APP_BUNDLE" "$ZIP_FILE"
   (cd "$ROOT_DIR/dist" && shasum -a 256 "$(basename "$ZIP_FILE")" > "$ZIP_FILE.sha256")
   echo "==> Zip: $ZIP_FILE"
-  if [[ "$SIGN_IDENTITY" != "Developer ID Application"* ]]; then
-    echo "NOTE: without a Developer ID certificate and notarization, macOS blocks it on another Mac until the person allows it in System Settings > Privacy & Security."
-  fi
+  # True with a Developer ID signature too: Apple did not notarize this zip.
+  echo "NOTE: this zip is not notarized: macOS blocks it on another Mac until the person allows it in System Settings > Privacy & Security. scripts/release.sh makes one that opens."
 fi
 
 if [[ "$INSTALL" == true ]]; then
