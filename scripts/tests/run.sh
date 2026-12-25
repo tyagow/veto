@@ -100,7 +100,8 @@ swift REPO/scripts/generate-icon.swift REPO/dist/.release-work/Veto.iconset
 iconutil -c icns REPO/dist/.release-work/Veto.iconset -o REPO/dist/.release-work/Veto.app/Contents/Resources/AppIcon.icns
 plutil -lint REPO/dist/.release-work/Veto.app/Contents/Info.plist
 plutil -lint REPO/dist/.release-work/Veto.app/Contents/Resources/pt-BR.lproj/InfoPlist.strings REPO/dist/.release-work/Veto.app/Contents/Resources/en.lproj/InfoPlist.strings
-lipo REPO/dist/.release-work/Veto.app/Contents/MacOS/Apresentacao -verify_arch arm64 x86_64
+lipo REPO/dist/.release-work/Veto.app/Contents/MacOS/Apresentacao -verify_arch arm64
+lipo REPO/dist/.release-work/Veto.app/Contents/MacOS/Apresentacao -verify_arch x86_64
 $SIGN --entitlements REPO/scripts/entitlements.plist REPO/dist/.release-work/Veto.app
 codesign --verify --deep --strict --verbose=2 REPO/dist/.release-work/Veto.app
 ditto -c -k --keepParent REPO/dist/.release-work/Veto.app REPO/dist/.release-work/upload.zip

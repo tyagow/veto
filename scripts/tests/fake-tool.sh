@@ -26,7 +26,7 @@ case "$TOOL $*" in
   "swift "*) mkdir -p "$LAST" ;;
   "iconutil "*) echo icon > "$LAST" ;;
   "lipo -create "*) cat "$2" "$3" > "$LAST"; chmod +x "$LAST" ;;
-  "lipo "*) grep -q arm64 "$1" && grep -q x86_64 "$1" ;;
+  "lipo "*" -verify_arch "*) [[ $# -eq 3 ]] && grep -q "$3" "$1" ;;
   "security find-identity "*) cat "$FAKE_IDENTITIES" ;;
   "codesign --verify "*) [[ -f "$LAST/Contents/_CodeSignature/CodeResources" ]] ;;
   "codesign --force "*)

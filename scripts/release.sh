@@ -81,7 +81,8 @@ if [[ "$DRY_RUN" == true ]]; then
 else
   ./scripts/build.sh --universal "$WORK" || die "the build failed"
 fi
-run lipo "$APP/Contents/MacOS/Apresentacao" -verify_arch arm64 x86_64
+# One processor for each call: the lipo of Xcode 27 reads the second name as one more file.
+for ARCH in arm64 x86_64; do run lipo "$APP/Contents/MacOS/Apresentacao" -verify_arch "$ARCH"; done
 
 echo "==> Sign"
 SIGN=(codesign --force --options runtime --timestamp --sign "$IDENTITY")
