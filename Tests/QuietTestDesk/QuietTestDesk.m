@@ -7,6 +7,7 @@
 // 3. No audio/TTS (`AVSpeechSynthesizer`, `NSSound`) ever speaks out loud during tests.
 // 4. The general pasteboard is isolated to a private per-process pasteboard.
 // 5. The interface is in Portuguese, as the tests expect, on a Mac in any language. Nothing is saved.
+// 6. Scroll bars take no width, as on a Mac with a trackpad. With a mouse, or on a server, the measures would change.
 
 static void replace(Class owner, SEL name, id block) {
     if (!owner) return;
@@ -16,6 +17,10 @@ static void replace(Class owner, SEL name, id block) {
 
 __attribute__((constructor)) static void quietTestDesk(void) {
     [NSUserDefaults.standardUserDefaults registerDefaults:@{@"veto.interfaceLanguage": @"pt-BR"}];
+    NSUserDefaults *defaults = NSUserDefaults.standardUserDefaults;
+    NSMutableDictionary *arguments = [[defaults volatileDomainForName:NSArgumentDomain] mutableCopy];
+    arguments[@"AppleShowScrollBars"] = @"WhenScrolling";
+    [defaults setVolatileDomain:arguments forName:NSArgumentDomain];
 
     // Alpha zero and ignoresMouseEvents alone still let a nonactivating NSPanel
     // take WindowServer key focus during synthetic mouse events. Never order it in.

@@ -143,6 +143,8 @@ final class VetoTestWindow {
     private func compare(_ before: [String: VetoProbeLog.Sample]) throws -> CGFloat {
         var movement: CGFloat = 0
         let samples = log.samples
+        // Text is placed on whole pixels: half a point on a Retina display, a full point on any other.
+        let pixel = max(0.5, 1 / window.backingScaleFactor)
         try #require(samples.values.contains { $0.role != nil }, "Sem quadros em \(folder)")
         for (id, sample) in samples {
             if let old = before[id] {
@@ -158,7 +160,7 @@ final class VetoTestWindow {
             let header = menu ? CGRect(x: 0, y: 0, width: host.bounds.width, height: 60 * scale) : layout.header
             let footer = menu ? CGRect(x: 0, y: host.bounds.height - 42 * scale, width: host.bounds.width, height: 42 * scale) : layout.footer
             if card {
-                try #require(host.bounds.insetBy(dx: -0.5, dy: -0.5).contains(sample.visible), "\(folder) \(id) \(sample.visible)")
+                try #require(host.bounds.insetBy(dx: -pixel, dy: -pixel).contains(sample.visible), "\(folder) \(id) \(sample.visible)")
                 continue
             }
             let rect: CGRect = switch sample.region {
@@ -168,7 +170,7 @@ final class VetoTestWindow {
             case .original: layout.original ?? .zero
             case .footer: footer
             }
-            try #require(rect.insetBy(dx: -0.5, dy: -0.5).contains(sample.visible),
+            try #require(rect.insetBy(dx: -pixel, dy: -pixel).contains(sample.visible),
                          "\(folder) \(layout.form) \(id) \(sample.visible) fora de \(rect)")
             if sample.region != .footer { try #require(!sample.visible.intersects(footer)) }
         }
