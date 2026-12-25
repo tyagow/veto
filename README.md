@@ -4,15 +4,15 @@ Veto is a macOS app that cuts a wall of AI text down to what needs a decision fr
 
 It stays on the screen as a small dot. Select a long answer or open an email, press a shortcut, and Veto shows one sentence first. The details come after it, only if you want them.
 
-![The first page of Veto: one sentence says that the migration is 3 days late and that a carrier must be chosen by 22 December](docs/present.png)
+![The first page of Veto after it read a long AI answer: the new checkout works, but 1,840 saved cards didn't carry over. Three facts, then the decision: whether to email the affected customers before January 14. Two replies are ready](docs/present.png)
 
 - It uses the AI you connect: Ollama, LM Studio, an API key, or a tool such as Claude Code. It has no server, no account and no analytics.
-- Code, not a prompt, drops a line with a number that the text never says.
-- Point at a line and the original shows beside it, with the words that support it marked. The marks say where to look. They do not say that the line is true.
+- Code, not a prompt, drops a line with a number that the text never says. Small counts, such as "three", are not checked.
+- In a large window, press "See More", then "Compare with the Original", and point at a line: the words that support it are marked in the original. It also counts the passages that the list does not point to. The marks say where to look. They do not say that the line is true.
 
-![The list of an email, with one line selected and its passage of the original marked beside it](docs/read.png)
+![The list of points with one selected, and the original beside it with the matching words marked. A note says that 6 passages were left out of the list](docs/read.png)
 
-The interface is in English and in Brazilian Portuguese. It follows the language of your Mac: Portuguese on a Mac in Portuguese, English on any other. To choose one, open the settings and change `Idioma / Language`. The change takes effect when you open Veto again. Present and its questions answer in the language of the interface. Explain, Listen and Refine keep the language of the text. The names of the settings below are the English ones. Both pictures show the Portuguese interface. They come from the tests of the app, with an invented text.
+The interface is in English and in Brazilian Portuguese. It follows the language of your Mac: Portuguese on a Mac in Portuguese, English on any other. To choose one, open the settings and change `Idioma / Language`. The change takes effect when you open Veto again. Present and its questions answer in the language of the interface. Explain, Listen and Refine keep the language of the text. The names of the settings below are the English ones. Both pictures come from a test of the app: its own screens, with a real answer of Claude about an invented text.
 
 ## What it does
 
