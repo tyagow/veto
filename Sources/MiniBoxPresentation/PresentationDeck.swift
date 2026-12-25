@@ -506,21 +506,28 @@ extension PresentationDeck {
 
     /// Removes every number the source does not state. A number seen only in the picture stays, marked as such.
     /// `stated` is every number of the source, so a growing answer does not read the source again.
-    func grounded(in source: PresentationSource, stated: Set<String>? = nil) -> PresentationDeck {
+    /// In an answer in English a name, or a fact, that the source does not have goes the same way as a number.
+    func grounded(in source: PresentationSource, stated: Set<String>? = nil, answers: InterfaceLanguage = .current) -> PresentationDeck {
         let stated = stated ?? PresentationNumber.stated(in: source.lines.joined(separator: "\n"))
         let pictured = source.image == nil ? []
             : PresentationNumber.stated(in: (image?.readings ?? []).map { "\($0.label) \($0.value)" }.joined(separator: "\n"))
-        let known = stated.union(pictured), support = PresentationSupport(source)
-        func holds(_ text: String, also count: Int? = nil) -> Bool {
+        let known = stated.union(pictured), support = PresentationSupport(source, answers: answers)
+        // The model also saw the name of the window and of the reader. What it saw in a picture cannot be compared.
+        let english = source.image == nil ? EnglishGrounding(source, also: [source.name, NSFullUserName()], answers: answers) : nil
+        func holds(_ text: String, also count: Int? = nil, isName: Bool = false) -> Bool {
             PresentationNumber.claimed(in: text).allSatisfy { known.contains($0) || $0 == count.map { "\(Double($0))" } }
+                && english?.holdsNames(text, isName: isName) != false
         }
+        /// For a whole sentence, which can also say the contrary of the source.
+        func holdsSentence(_ text: String, also count: Int? = nil) -> Bool { holds(text, also: count) && english?.holdsClaims(text) != false }
+        func kept(_ text: String, least: Double = 0.25) -> String { support?.kept(text, least: least) ?? english?.kept(text, least: least) ?? text }
         func checked(_ item: PresentationItem) -> PresentationItem? {
             var item = item
             if !holds(item.value) { item.value = "" }
             if !holds(item.note) { item.note = "" }
-            if !holds(item.sentence) { item.sentence = "" }
-            if !holds(item.context) { item.context = "" }
-            if !holds(item.who) { item.who = "" }
+            if !holdsSentence(item.sentence) { item.sentence = "" }
+            if !holdsSentence(item.context) { item.context = "" }
+            if !holds(item.who, isName: true) { item.who = "" }
             if let group = item.group, !holds(group) { item.group = nil }
             if let link = item.fromPrevious, !holds(link) { item.fromPrevious = nil }
             if item.line <= 0 || item.line > source.lines.count { item.line = 0 }
@@ -543,17 +550,17 @@ extension PresentationDeck {
             theme.rows = theme.rows.filter { row in holds(row.label) && row.values.allSatisfy { holds($0) } }
             let count = theme.items.count
             guard holds(theme.title, also: count) else { return nil }
-            if !holds(theme.line, also: count) { theme.line = "" }
+            if !holdsSentence(theme.line, also: count) { theme.line = "" }
             theme.tidyTable()
             theme.conditions = theme.conditions?.filter { holds($0) }.map(Self.opened)
-            if !holds(theme.why, also: count) { theme.why = "" }
+            if !holdsSentence(theme.why, also: count) { theme.why = "" }
             if !holds(theme.action, also: count) { theme.action = "" }
-            if let support {
-                theme.line = support.kept(theme.line)
-                theme.why = support.kept(theme.why, least: 0.5)
+            if support != nil || english != nil {
+                theme.line = kept(theme.line)
+                theme.why = kept(theme.why, least: 0.5)
                 for i in theme.items.indices {
-                    theme.items[i].sentence = support.kept(theme.items[i].sentence)
-                    if let link = theme.items[i].fromPrevious, support.kept(link).isEmpty { theme.items[i].fromPrevious = nil }
+                    theme.items[i].sentence = kept(theme.items[i].sentence)
+                    if let link = theme.items[i].fromPrevious, kept(link).isEmpty { theme.items[i].fromPrevious = nil }
                 }
             }
             theme.lines = Set(theme.lines).filter { $0 > 0 && $0 <= source.lines.count }.sorted()
@@ -561,14 +568,14 @@ extension PresentationDeck {
             return theme
         }
         func core(_ text: String) -> String? {
-            guard holds(text) else { return nil }
+            guard holdsSentence(text) else { return nil }
             // It is asked to use everyday words, so few of them are in the material. Only an addition to a sentence is cut:
             // a warning that disappears without a sign would be worse than one said in other words.
-            let text = Self.withoutSides(support?.kept(text, least: 0) ?? text, in: source.originalText)
+            let text = Self.withoutSides(kept(text, least: 0), in: source.originalText)
             return text.isEmpty ? nil : text
         }
         var points = Array((self.core ?? []).compactMap(core).map(Self.breaths))
-        if !holds(essence, also: deck.themes.count) {
+        if !holdsSentence(essence, also: deck.themes.count) {
             // The first fact takes the place of a headline that does not hold, so the page never opens without one.
             deck.essence = points.isEmpty ? deck.themes.first { !$0.line.isEmpty }?.line ?? "" : points.removeFirst()
         }
@@ -589,7 +596,7 @@ extension PresentationDeck {
         if deck.reply?.to == "IA", deck.reply?.isForeign == true { deck.reply = nil }
         deck.reply?.giveAccess(asked: source.originalText)
         deck.ask = asked.flatMap(core).flatMap { ask in ([essence] + (deck.core ?? [])).contains { Self.repeats(ask, $0) } || Self.asksTheSame(ask, essence) ? nil : ask }
-        if support != nil { deck.speakPortuguese(besides: source) } else { deck.writeNumbers(from: source.lines.joined(separator: "\n")) }
+        if support != nil { deck.speakPortuguese(besides: source) } else { deck.writeNumbers(from: source.lines.joined(separator: "\n"), answers: answers) }
         return deck.withPicture(source)
     }
 
@@ -614,16 +621,16 @@ extension PresentationDeck {
         }
     }
 
-    private mutating func writeNumbers(from source: String) {
-        func fix(_ text: inout String) { text = PresentationNumber.inPortuguese(text, from: source) }
+    private mutating func writeNumbers(from source: String, answers: InterfaceLanguage) {
+        func fix(_ text: inout String) { text = PresentationNumber.inPortuguese(text, from: source, answers: answers) }
         fix(&essence)
-        core = core?.map { PresentationNumber.inPortuguese($0, from: source) }
-        ask = ask.map { PresentationNumber.inPortuguese($0, from: source) }
+        core = core?.map { PresentationNumber.inPortuguese($0, from: source, answers: answers) }
+        ask = ask.map { PresentationNumber.inPortuguese($0, from: source, answers: answers) }
         for i in themes.indices {
             fix(&themes[i].title); fix(&themes[i].line); fix(&themes[i].why); fix(&themes[i].action)
-            themes[i].conditions = themes[i].conditions?.map { PresentationNumber.inPortuguese($0, from: source) }
+            themes[i].conditions = themes[i].conditions?.map { PresentationNumber.inPortuguese($0, from: source, answers: answers) }
             for j in themes[i].items.indices { fix(&themes[i].items[j].value); fix(&themes[i].items[j].sentence); fix(&themes[i].items[j].context) }
-            for j in themes[i].rows.indices { themes[i].rows[j].values = themes[i].rows[j].values.map { PresentationNumber.inPortuguese($0, from: source) } }
+            for j in themes[i].rows.indices { themes[i].rows[j].values = themes[i].rows[j].values.map { PresentationNumber.inPortuguese($0, from: source, answers: answers) } }
         }
         // A person reads the reply in the language they wrote, with their own numbers.
         guard reply?.to == "IA", var reply else { return }

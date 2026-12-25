@@ -70,43 +70,45 @@ struct VetoAnswer: Equatable, Sendable {
     }
 
     /// "O texto não diz isso." in the words a small model may use for it.
-    static func deniesText(_ sentence: String) -> Bool {
+    static func deniesText(_ sentence: String, answers: InterfaceLanguage = .current) -> Bool {
         // The rule asks for the Portuguese sentence in any language, and a small model may still translate it.
-        if InterfaceLanguage.current == .english, MiniBoxKnowledgeSearch.fold(sentence).firstMatch(of: /(?:text|material|message|e-?mail|document|conversation)\s+(?:does\s+not|doesn.?t)\s+(?:say|state|mention|tell|specify|answer|explain|include|contain)/) != nil { return true }
+        if answers == .english, MiniBoxKnowledgeSearch.fold(sentence).firstMatch(of: /(?:text|material|message|e-?mail|document|conversation)\s+(?:does\s+not|doesn.?t)\s+(?:say|state|mention|tell|specify|answer|explain|include|contain)/) != nil { return true }
         return MiniBoxKnowledgeSearch.fold(sentence).firstMatch(of: /(?:texto|material|mensagem|e-?mail|documento|conversa)\s+nao\s+(?:diz|informa|menciona|fala|traz|especifica|responde|cita|explica|indica|esclarece|contem)|nao\s+(?:consta|ha\s+(?:essa\s+)?informac|esta\s+no\s+(?:texto|material))/) != nil
     }
 
     /// Keeps only what the source supports. While the answer is still being written, a sentence that is not whole is
     /// shown up to its first addition, because the addition may still be cut.
-    func grounded(in source: PresentationSource, isComplete: Bool, question: String = "") -> VetoAnswer {
+    func grounded(in source: PresentationSource, isComplete: Bool, question: String = "", answers: InterfaceLanguage = .current) -> VetoAnswer {
         var answer = VetoAnswer()
         answer.lines = Self.unique(lines.filter { source.lines.indices.contains($0 - 1) })
         // A picture without words has no line to show. The picture itself is the proof.
         guard !source.lines.isEmpty else {
             answer.text = text
-            if Self.deniesText(text) { answer.outcome = .absent; answer.text = "" }
+            if Self.deniesText(text, answers: answers) { answer.outcome = .absent; answer.text = "" }
             return answer
         }
         let whole = source.lines.joined(separator: "\n"), stated = PresentationNumber.stated(in: whole)
-        // An answer in English about a text in Portuguese has names that the text does not have, such as "Monday".
-        let isPortuguese = PresentationSupport.language(of: whole) == .portuguese && InterfaceLanguage.current != .english
-        let support = PresentationSupport(source), known = Set(Self.words(whole))
+        // An answer in English has a check of its own: it may have names that the text does not have, such as "Monday".
+        let isPortuguese = PresentationSupport.language(of: whole) == .portuguese && answers != .english
+        let support = PresentationSupport(source, answers: answers), english = EnglishGrounding(source, answers: answers), known = Set(Self.words(whole))
         var kept: [String] = [], denied = false, dropped = false
-        let sentences = Self.sentences(text)
+        let sentences = english == nil ? Self.sentences(text) : EnglishGrounding.withTitles(Self.sentences(text))
         for (index, sentence) in sentences.enumerated() {
             let isOpen = !isComplete && index == sentences.count - 1
-            if Self.deniesText(sentence) { denied = true; continue }
-            guard Self.holds(sentence, question: question, stated: stated, known: isPortuguese ? known : nil) else { dropped = true; continue }
-            if isOpen {
+            if Self.deniesText(sentence, answers: answers) { denied = true; continue }
+            guard Self.holds(sentence, question: question, stated: stated, known: isPortuguese ? known : nil, english: english, answers: answers) else { dropped = true; continue }
+            if isOpen, english != nil {
+                kept.append(EnglishGrounding.beforeAddition(sentence).trimmingCharacters(in: CharacterSet(charactersIn: " ,;")))
+            } else if isOpen {
                 let end = sentence.firstMatch(of: /[,;]\s+(?:mas|e|então|porque|pois|enquanto|o|o que|para|sem)(?:\s|$)|;\s+/)?.range.lowerBound ?? sentence.endIndex
                 // A comma waits too: what comes after it may be the addition.
                 kept.append(String(sentence[..<end]).trimmingCharacters(in: CharacterSet(charactersIn: " ,;")))
             } else {
                 // The lines beside it prove the main statement. Only what the model added on its own is cut.
-                kept.append(support?.kept(sentence, least: 0) ?? sentence)
+                kept.append(support?.kept(sentence, least: 0) ?? english?.kept(sentence, least: 0) ?? sentence)
             }
         }
-        answer.text = isPortuguese ? Self.joined(kept) : PresentationNumber.inPortuguese(Self.joined(kept), from: whole)
+        answer.text = isPortuguese ? Self.joined(kept) : PresentationNumber.inPortuguese(Self.joined(kept), from: whole, answers: answers)
         if denied { answer.outcome = .absent }
         else if answer.text.isEmpty, isComplete { answer.outcome = dropped || !text.isEmpty ? .unproven : .absent }
         guard isComplete else { return answer }
@@ -140,10 +142,11 @@ struct VetoAnswer: Equatable, Sendable {
     }
 
     /// A number or a name the text does not have is an invention. A sentence that denies the question may repeat its words.
-    private static func holds(_ sentence: String, question: String, stated: Set<String>, known: Set<String>?) -> Bool {
-        let denies = MiniBoxKnowledgeSearch.fold(sentence).contains(/\bnao\b/) || InterfaceLanguage.current == .english && sentence.lowercased().contains(/\bnot\b|n['’]t\b/)
+    private static func holds(_ sentence: String, question: String, stated: Set<String>, known: Set<String>?, english: EnglishGrounding?, answers: InterfaceLanguage) -> Bool {
+        let denies = MiniBoxKnowledgeSearch.fold(sentence).contains(/\bnao\b/) || answers == .english && sentence.lowercased().contains(/\bnot\b|n['’]t\b/)
         let asked = denies ? PresentationNumber.stated(in: question) : []
         guard PresentationNumber.claimed(in: sentence).allSatisfy({ stated.contains($0) || asked.contains($0) }) else { return false }
+        if let english { return english.holdsNames(sentence, spoken: denies ? question : "") && english.holdsClaims(sentence) }
         guard let known else { return true }
         let spoken = denies ? Set(words(question)) : []
         return names(in: sentence).allSatisfy { known.contains($0) || spoken.contains($0) }
