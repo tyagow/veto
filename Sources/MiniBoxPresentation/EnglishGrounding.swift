@@ -92,6 +92,8 @@ struct EnglishGrounding: Sendable {
         let isStart: Bool
         /// The marks between the word before and this one.
         let before: String
+        /// The number right after it: "1" in "Option 1" and in "Q1", "2.3" in "version 2.3".
+        var number = ""
 
         var isAcronym: Bool { let text = text.hasSuffix("s") ? text.dropLast() : text[...]; return text.count >= 2 && text.allSatisfy(\.isUppercase) }
         /// "GitHub": nobody writes a common word this way.
@@ -112,6 +114,9 @@ struct EnglishGrounding: Sendable {
             } else { out.append(sentence) }
         }
     }
+
+    /// A number after the end of a sentence belongs to the next one.
+    private static func firstNumber(_ marks: String) -> String { marks.firstMatch(of: /^[^\n.!?,;:\d]*(\d+(?:[.,:]\d+)*)/).map { String($0.output.1) } ?? "" }
 
     static func words(_ text: String) -> [Word] {
         var words: [Word] = [], marks = "", isFirst = true
@@ -139,9 +144,11 @@ struct EnglishGrounding: Sendable {
             // "Dr. Prado" and "J. Prado" go on, and so does what is inside brackets.
             let last = words.last, isShort = marks == ". " && last.map { titles.contains($0.plain) || $0.text.count == 1 && $0.isCapital && $0.plain != "i" } == true
             let isStart = isFirst || !isShort && marks != "." && marks.contains { ".!?:;\n\"“”‘«•*#|>–—[".contains($0) } || marks.hasPrefix(" - ")
+            if !words.isEmpty { words[words.count - 1].number = firstNumber(marks) }
             words.append(Word(text: written, plain: plain, parts: parts, isCapital: written.first?.isUppercase == true, isNegation: isNegation, isStart: isStart, before: isShort ? " " : marks))
             marks = ""; isFirst = false; index = end
         }
+        if !words.isEmpty { words[words.count - 1].number = firstNumber(marks) }
         // The mark at the end says if it was a question. It goes with an empty word.
         words.append(Word(text: "", plain: "", parts: [], isCapital: false, isNegation: false, isStart: true, before: marks + "\n"))
         return words

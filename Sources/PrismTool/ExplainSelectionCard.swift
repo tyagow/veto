@@ -407,7 +407,8 @@ public final class ExplainCardVoiceController {
                 config.attachAudioFile(url, toRecordID: record.id)
                 copied(url)
             } else {
-                ToastHUD.shared.show(title: L("Não foi possível criar o MP3"), subtitle: L("Veja a voz em Ajustes › Voz"),
+                ToastHUD.shared.show(title: L("Não foi possível criar o MP3"), subtitle: config.voiceProvider == .macOSNative
+                                        ? L("A voz do Mac não cria arquivo. Escolha outra em Ajustes › Voz") : L("Veja a voz em Ajustes › Voz"),
                                      symbolName: "exclamationmark.triangle.fill", accent: MiniBoxTheme.signalAmber)
             }
         }

@@ -687,6 +687,7 @@ extension EnglishTexts {
         "Preparando o MP3…": "Preparing the MP3…",
         "Não foi possível criar o MP3": "The MP3 could not be created",
         "Veja a voz em Ajustes › Voz": "See the voice in Settings › Voice",
+        "A voz do Mac não cria arquivo. Escolha outra em Ajustes › Voz": "The Mac voice makes no file. Choose another one in Settings › Voice",
         "O arquivo de áudio não está disponível.": "The audio file is not available.",
         "Ouvir resumo": "Listen to the Summary",
         "Ler agora": "Read Now",

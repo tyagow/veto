@@ -657,15 +657,26 @@ public final class AudioBriefConfigStore {
         history.removeAll(where: { $0.id == id })
     }
 
-    /// What was read aloud of a conversation that the person deleted. The audio file stays in the folder of the person.
-    func forget(text: String, audioFilePath: String?) {
-        let text = text.trimmingCharacters(in: .whitespacesAndNewlines)
-        let kept = history.filter { record in
-            let isSameText = !text.isEmpty && record.originalText.trimmingCharacters(in: .whitespacesAndNewlines) == text
+    /// What was read aloud of a conversation that the person deleted: its text or one of its answers. The audio file stays in
+    /// the folder of the person. A record stays when another conversation plays its file, because only the history has the script.
+    /// Gives back what it took, for the undo.
+    @discardableResult
+    func forget(text: String, answers: [String] = [], audioFilePath: String?, usedElsewhere: Set<String> = []) -> [AudioBriefRecord] {
+        func plain(_ text: String) -> String { text.trimmingCharacters(in: .whitespacesAndNewlines) }
+        let heard = Set(([text] + answers).map(plain)).subtracting([""])
+        let taken = history.filter { record in
             let isSameFile = audioFilePath != nil && record.audioFilePath == audioFilePath
-            return !isSameText && !isSameFile
+            return (isSameFile || heard.contains(plain(record.originalText))) && !(record.audioFilePath.map(usedElsewhere.contains) ?? false)
         }
-        if kept.count != history.count { history = kept }
+        if !taken.isEmpty { history.removeAll { record in taken.contains { $0.id == record.id } } }
+        return taken
+    }
+
+    /// The person undid the delete.
+    func putBack(_ records: [AudioBriefRecord]) {
+        let missing = records.filter { record in !history.contains { $0.id == record.id } }
+        guard !missing.isEmpty else { return }
+        history = Array((history + missing).sorted { $0.createdAt > $1.createdAt }.prefix(Self.maxHistoryCount))
     }
 
     public func clearHistory() {

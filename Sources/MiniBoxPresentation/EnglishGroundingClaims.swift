@@ -15,7 +15,26 @@ extension EnglishGrounding {
 
         var main: Set<String> { Set(words.filter(EnglishGrounding.counts).map { EnglishWords.root($0.plain) }) }
         var isDenied: Bool { words.contains(where: \.isNegation) }
+
+        /// What tells one thing from another of the same kind: "Plan" is "a", "Option" is "2", "March" is "3". `main` has none of it.
+        var picks: [String: Set<String>] {
+            var out: [String: Set<String>] = [:]
+            for (index, word) in words.enumerated() {
+                if !word.number.isEmpty { out[EnglishWords.root(word.plain), default: []].insert(word.number) }
+                if EnglishGrounding.orders.contains(word.plain) { out["", default: []].insert(word.plain) }
+                if index > 0, word.text.count == 1, word.isCapital, word.plain != "i", !word.isStart { out[EnglishWords.root(words[index - 1].plain), default: []].insert(word.plain) }
+            }
+            return out
+        }
+
+        /// "Plan B" beside "Plan A". A mark that only one of the two has says nothing.
+        func speaksOfAnother(than other: Clause) -> Bool {
+            let theirs = other.picks
+            return picks.contains { label, marks in theirs[label].map(marks.isDisjoint) == true }
+        }
     }
+
+    private static let orders: Set<String> = ["first", "second", "third", "last", "next", "other", "another"]
 
     private static func counts(_ word: Word) -> Bool { word.plain.count >= 2 && !word.isNegation && !EnglishWords.grammar.contains(word.plain) }
     private static let breaks: Set<String> = ["but", "because", "while", "although", "though", "so", "which", "since", "whereas", "when", "if"]
@@ -59,7 +78,7 @@ extension EnglishGrounding {
         guard main.count >= 2, !claim.isDenied, !claim.words.contains(where: { EnglishWords.limits.contains($0.plain) || EnglishWords.modals.contains($0.plain) }) else { return false }
         return clauses.indices.contains { index in
             let clause = clauses[index]
-            guard !clause.isQuestion, !clause.isLimited, let no = clause.words.firstIndex(where: \.isNegation),
+            guard !clause.isQuestion, !clause.isLimited, !claim.speaksOfAnother(than: clause), let no = clause.words.firstIndex(where: \.isNegation),
                   !clause.words.contains(where: { EnglishWords.modals.contains($0.plain) }) else { return false }
             let after = clause.words[(no + 1)...].filter(Self.counts).map { EnglishWords.root($0.plain) }
             // What follows the "not" has to be said whole: "does not run on Sundays" does not deny "runs".
@@ -99,6 +118,7 @@ extension EnglishGrounding {
     /// "Marina approved the budget" when the text says that Bruno did, and never says it of Marina.
     private func isSwapped(_ claim: Clause) -> Bool {
         guard !claim.isDenied, let (verb, actors) = Self.deeds(claim.words).first, !actors.isEmpty else { return false }
+        guard !clauses.contains(where: { Self.isEcho($0, of: actors) }) else { return false }
         let objects = claim.main.subtracting(actors.map(EnglishWords.root)).subtracting([verb])
         var hasOther = false
         for clause in clauses where clause.main.contains(verb) {
@@ -112,6 +132,12 @@ extension EnglishGrounding {
             if objects.isEmpty || objects.count(where: said.contains) * 2 >= objects.count { hasOther = true }
         }
         return hasOther
+    }
+
+    /// "Disney did the same in June" and "Orbe did too": the verb is in another sentence, so what they did is not sure.
+    private static func isEcho(_ clause: Clause, of actors: Set<String>) -> Bool {
+        !clause.isDenied && clause.words.contains { ["did", "does", "do", "has", "have"].contains($0.plain) } && clause.words.contains { actors.contains($0.plain) }
+            && !clause.words.contains { !$0.isCapital && counts($0) }
     }
 
     private static let helpers: Set<String> = ["has", "have", "had", "will", "already", "also", "just", "then", "still"]

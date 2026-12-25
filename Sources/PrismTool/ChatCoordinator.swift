@@ -71,6 +71,7 @@ final class ChatCoordinator {
         fileprivate let image: Data?
         fileprivate let session: PrismCardSession?
         fileprivate let wasShown: Bool
+        fileprivate let heard: [AudioBriefRecord]
     }
 
     let main: ChatWindowState
@@ -317,9 +318,10 @@ final class ChatCoordinator {
             if neighbor.map({ open($0, in: main) }) != true { newChat(in: main) }
         }
         guard let saved else { return }
-        AudioBriefConfigStore.shared.forget(text: saved.record.sourceText, audioFilePath: saved.record.audioFilePath)
+        let heard = AudioBriefConfigStore.shared.forget(text: saved.record.sourceText, answers: saved.record.turns.map(\.markdown),
+                                                        audioFilePath: saved.record.audioFilePath, usedElsewhere: Set(store.index.compactMap(\.audioFilePath)))
         removed = Removed(id: id, title: saved.record.title, record: saved.record, image: saved.imagePNGData,
-                          session: session, wasShown: wasShown)
+                          session: session, wasShown: wasShown, heard: heard)
         Task { [weak self] in
             try? await Task.sleep(for: .seconds(8))
             if self?.removed?.id == id { self?.removed = nil }
@@ -330,6 +332,7 @@ final class ChatCoordinator {
         guard let removed else { return }
         self.removed = nil
         store.restoreSession(removed.record, imagePNGData: removed.image)
+        AudioBriefConfigStore.shared.putBack(removed.heard)
         if let session = removed.session { bind(session) }
         if removed.wasShown { open(removed.id, in: main) }
         sweep()

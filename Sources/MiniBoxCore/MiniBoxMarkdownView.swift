@@ -253,9 +253,10 @@ public enum MiniBoxMarkdownParser {
     }
 
     /// A model wrote the address. Another kind could open a program or a file of the Mac, so it stays as words.
+    /// An e-mail address only opens a draft, and the words of the link often do not show it.
     static func opens(_ url: URL) -> Bool {
         let scheme = url.scheme?.lowercased() ?? ""
-        return ["http", "https"].contains(scheme) && url.host() != nil || [MiniBoxKnowledgeLink.scheme, MiniBoxChatCite.scheme].contains(scheme)
+        return ["http", "https"].contains(scheme) && url.host() != nil || ["mailto", MiniBoxKnowledgeLink.scheme, MiniBoxChatCite.scheme].contains(scheme)
     }
 
     public static func parse(_ markdown: String) -> [MiniBoxMarkdownBlock] {

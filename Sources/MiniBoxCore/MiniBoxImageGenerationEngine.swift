@@ -493,15 +493,35 @@ public protocol MiniBoxImageSecretStorage: Sendable {
 public final class MiniBoxImageKeychainStorage: MiniBoxImageSecretStorage {
     public static let shared = MiniBoxImageKeychainStorage()
 
+    /// The calls to the Keychain. Swapped in tests.
+    struct Calls: Sendable {
+        var copy: @Sendable (CFDictionary, UnsafeMutablePointer<CFTypeRef?>?) -> OSStatus = { SecItemCopyMatching($0, $1) }
+        var update: @Sendable (CFDictionary, CFDictionary) -> OSStatus = { SecItemUpdate($0, $1) }
+        var add: @Sendable (CFDictionary) -> OSStatus = { SecItemAdd($0, nil) }
+        var delete: @Sendable (CFDictionary) -> OSStatus = { SecItemDelete($0) }
+    }
+
     private static let useKeychain = MiniBoxProtectedSecretStore.hasAppleTeamSignedRuntime()
     private let fallbackStore: MiniBoxProtectedSecretStore
+    private let usesKeychain: Bool
+    private let calls: Calls
+    /// A move is a read, a write and a delete. A read, a new key or a delete in the middle of it would lose a key or bring one back.
+    private let turn = NSRecursiveLock()
 
-    public init(fallbackStore: MiniBoxProtectedSecretStore = .shared) {
+    public convenience init(fallbackStore: MiniBoxProtectedSecretStore = .shared) {
+        self.init(fallbackStore: fallbackStore, usesKeychain: Self.useKeychain, calls: Calls())
+    }
+
+    init(fallbackStore: MiniBoxProtectedSecretStore, usesKeychain: Bool, calls: Calls) {
         self.fallbackStore = fallbackStore
+        self.usesKeychain = usesKeychain
+        self.calls = calls
     }
 
     public func read(service: String, account: String) -> String? {
-        if Self.useKeychain {
+        turn.lock()
+        defer { turn.unlock() }
+        if usesKeychain {
             do {
                 if let saved = try readKeychain(service: service, account: account) { return saved }
             } catch { return nil }
@@ -515,33 +535,37 @@ public final class MiniBoxImageKeychainStorage: MiniBoxImageSecretStorage {
             service: service,
             account: account,
             legacyRead: { try self.readKeychain(service: service, account: account) },
-            legacyDelete: { SecItemDelete(self.keychainQuery(service: service, account: account) as CFDictionary) }
+            legacyDelete: { _ = self.calls.delete(self.keychainQuery(service: service, account: account) as CFDictionary) }
         )
     }
 
     public func save(secret: String, service: String, account: String) {
+        turn.lock()
+        defer { turn.unlock() }
         let trimmed = secret.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else {
             delete(service: service, account: account)
             return
         }
-        guard Self.useKeychain else {
+        guard usesKeychain else {
             try? fallbackStore.save(token: trimmed, service: service, account: account)
             return
         }
         let query = keychainQuery(service: service, account: account)
         let update: [String: Any] = [kSecValueData as String: Data(trimmed.utf8)]
-        if SecItemUpdate(query as CFDictionary, update as CFDictionary) == errSecItemNotFound {
+        if calls.update(query as CFDictionary, update as CFDictionary) == errSecItemNotFound {
             var addQuery = query
             addQuery[kSecValueData as String] = Data(trimmed.utf8)
             addQuery[kSecAttrAccessible as String] = kSecAttrAccessibleAfterFirstUnlock
-            SecItemAdd(addQuery as CFDictionary, nil)
+            _ = calls.add(addQuery as CFDictionary)
         }
     }
 
     public func delete(service: String, account: String) {
-        if Self.useKeychain {
-            SecItemDelete(keychainQuery(service: service, account: account) as CFDictionary)
+        turn.lock()
+        defer { turn.unlock() }
+        if usesKeychain {
+            _ = calls.delete(keychainQuery(service: service, account: account) as CFDictionary)
         }
         fallbackStore.delete(service: service, account: account) // in a signed build too, or the old key would come back
     }
@@ -559,7 +583,7 @@ public final class MiniBoxImageKeychainStorage: MiniBoxImageSecretStorage {
         query[kSecReturnData as String] = true
         query[kSecMatchLimit as String] = kSecMatchLimitOne
         var result: AnyObject?
-        let status = SecItemCopyMatching(query as CFDictionary, &result)
+        let status = calls.copy(query as CFDictionary, &result)
         if status == errSecItemNotFound { return nil }
         guard status == errSecSuccess else {
             throw NSError(domain: NSOSStatusErrorDomain, code: Int(status))

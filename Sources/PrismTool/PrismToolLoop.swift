@@ -306,8 +306,9 @@ struct PrismToolLoop {
     /// A web page must not send the app to a server inside the user's own network.
     nonisolated static func isPublic(_ address: String) -> Bool {
         guard let url = URL(string: address), ["http", "https"].contains(url.scheme?.lowercased() ?? ""),
-              let host = url.host?.lowercased(), host.contains("."), !host.contains(":") else { return false }
-        let isNumeric = host.allSatisfy { $0.isNumber || $0 == "." }
+              // "localhost." is "localhost", and a name that ends in a number is an address: "0x7f.1" is 127.0.0.1.
+              let host = url.host?.lowercased().split(separator: ".").joined(separator: "."), host.contains("."), !host.contains(":") else { return false }
+        let isNumeric = host.split(separator: ".").last?.first?.isNumber == true
         return !isNumeric && ![".local", ".internal", ".lan", ".home", ".ts.net", ".localhost"].contains(where: host.hasSuffix)
     }
 }

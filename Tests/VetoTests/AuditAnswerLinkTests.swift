@@ -14,7 +14,7 @@ import Testing
     }
 
     @Test func aPageAnItemAndAMomentStayLinks() {
-        for address in ["https://example.com/a", "http://example.com", "veto-item:radar:12", "minibox-cite:754"] {
+        for address in ["https://example.com/a", "http://example.com", "veto-item:radar:12", "minibox-cite:754", "mailto:ana@example.com"] {
             #expect(links("[this](\(address))").count == 1)
         }
     }

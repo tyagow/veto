@@ -166,8 +166,9 @@ package struct CopiedThing: Equatable, Sendable {
 
     /// An address of this Mac or of a private network never gets a request from here.
     static func isPublic(_ url: URL) -> Bool {
-        guard ["http", "https"].contains(url.scheme?.lowercased() ?? ""), let host = url.host?.lowercased(), host.contains("."), !host.contains(":") else { return false }
-        return !host.allSatisfy { $0.isNumber || $0 == "." } && ![".local", ".internal", ".lan", ".home", ".ts.net", ".localhost"].contains(where: host.hasSuffix)
+        guard ["http", "https"].contains(url.scheme?.lowercased() ?? ""), let host = url.host?.lowercased().split(separator: ".").joined(separator: "."), host.contains("."), !host.contains(":") else { return false }
+        // A name that ends in a number is an address: "0x7f.1" is 127.0.0.1.
+        return host.split(separator: ".").last?.first?.isNumber != true && ![".local", ".internal", ".lan", ".home", ".ts.net", ".localhost"].contains(where: host.hasSuffix)
     }
 }
 
