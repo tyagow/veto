@@ -34,7 +34,11 @@ You can change every shortcut in the settings.
 
 ## Install
 
-There is no prebuilt download yet. Build it from source.
+**[Download Veto for Mac](https://github.com/tyagow/veto/releases/latest)**. It needs macOS 14 or later, and runs on Apple silicon and on Intel. Open the zip and move Veto to Applications. The app is signed, and Apple has checked it for malicious software.
+
+Veto has no AI of its own. Connect one in Settings: see [AI providers](#ai-providers).
+
+### Build it from source
 
 You need macOS 14 or later and a Swift 6 toolchain (Xcode or the Command Line Tools). There are no package dependencies.
 
@@ -110,7 +114,7 @@ macOS asks for each one. Veto works without the ones you do not use.
 - If the two control programs of a Splash server are in `~/.local/bin`, Veto starts the server it needs and stops the other one, because both do not fit in memory.
 - Some buttons talk to MiniBox, a separate app that is not public. Without it, those buttons say that it is closed.
 - The code keeps the first names of the project: the modules are called `MiniBox*` and `PrismTool`, and the binary is called `Apresentacao`.
-- There is an updater in the code, pointed at the releases of this repository, but the app does not use it yet. Update by building again.
+- There is an updater in the code, pointed at the releases of this repository, but the app does not use it yet. To update, download the new version and replace the app in Applications.
 
 ## License
 

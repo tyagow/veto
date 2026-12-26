@@ -14,6 +14,10 @@
    xcrun notarytool store-credentials veto-notary --apple-id YOUR_APPLE_ID --team-id YOUR_TEAM_ID
    ```
 
+The other way, with no app-specific password: `xcodebuild -exportArchive` with the method `developer-id` and the destination `upload`, and then `xcodebuild -exportNotarizedApp`. It uses the account that is open in Xcode. `scripts/release.sh` does not do this.
+
+If Xcode says that only the Account Holder can make the certificate, and you are the Account Holder, it is a known defect of Xcode. Make a certificate signing request in Keychain Access, use it at developer.apple.com > Certificates, and add the file with `security import`.
+
 ## Each release
 
 1. Raise `version` in `Sources/MiniBoxPresentation/PresentationCapture.swift`, commit, and wait for the CI to pass.
