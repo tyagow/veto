@@ -46,7 +46,9 @@ struct PictureGuardTests {
         let picture = try Self.picture("The password is hunter2"), count = ProcessInfo.processInfo.activeProcessorCount * 2
         let read = await withTaskGroup(of: Bool.self) { group in
             for _ in 0..<count { group.addTask { await MiniBoxPictureGuard.words(in: picture).contains("hunter2") } }
-            return await group.reduce(0) { $0 + ($1 ? 1 : 0) }
+            var found = 0
+            for await right in group where right { found += 1 }
+            return found
         }
         #expect(read == count)
     }
