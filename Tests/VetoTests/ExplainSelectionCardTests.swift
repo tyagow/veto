@@ -25,6 +25,32 @@ struct ExplainSelectionCardTests {
         ),
     ]
 
+    @Test("While the brief arrives the card shows its sentence, and never the JSON")
+    func briefArrives() {
+        let model = ExplainSelectionCardModel(), session = ChatCoordinator.blank(isEphemeral: true)
+        model.session = session
+        func shown(_ raw: String, prompt: String? = nil, running: Bool = true) -> String {
+            session.turns = [PrismConversationTurn(prompt: prompt, markdown: raw, isRunning: running, tier: .quickSummary)]
+            return model.shownAnswerText
+        }
+        #expect(shown("{").isEmpty && shown("```json\n{\n  \"needsYou\": true").isEmpty)
+        #expect(shown(#"{"needsYou": true, "statusLabel": "Precisa de você""#).isEmpty, "the state alone says nothing")
+        let half = #"{"statusLabel": "Precisa de você", "onlyThingThatMatters": "Troque os 3 \"modelos\" antes de apag"#
+        #expect(shown(half) == #"**Precisa de você:** Troque os 3 "modelos" antes de apag"#)
+        #expect(shown(half + "\\").hasSuffix("apag") && shown(half + "\\u00e").hasSuffix("apag"), "half of an escaped letter waits")
+        let whole = half + #"ar.", "whatYouCanIgnore": "O preço.", "steps": []}"#
+        let first = PrismCalmBriefParser.parse(whole)?.formattedMarkdown.components(separatedBy: "\n").first
+        #expect(shown(whole) == first, "nothing moves when the rest comes")
+        #expect(shown("{ a: 1 }", prompt: "Mostre um objeto") == "{ a: 1 }", "an answer that is code stays")
+        #expect(shown("**Feito**", running: false) == "**Feito**")
+    }
+
+    @Test("The signs of a list and of a quote do not show in the card")
+    func noSigns() {
+        #expect(ExplainSelectionCardModel.withoutSigns("**A:** b\n\n- um\n- dois - três\n\n> *Pode ignorar:* c\n## Fim") == "**A:** b\n\n• um\n• dois - três\n\n*Pode ignorar:* c\nFim")
+        #expect(ExplainSelectionCardModel.withoutSigns("**Forte** e -5 graus") == "**Forte** e -5 graus")
+    }
+
     @Test("Multi-monitor placement keeps card inside cursor monitor and avoids notch/menu bar")
     func multiMonitorPlacementRespectsVisibleBounds() throws {
         let pointers = [

@@ -5,7 +5,7 @@ import MiniBoxCore
 package enum PresentationHost {
     package static let name = L("Veto")
     /// scripts/build-apresentacao.sh reads it from here.
-    package static let version = "2.4.0"
+    package static let version = "2.4.1"
 }
 
 extension PresentationSource {

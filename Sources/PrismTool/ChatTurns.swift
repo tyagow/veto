@@ -882,9 +882,7 @@ extension ChatView {
 
     /// The raw JSON of a structured answer never shows on screen.
     func isStreamingJSON(_ turn: PrismConversationTurn) -> Bool {
-        guard turn.displayPrompt == PrismFollowUp.essentials || (turn.prompt == nil && turn.tier == .quickSummary) else { return false }
-        let text = turn.markdown.trimmingCharacters(in: .whitespacesAndNewlines)
-        return text.hasPrefix("{") || text.hasPrefix("```")
+        PrismCalmBriefParser.isArriving(in: turn)
     }
 
 }

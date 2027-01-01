@@ -105,14 +105,14 @@ struct VetoQuickCard: View {
                         }
                         if let error = model.session?.turns.last?.error {
                             VetoText(error, role: .body)
-                        } else if model.latestAnswerText.isEmpty {
+                        } else if model.shownAnswerText.isEmpty {
                             VStack(alignment: .leading, spacing: 20) {
                                 VetoBusy(L("Lendo…"), role: .body, id: "reading")
                                 VetoGhostLines(3)
                             }
                         } else {
-                            VetoWriting(model.latestAnswerText, isWriting: model.isRunning) { text, isFresh in
-                                VetoText(Text(MiniBoxMarkdownParser.inline(text).fresh(isFresh, VetoTrace.palette(scheme).focus.color)), role: .body, id: "answer")
+                            VetoWriting(model.shownAnswerText, isWriting: model.isRunning) { text, isFresh in
+                                VetoText(Text(MiniBoxMarkdownParser.inline(ExplainSelectionCardModel.withoutSigns(text)).fresh(isFresh, VetoTrace.palette(scheme).focus.color)), role: .body, id: "answer")
                                     .fixedSize(horizontal: false, vertical: true).textSelection(.enabled)
                             }
                             .background(VetoFollowTail(follower))

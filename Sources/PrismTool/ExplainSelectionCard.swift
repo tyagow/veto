@@ -778,6 +778,17 @@ public final class ExplainSelectionCardModel {
         session?.turns.last?.markdown.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
     }
 
+    /// What the card shows. The JSON of a brief never does: its sentence comes out as it arrives.
+    var shownAnswerText: String {
+        guard isRunning, let turn = session?.turns.last, PrismCalmBriefParser.isArriving(in: turn) else { return latestAnswerText }
+        return PrismCalmBriefParser.arriving(turn.markdown)
+    }
+
+    /// The card draws one text, and not blocks: the signs of a list, of a title and of a quote would show as they are.
+    static func withoutSigns(_ text: String) -> String {
+        text.replacing(/(?m)^[ \t]*[-*][ \t]+/, with: "• ").replacing(/(?m)^[ \t]*(?:>|#{1,6})[ \t]+/, with: "")
+    }
+
     public var sourceWordCount: Int {
         guard let text = session?.ingested.text else { return 0 }
         return text.split(whereSeparator: { $0.isWhitespace || $0.isNewline }).count

@@ -201,6 +201,34 @@ public enum PrismCalmBriefParser {
         )
     }
 
+    /// True while the answer is still the JSON of a brief, which no screen shows.
+    static func isArriving(in turn: PrismConversationTurn) -> Bool {
+        guard turn.displayPrompt == PrismFollowUp.essentials || (turn.prompt == nil && turn.tier == .quickSummary) else { return false }
+        let text = turn.markdown.trimmingCharacters(in: .whitespacesAndNewlines)
+        return text.hasPrefix("{") || text.hasPrefix("```")
+    }
+
+    /// The first line of `formattedMarkdown`, as much of it as arrived. Empty before the sentence begins.
+    static func arriving(_ raw: String) -> String {
+        func value(_ names: String...) -> String? {
+            for name in names {
+                guard let pattern = try? Regex("\"\(name)\"\\s*:\\s*\"((?:[^\"\\\\]|\\\\.)*)", as: (Substring, Substring).self),
+                      let found = raw.firstMatch(of: pattern) else { continue }
+                // The end can be half of an escaped letter.
+                var text = String(found.output.1)
+                for _ in 0..<12 {
+                    if let whole = try? JSONDecoder().decode(String.self, from: Data("\"\(text)\"".utf8)) { return whole }
+                    guard !text.isEmpty else { break }
+                    text.removeLast()
+                }
+            }
+            return nil
+        }
+        guard let matters = value("onlyThingThatMatters", "only_thing_that_matters"), !matters.isEmpty else { return "" }
+        let status = value("statusLabel", "status_label") ?? ""
+        return status.isEmpty ? matters : "**\(status):** \(matters)"
+    }
+
     private static func extractJSONObject(from text: String) -> String? {
         if let fenceStart = text.range(of: "```json", options: .caseInsensitive) ?? text.range(of: "```") {
             let after = text[fenceStart.upperBound...]
