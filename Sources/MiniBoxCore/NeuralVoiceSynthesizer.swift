@@ -7,6 +7,11 @@ public enum NeuralVoiceError: Error, LocalizedError, Sendable {
     case emptyAudio
     case cancelled
 
+    /// The service dropped the line, and the new tries are already spent.
+    public var wasDropped: Bool {
+        if case .synthesisFailed(let detail) = self { NeuralVoiceSynthesizer.wasDropped(detail) } else { false }
+    }
+
     public var errorDescription: String? {
         switch self {
         case .edgeTTSUnavailable:
@@ -186,17 +191,18 @@ public actor NeuralVoiceSynthesizer {
         let args = Self.edgeArguments(base: invocation.baseArguments, voiceID: voiceID, mediaPath: tempFile.path)
             + ["--write-subtitles", subtitles.path]
 
-        let result = try await runProcess(
-            executablePath: invocation.executablePath,
-            arguments: args,
-            input: cleaned
-        )
+        let result = try await Self.asked {
+            try await runProcess(
+                executablePath: invocation.executablePath,
+                arguments: args,
+                input: cleaned
+            )
+        }
 
         try Task.checkCancellation()
 
         guard result.exitCode == 0 else {
-            let errText = result.stderr.trimmingCharacters(in: .whitespacesAndNewlines)
-            throw NeuralVoiceError.synthesisFailed(errText.isEmpty ? "exit code \(result.exitCode)" : String(errText.prefix(220)))
+            throw NeuralVoiceError.synthesisFailed(Self.reason(result.stderr) ?? "exit code \(result.exitCode)")
         }
 
         guard let data = try? Data(contentsOf: tempFile), !data.isEmpty else {
@@ -274,9 +280,31 @@ public actor NeuralVoiceSynthesizer {
 
     // MARK: - Subprocess Execution
 
-    private struct ProcessOutput: Sendable {
+    struct ProcessOutput: Sendable {
         let exitCode: Int32
         let stderr: String
+    }
+
+    /// The free service takes a new text and drops the line before the first sound, about 1 time in 4 on a bad day (01/01/2027).
+    nonisolated static func wasDropped(_ words: String) -> Bool {
+        words.contains("before sending any audio") || words.contains("No audio was received")
+    }
+
+    /// Up to 3 times for a line that was dropped. Any other failure says its reason at once.
+    nonisolated static func asked(_ times: Int = 3, pause: Duration = .milliseconds(450), _ ask: @Sendable () async throws -> ProcessOutput) async throws -> ProcessOutput {
+        for _ in 1..<times {
+            let result = try await ask()
+            guard result.exitCode != 0, wasDropped(result.stderr) else { return result }
+            try await Task.sleep(for: pause)
+        }
+        return try await ask()
+    }
+
+    /// The last line of a Python failure is its sentence. What comes before are lines of code.
+    nonisolated static func reason(_ stderr: String) -> String? {
+        guard var line = stderr.split(whereSeparator: \.isNewline).last(where: { !$0.allSatisfy(\.isWhitespace) }) else { return nil }
+        if let name = line.range(of: ": "), !line[..<name.lowerBound].contains(" ") { line = line[name.upperBound...] }
+        return String(line.prefix(220))
     }
 
     private func runProcess(executablePath: String, arguments: [String], input: String) async throws -> ProcessOutput {

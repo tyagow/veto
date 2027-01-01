@@ -328,6 +328,7 @@ public final class SpeechEngine {
                         return
                     } catch {
                         failure = error
+                        if (error as? NeuralVoiceError)?.wasDropped == true { break }
                     }
                 }
                 guard let self, !Task.isCancelled, self.generation == activeGen else { return }
