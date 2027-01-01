@@ -204,8 +204,14 @@ public final class SpeechEngine {
     }
 
     public func seek(toFraction fraction: Double) {
-        guard fraction.isFinite, let player = audioPlayer, player.duration > 0 else { return }
-        player.currentTime = min(1, max(0, fraction)) * player.duration
+        guard fraction.isFinite else { return }
+        let place = min(1, max(0, fraction))
+        guard let player = audioPlayer, player.duration > 0 else {
+            // A test has no player, and its clock moves only here.
+            if Self.isSilencedForTests, state != .idle { progress = place }
+            return
+        }
+        player.currentTime = place * player.duration
         refreshAudioPlayerProgress()
     }
 

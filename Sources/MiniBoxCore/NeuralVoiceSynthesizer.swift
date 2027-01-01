@@ -180,9 +180,11 @@ public actor NeuralVoiceSynthesizer {
 
         let tempFile = FileManager.default.temporaryDirectory
             .appendingPathComponent("minibox-audiobrief-\(UUID().uuidString).mp3")
-        defer { try? FileManager.default.removeItem(at: tempFile) }
+        let subtitles = tempFile.deletingPathExtension().appendingPathExtension("srt")
+        defer { for file in [tempFile, subtitles] { try? FileManager.default.removeItem(at: file) } }
 
         let args = Self.edgeArguments(base: invocation.baseArguments, voiceID: voiceID, mediaPath: tempFile.path)
+            + ["--write-subtitles", subtitles.path]
 
         let result = try await runProcess(
             executablePath: invocation.executablePath,
@@ -205,7 +207,9 @@ public actor NeuralVoiceSynthesizer {
             warmEdgeVenvInBackgroundIfNeeded(uvPath: invocation.executablePath)
         }
 
-        return data
+        // Without the subtitles the audio is whole all the same, and the letters guess the place.
+        guard let said = try? String(contentsOf: subtitles, encoding: .utf8) else { return data }
+        return SpokenTimes(subtitles: said, text: cleaned).written(into: data)
     }
 
     /// Synthesizes MP3 audio using OpenAI TTS (`gpt-4o-mini-tts` or `tts-1`).

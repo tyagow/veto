@@ -163,6 +163,18 @@ public struct ExplainCardVoiceAsset: Equatable, Sendable {
     public let durationSeconds: Double
     public let sourceTurnID: UUID?
     public let sourceTextFingerprint: String
+    /// When each sentence is said, for an audio that knows it.
+    let times: SpokenTimes?
+
+    init(record: AudioBriefRecord, audioData: Data?, audioFileURL: URL?, durationSeconds: Double, sourceTurnID: UUID?, sourceTextFingerprint: String) {
+        self.record = record
+        self.audioData = audioData
+        self.audioFileURL = audioFileURL
+        self.durationSeconds = durationSeconds
+        self.sourceTurnID = sourceTurnID
+        self.sourceTextFingerprint = sourceTextFingerprint
+        times = (audioData ?? audioFileURL.flatMap { try? Data(contentsOf: $0, options: .mappedIfSafe) }).flatMap(SpokenTimes.init(audio:))
+    }
 }
 
 public enum ExplainCardVoiceState: Equatable, Sendable {
@@ -434,7 +446,12 @@ public final class ExplainCardVoiceController {
     func playingSentence(in sentences: VetoSentences) -> Int {
         if canSeek {
             let progress = ownsPlayback ? engine.progress : hasEnded ? 1.0 : 0
-            return sentences.index(at: Int((Double(sentences.text.utf16.count) * progress).rounded()))
+            let length = sentences.text.utf16.count
+            if let asset, let times = asset.times {
+                // A player lands a little before the second it is asked for.
+                return sentences.index(at: times.offset(at: progress * asset.durationSeconds + 0.03, length: length, duration: asset.durationSeconds))
+            }
+            return sentences.index(at: Int((Double(length) * progress).rounded()))
         }
         let word = ownsPlayback ? engine.activeCharacterRange?.location ?? 0 : 0
         return sentences.index(at: pausedStart ?? (nativeStart + word))
@@ -445,7 +462,10 @@ public final class ExplainCardVoiceController {
         let sentences = VetoSentences(script)
         let next = playingSentence(in: sentences) + direction
         guard sentences.lines.indices.contains(next) else { return }
-        if canSeek { return seek(sentences.fraction(for: next)) }
+        if canSeek {
+            guard let asset, let times = asset.times, asset.durationSeconds > 0 else { return seek(sentences.fraction(for: next)) }
+            return seek(times.second(at: sentences.lines[next].start, length: sentences.text.utf16.count, duration: asset.durationSeconds) / asset.durationSeconds)
+        }
         let offset = sentences.lines[next].start
         if case .paused = state { pausedStart = offset } else { speakFrom(offset) }
     }
