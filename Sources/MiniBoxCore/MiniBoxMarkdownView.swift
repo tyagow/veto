@@ -96,11 +96,11 @@ public struct MiniBoxMarkdownView: View {
                 .fixedSize(horizontal: false, vertical: true)
                 .textSelection(.enabled)
 
-        case .list(let ordered, let items):
+        case .list(let ordered, let items, let start):
             VStack(alignment: .leading, spacing: metrics.space(5)) {
                 ForEach(Array(items.enumerated()), id: \.offset) { index, entry in
                     HStack(alignment: .firstTextBaseline, spacing: metrics.space(7)) {
-                        Text(ordered ? "\(index + 1)." : "•")
+                        Text(ordered ? "\(start + index)." : "•")
                             .font(metrics.font(.callout).weight(.semibold))
                             .foregroundStyle(accent)
                             .monospacedDigit()
@@ -236,7 +236,8 @@ public enum MiniBoxMarkdownBlock: Equatable, Sendable {
     case heading(level: Int, text: String)
     case paragraph(String)
     case quote(String)
-    case list(ordered: Bool, items: [String])
+    /// `start` is the number that the text gives to the first item: a list that goes on after a paragraph keeps its count.
+    case list(ordered: Bool, items: [String], start: Int = 1)
     case checklist([CheckItem])
     case table(headers: [String], rows: [[String]])
     case code(language: String, code: String)
@@ -350,13 +351,13 @@ public enum MiniBoxMarkdownParser {
             }
 
             // Ordered list
-            if parseOrderedItem(trimmed) != nil {
+            if let start = orderedNumber(trimmed) {
                 var items: [String] = []
                 while index < lines.count, let item = parseOrderedItem(lines[index].trimmingCharacters(in: .whitespaces)) {
                     items.append(item)
                     index += 1
                 }
-                blocks.append(.list(ordered: true, items: items))
+                blocks.append(.list(ordered: true, items: items, start: start))
                 continue
             }
 
@@ -411,6 +412,10 @@ public enum MiniBoxMarkdownParser {
             return String(line.dropFirst(prefix.count)).trimmingCharacters(in: .whitespaces)
         }
         return nil
+    }
+
+    private static func orderedNumber(_ line: String) -> Int? {
+        parseOrderedItem(line).map { _ in Int(line.prefix { $0.isNumber }) ?? 1 }
     }
 
     private static func parseOrderedItem(_ line: String) -> String? {
